@@ -1,0 +1,71 @@
+{
+  "report_id": "storage_benchmark",
+  "seed": 42,
+  "timestamp_utc": "2026-11-02T02:04:33.617840+00:00",
+  "mode": "full_production",
+  "summary": {
+    "total_raw_csv_mb": 3558.41,
+    "total_raw_csv_gb": 3.48,
+    "total_delta_bronze_mb": 910.62,
+    "total_delta_silver_mb": 444.5,
+    "compression_ratios": {
+      "raw_csv_to_delta_bronze": 3.91,
+      "raw_csv_to_delta_silver": 8.01
+    }
+  },
+  "raw_csv_tables": {
+    "articles": {
+      "size_bytes": 36127865,
+      "size_mb": 34.45
+    },
+    "customers": {
+      "size_bytes": 207135859,
+      "size_mb": 197.54
+    },
+    "transactions": {
+      "size_bytes": 3488002253,
+      "size_mb": 3326.42
+    }
+  },
+  "delta_bronze_tables": {
+    "articles": {
+      "size_bytes": 5943016,
+      "size_mb": 5.67
+    },
+    "customers": {
+      "size_bytes": 169144626,
+      "size_mb": 161.31
+    },
+    "transactions": {
+      "size_bytes": 779761991,
+      "size_mb": 743.64
+    }
+  },
+  "delta_silver_tables": {
+    "articles": {
+      "size_bytes": 5997969,
+      "size_mb": 5.72
+    },
+    "customers": {
+      "size_bytes": 93220786,
+      "size_mb": 88.9
+    },
+    "customer_mapping": {
+      "size_bytes": 89382874,
+      "size_mb": 85.24
+    },
+    "transactions": {
+      "size_bytes": 277489722,
+      "size_mb": 264.63
+    }
+  },
+  "query_performance": {
+    "silver_transactions": {
+      "total_rows": 31788324,
+      "full_scan_count_sec": 6.4373,
+      "partition_filter_week103_count": 255241,
+      "partition_filter_week103_sec": 3.2533,
+      "aggregation_groupby_channel_sec": 7.5274
+    }
+  }
+}
