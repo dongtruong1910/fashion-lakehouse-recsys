@@ -27,17 +27,62 @@ Khi kết thúc nhiệm vụ, hãy sao chép mẫu sau và điền đầy đủ 
 
 ## 2. Nhật ký Bàn giao (Mới nhất ở trên)
 
+### [2026-11-02 09:10] — Data & Lakehouse Sub-Agent bàn giao `TASK-BD-01` (Ingest CSV -> Bronze -> Silver Delta Lake & Benchmark Lưu Trữ)
+- **Trạng thái Task:** `DONE` (Toàn bộ 31,79 triệu giao dịch và danh mục sản phẩm/khách hàng đã chuyển đổi thành công sang 4 bảng Silver Delta Lake phân vùng).
+- **Tóm tắt công việc đã làm:**
+  1. Xây dựng và hoàn thiện pipeline Ingest Bronze [`spark_jobs/batch/b0_ingest_bronze.py`](../spark_jobs/batch/b0_ingest_bronze.py): Đọc 3 file CSV H&M gốc với schema tường minh (không `inferSchema`), chuẩn hóa `article_id` 10 ký tự số, ghi ra Delta Bronze với cơ chế cô lập `--smoke-test` vào `data/lakehouse_smoke/bronze/`.
+  2. Xây dựng và hoàn thiện pipeline Clean Silver [`spark_jobs/batch/b1_clean_silver.py`](../spark_jobs/batch/b1_clean_silver.py):
+     - `silver/articles`: 105.542 bản ghi, chuẩn hóa `product_code` 7 ký tự, ánh xạ 12 `detector_class`, tính `image_rel_path`.
+     - `silver/customer_mapping`: 1.371.980 khách hàng, tạo chỉ số nguyên liên tục `customer_idx` (`int32`, từ `0` đến `1.371.979`), gắn `mapping_version` (`v1_full`).
+     - `silver/customers`: Điền `age` median (32), tạo cờ `age_is_null`, phân nhóm `age_bucket` (`16-22`, `23-30`, `31-45`, `46+`), chuẩn hóa trạng thái thành viên.
+     - `silver/transactions`: 31.788.324 giao dịch, join `customer_idx`, tính `week_num` neo chuẩn tại `2018-09-19` (`HM_WEEK_ANCHOR_DATE`), phân vùng thư mục theo `week_num` (`0` đến `104`).
+  3. Xây dựng kịch bản benchmark định lượng [`scripts/benchmark_storage.py`](../scripts/benchmark_storage.py) đo dung lượng đĩa và độ trễ truy vấn PySpark trên tập dữ liệu đầy đủ.
+  4. Cấu hình tự động tương thích môi trường Windows (`JAVA_HOME`, `HADOOP_HOME`, `winutils.exe`, `SPARK_HOME`) trong [`spark_jobs/spark_session.py`](../spark_jobs/spark_session.py) nhằm xử lý lỗi đường dẫn có khoảng trắng.
+  5. Xuất báo cáo kiểm chứng lưu trữ vào [`reports/tables/storage_benchmark.json`](../reports/tables/storage_benchmark.json).
+  6. Ghi chép tài liệu phân tích kỹ thuật và nhật ký giải thích chi tiết tại [`docs/work_logs/02_11_2026/02_11_2026.md`](work_logs/02_11_2026/02_11_2026.md).
+- **Các file đã tạo mới hoặc chỉnh sửa:**
+  - `spark_jobs/spark_session.py`
+  - `spark_jobs/batch/b0_ingest_bronze.py`
+  - `spark_jobs/batch/b1_clean_silver.py`
+  - `scripts/benchmark_storage.py`
+  - `scripts/verify_silver_full.py`
+  - `reports/tables/storage_benchmark.json`
+  - `docs/STATE.md`
+  - `docs/HANDOFF.md`
+  - `docs/work_logs/02_11_2026/02_11_2026.md`
+- **Kết quả kiểm thử / Số liệu thực nghiệm (Verification & Metrics):**
+  - **Dữ liệu Silver đã kiểm chứng (`scripts/verify_silver_full.py`):**
+    - `articles`: 105.542 dòng.
+    - `customers`: 1.371.980 dòng.
+    - `customer_mapping`: 1.371.980 dòng (`customer_idx` liên tục từ `0` đến `1.371.979`).
+    - `transactions`: 31.788.324 dòng (Dev Week 103: 255.241 dòng; Final Test Week 104: 240.311 dòng).
+  - **Hiệu quả lưu trữ & Nén dữ liệu (`reports/tables/storage_benchmark.json`):**
+    - Raw CSV: 3.558,41 MB (3,48 GB).
+    - Delta Bronze: 910,62 MB (Nén 3,91x).
+    - Delta Silver: 444,50 MB (Nén 8,01x tổng thể; riêng `transactions` nén 12,57x từ 3.326,42 MB xuống 264,63 MB).
+  - **Hiệu năng quét dữ liệu (PySpark trên 31,79 triệu dòng):**
+    - Full scan count: 6,44s.
+    - Partition filter `week_num=103`: 3,25s.
+    - GroupBy channel: 7,53s.
+  - **Unit tests:** 15/15 test cases PASS (`tests/test_metrics_and_ids.py` và `tests/test_markdown_links.py`).
+- **Vấn đề tồn đọng / Lưu ý cho Agent tiếp theo (Next Steps):**
+  - Tầng dữ liệu Silver Delta Lake chuẩn đã sẵn sàng và được phân vùng theo `week_num`.
+  - Tiếp theo có thể chạy song song hoặc tuần tự:
+    1. **`TASK-BD-02`** (Data Sub-Agent): EDA Big Data (phân phối Long-tail, tỉ lệ mua lại Repurchase rate, tỉ lệ Cold-start) dùng PySpark trên `silver/transactions` và `silver/articles`.
+    2. **`TASK-REC-01`** (RecSys Sub-Agent): Dựng khung đánh giá RecSys cho Dev Week 103 / Final Test Week 104 và tính baseline L0 (Age Popularity) + L1 (Repurchase + Co-occurrence).
+    3. **`TASK-CV-01`** (CV Sub-Agent): Chia split H&M theo `product_code` (85/7.5/7.5) từ `silver/articles`.
+
 ### [2026-10-30 21:46] — Computer Vision & Data Engineer Agent bàn giao `TASK-02-FASHIONPEDIA` (Hoàn Tất Tải & Kiểm Định Dataset Fashionpedia)
 - **Trạng thái Task:** `DONE` (Fashionpedia ingestion hoàn tất 100%, sẵn sàng cho `TASK-CV-04A`).
 - **Tóm tắt công việc đã làm:**
   1. Hoàn tất việc tải toàn bộ dataset Fashionpedia (~3.24 GB, 8 shards Parquet) từ Hugging Face vào [`data/raw/fashionpedia/`](../data/raw/fashionpedia/) bằng script [`scripts/download_fashionpedia.py`](../scripts/download_fashionpedia.py).
   2. Kiểm chứng thành công cơ chế **Resumable Download** (nối tiếp chính xác byte đã tải dở sau khi mạng ổn định lại mà không bị mất dữ liệu hay tải trùng lặp).
   3. Kiểm định toàn vẹn dữ liệu qua PyArrow, xác nhận đầy đủ metadata, schema và số lượng bản ghi: 45.623 ảnh Train, 1.158 ảnh Validation (tổng cộng 46.781 ảnh, khớp 100% tài liệu gốc).
-  4. Cập nhật nhật ký công việc chi tiết tại [`work_log/29_10_2026.md`](../work_log/29_10_2026.md) và báo cáo kiểm định tại [`reports/tables/fashionpedia_download_summary.json`](../reports/tables/fashionpedia_download_summary.json).
+  4. Cập nhật nhật ký công việc chi tiết tại [`docs/work_logs/29_10_2026/29_10_2026.md`](work_logs/29_10_2026/29_10_2026.md) và báo cáo kiểm định tại [`reports/tables/fashionpedia_download_summary.json`](../reports/tables/fashionpedia_download_summary.json).
 - **Các file đã tạo mới hoặc chỉnh sửa:**
   - `scripts/download_fashionpedia.py`
   - `reports/tables/fashionpedia_download_summary.json`
-  - `work_log/29_10_2026.md`
+  - `docs/work_logs/29_10_2026/29_10_2026.md`
   - `docs/HANDOFF.md`
   - `docs/STATE.md`
 - **Kết quả kiểm thử / Số liệu thực nghiệm (Verification & Metrics):**
