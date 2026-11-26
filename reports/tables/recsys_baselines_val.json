@@ -1,0 +1,91 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-26T12:02:51.845250+00:00",
+  "mode": "full",
+  "elapsed_sec": 103.637,
+  "config": {
+    "popularity_decay_lambda": 0.08,
+    "popularity_lookback_days": 28,
+    "cooccurrence_lookback_weeks": 8,
+    "cooccurrence_max_basket_size": 30,
+    "repurchase_lookback_weeks": 8,
+    "repurchase_max_items": 25,
+    "candidate_pool_size": 100
+  },
+  "weeks": {
+    "103": {
+      "split_role": "dev_model_selection",
+      "week_date_range": [
+        "2020-09-09",
+        "2020-09-15"
+      ],
+      "max_feature_date_verified": "2020-09-08",
+      "num_eval_users": 72019,
+      "cold_start_eval_users": 5395,
+      "baselines": {
+        "L0_global_pop": {
+          "map_at_12": 0.006601,
+          "recall_at_12": 0.022939,
+          "candidate_recall_at_100": 0.100222
+        },
+        "L0_age_pop": {
+          "map_at_12": 0.008153,
+          "recall_at_12": 0.02537,
+          "candidate_recall_at_100": 0.111221
+        },
+        "L1_repurchase": {
+          "map_at_12": 0.025384,
+          "recall_at_12": 0.051831,
+          "candidate_recall_at_100": 0.13697
+        },
+        "L1_cooccurrence": {
+          "map_at_12": 0.013787,
+          "recall_at_12": 0.03599,
+          "candidate_recall_at_100": 0.121553
+        },
+        "L1_hybrid_heuristic": {
+          "map_at_12": 0.026612,
+          "recall_at_12": 0.056171,
+          "candidate_recall_at_100": 0.139811
+        }
+      }
+    },
+    "104": {
+      "split_role": "final_test_holdout",
+      "week_date_range": [
+        "2020-09-16",
+        "2020-09-22"
+      ],
+      "max_feature_date_verified": "2020-09-15",
+      "num_eval_users": 68984,
+      "cold_start_eval_users": 5572,
+      "baselines": {
+        "L0_global_pop": {
+          "map_at_12": 0.007079,
+          "recall_at_12": 0.024935,
+          "candidate_recall_at_100": 0.114961
+        },
+        "L0_age_pop": {
+          "map_at_12": 0.008968,
+          "recall_at_12": 0.026415,
+          "candidate_recall_at_100": 0.121209
+        },
+        "L1_repurchase": {
+          "map_at_12": 0.026014,
+          "recall_at_12": 0.05422,
+          "candidate_recall_at_100": 0.148147
+        },
+        "L1_cooccurrence": {
+          "map_at_12": 0.013819,
+          "recall_at_12": 0.03667,
+          "candidate_recall_at_100": 0.127719
+        },
+        "L1_hybrid_heuristic": {
+          "map_at_12": 0.026948,
+          "recall_at_12": 0.057171,
+          "candidate_recall_at_100": 0.146652
+        }
+      }
+    }
+  }
+}

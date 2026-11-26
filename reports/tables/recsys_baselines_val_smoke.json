@@ -1,0 +1,91 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-26T11:58:27.809275+00:00",
+  "mode": "smoke",
+  "elapsed_sec": 21.732,
+  "config": {
+    "popularity_decay_lambda": 0.08,
+    "popularity_lookback_days": 28,
+    "cooccurrence_lookback_weeks": 8,
+    "cooccurrence_max_basket_size": 30,
+    "repurchase_lookback_weeks": 8,
+    "repurchase_max_items": 25,
+    "candidate_pool_size": 100
+  },
+  "weeks": {
+    "103": {
+      "split_role": "dev_model_selection",
+      "week_date_range": [
+        "2020-09-09",
+        "2020-09-15"
+      ],
+      "max_feature_date_verified": null,
+      "num_eval_users": 0,
+      "cold_start_eval_users": 0,
+      "baselines": {
+        "L0_global_pop": {
+          "map_at_12": 0.0,
+          "recall_at_12": 0.0,
+          "candidate_recall_at_100": 0.0
+        },
+        "L0_age_pop": {
+          "map_at_12": 0.0,
+          "recall_at_12": 0.0,
+          "candidate_recall_at_100": 0.0
+        },
+        "L1_repurchase": {
+          "map_at_12": 0.0,
+          "recall_at_12": 0.0,
+          "candidate_recall_at_100": 0.0
+        },
+        "L1_cooccurrence": {
+          "map_at_12": 0.0,
+          "recall_at_12": 0.0,
+          "candidate_recall_at_100": 0.0
+        },
+        "L1_hybrid_heuristic": {
+          "map_at_12": 0.0,
+          "recall_at_12": 0.0,
+          "candidate_recall_at_100": 0.0
+        }
+      }
+    },
+    "104": {
+      "split_role": "final_test_holdout",
+      "week_date_range": [
+        "2020-09-16",
+        "2020-09-22"
+      ],
+      "max_feature_date_verified": null,
+      "num_eval_users": 0,
+      "cold_start_eval_users": 0,
+      "baselines": {
+        "L0_global_pop": {
+          "map_at_12": 0.0,
+          "recall_at_12": 0.0,
+          "candidate_recall_at_100": 0.0
+        },
+        "L0_age_pop": {
+          "map_at_12": 0.0,
+          "recall_at_12": 0.0,
+          "candidate_recall_at_100": 0.0
+        },
+        "L1_repurchase": {
+          "map_at_12": 0.0,
+          "recall_at_12": 0.0,
+          "candidate_recall_at_100": 0.0
+        },
+        "L1_cooccurrence": {
+          "map_at_12": 0.0,
+          "recall_at_12": 0.0,
+          "candidate_recall_at_100": 0.0
+        },
+        "L1_hybrid_heuristic": {
+          "map_at_12": 0.0,
+          "recall_at_12": 0.0,
+          "candidate_recall_at_100": 0.0
+        }
+      }
+    }
+  }
+}
