@@ -107,8 +107,8 @@ def verify_postgres_acid() -> dict[str, Any]:
                     test_uname = f"infra_probe_{test_uid[:8]}"
                     test_cid = f"demo_infra_{test_uid[:12]}"
 
-                    # ACID ROLLBACK check
-                    cur.execute("BEGIN;")
+                    # ACID ROLLBACK check (psycopg v3 manages transaction state via conn.rollback())
+                    conn.rollback()
                     cur.execute(
                         "INSERT INTO app_users (user_id, username, password_hash, customer_id, age, age_bucket) "
                         "VALUES (%s, %s, %s, %s, %s, %s);",
@@ -116,7 +116,7 @@ def verify_postgres_acid() -> dict[str, Any]:
                     )
                     cur.execute("SELECT COUNT(*) FROM app_users WHERE user_id = %s;", (test_uid,))
                     inside_cnt = int(cur.fetchone()[0])
-                    cur.execute("ROLLBACK;")
+                    conn.rollback()
 
                     cur.execute("SELECT COUNT(*) FROM app_users WHERE user_id = %s;", (test_uid,))
                     after_cnt = int(cur.fetchone()[0])
