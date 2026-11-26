@@ -1,17 +1,49 @@
 {
   "seed": 42,
-  "timestamp_utc": "2026-11-26T12:28:04.456306+00:00",
+  "timestamp_utc": "2026-11-26T13:24:17.683321+00:00",
   "docker_compose_config": {
     "status": "PASS",
     "returncode": 0,
     "stderr": "",
-    "latency_ms": 323.09
+    "latency_ms": 135.05
   },
   "docker_daemon": {
-    "running": false,
-    "error": "error during connect: Get \"http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.51/info\": open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
-    "latency_ms": 220.97
+    "running": true,
+    "server_version": "28.3.3",
+    "latency_ms": 144.58
   },
-  "services": {},
-  "overall_status": "BLOCKED_DOCKER_DAEMON_OFF"
+  "services": {
+    "postgres": {
+      "status": "PASS",
+      "tables_verified": [
+        "app_users",
+        "app_cart_items",
+        "app_orders",
+        "app_order_items"
+      ],
+      "acid_rollback_verified": true,
+      "latency_ms": 2241.35
+    },
+    "qdrant": {
+      "status": "PASS",
+      "version": "1.13.4",
+      "collections": [],
+      "latency_ms": 30.99
+    },
+    "redis": {
+      "status": "PASS",
+      "ping": true,
+      "idempotent_session_verified": true,
+      "latency_ms": 34.71
+    },
+    "kafka": {
+      "status": "PASS",
+      "topic": "infra-persistence-check",
+      "event_id_persisted": "a13639b0-7294-4010-a8c0-8450f1867d16",
+      "recreate_verified": true,
+      "latency_ms": 15587.84
+    }
+  },
+  "overall_status": "PASS",
+  "docker_stopped_after_verify": true
 }
