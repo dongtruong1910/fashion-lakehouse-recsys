@@ -2,13 +2,29 @@
 
 from __future__ import annotations
 
+import gc
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 from PIL import Image
 
 from src.contracts.schemas import BoundingBoxDetection
 from src.utils.config import get_class_mapping_config, get_model_config
+
+DEFAULT_ZEROSHOT_PROMPTS: dict[int, str] = {
+    0: "shirt, blouse, t-shirt, sweater",
+    1: "jacket, coat",
+    2: "pants, trousers",
+    3: "shorts",
+    4: "skirt",
+    5: "dress, jumpsuit",
+    6: "shoe",
+    7: "handbag, backpack, bag",
+    8: "hat, cap",
+    9: "glasses, sunglasses",
+    10: "scarf, tie",
+    11: "belt",
+}
 
 
 def resolve_detector_class_from_model_names(
@@ -56,7 +72,12 @@ def resolve_detector_class_from_model_names(
 class GarmentDetector:
     """Unified interface for detecting and cropping 12 core fashion garment categories."""
 
-    def __init__(self, weights_path: str | Path | None = None, device: str = "cuda") -> None:
+    def __init__(
+        self,
+        weights_path: str | Path | None = None,
+        device: str = "cuda",
+        custom_prompts: Sequence[str] | None = None,
+    ) -> None:
         self.model_cfg = get_model_config()["cv"]["detector"]
         self.class_cfg = get_class_mapping_config()
         self.id_to_class: dict[int, str] = {
@@ -65,6 +86,14 @@ class GarmentDetector:
         self.fp_to_detector: dict[str, str] = dict(
             self.class_cfg.get("fashionpedia_to_detector", {})
         )
+        self.custom_prompts: list[str] | None = (
+            [str(p).strip() for p in custom_prompts] if custom_prompts is not None else None
+        )
+        if self.custom_prompts is not None and len(self.custom_prompts) != len(self.id_to_class):
+            raise ValueError(
+                f"custom_prompts length ({len(self.custom_prompts)}) must match "
+                f"12 detector classes ({len(self.id_to_class)})."
+            )
         self.weights_path = str(weights_path or self.model_cfg["zeroshot_model"])
         self.device = device
         self._model: Any = None
@@ -75,7 +104,11 @@ class GarmentDetector:
 
         self._model = YOLO(self.weights_path)
         if "world" in Path(self.weights_path).name.lower() and hasattr(self._model, "set_classes"):
-            ordered_classes = [self.id_to_class[i] for i in sorted(self.id_to_class)]
+            ordered_classes = (
+                list(self.custom_prompts)
+                if self.custom_prompts is not None
+                else [self.id_to_class[i] for i in sorted(self.id_to_class)]
+            )
             self._model.set_classes(ordered_classes)
 
     def detect(
@@ -104,6 +137,17 @@ class GarmentDetector:
             return detections
 
         model_names = getattr(results[0], "names", None) or getattr(self._model, "names", None)
+        prompt_map = (
+            dict(self.fp_to_detector)
+            | (
+                {
+                    prompt: self.id_to_class[idx]
+                    for idx, prompt in enumerate(self.custom_prompts)
+                }
+                if self.custom_prompts is not None
+                else {}
+            )
+        )
         boxes = results[0].boxes
         for idx in range(len(boxes)):
             cls_id = int(boxes.cls[idx].item())
@@ -111,7 +155,7 @@ class GarmentDetector:
                 cls_id=cls_id,
                 model_names=model_names,
                 fashion12_map=self.id_to_class,
-                fashionpedia_to_detector=self.fp_to_detector,
+                fashionpedia_to_detector=prompt_map,
             )
             score = float(boxes.conf[idx].item())
             x1, y1, x2, y2 = [float(v) for v in boxes.xyxy[idx].tolist()]
@@ -124,6 +168,18 @@ class GarmentDetector:
                 )
             )
         return detections
+
+    def unload(self) -> None:
+        """Release detector model references and clear CUDA cache."""
+        self._model = None
+        gc.collect()
+        try:
+            import torch
+
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+        except Exception:
+            pass
 
     @staticmethod
     def crop_box(image: Image.Image, bbox_xyxy: tuple[float, float, float, float]) -> Image.Image:

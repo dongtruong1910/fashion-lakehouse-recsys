@@ -1,0 +1,104 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-26T15:50:36.500035+00:00",
+  "mode": "full",
+  "splits_exported": [
+    "val"
+  ],
+  "bbox_source_format": "pascal_voc_xyxy_pixel",
+  "output_dir": "data\\splits\\fashionpedia_yolo_val",
+  "dataset_yaml": "data\\splits\\fashionpedia_yolo_val\\dataset.yaml",
+  "num_fashionpedia_raw_classes": 46,
+  "num_mapped_raw_classes": 21,
+  "num_target_detector_classes": 12,
+  "total_images": 1158,
+  "images_with_boxes": 1158,
+  "images_without_boxes": 0,
+  "total_raw_boxes": 8781,
+  "kept_boxes_12class": 4345,
+  "dropped_non_target_boxes": 4436,
+  "dropped_degenerate_boxes": 0,
+  "split_breakdown": {
+    "val": {
+      "images": 1158,
+      "images_without_boxes": 0,
+      "kept_boxes_12class": 4345,
+      "dropped_non_target_boxes": 4436,
+      "dropped_degenerate_boxes": 0
+    }
+  },
+  "per_class_distribution": [
+    {
+      "class_id": 0,
+      "class_name": "top",
+      "box_count": 634,
+      "image_count": 576
+    },
+    {
+      "class_id": 1,
+      "class_name": "outerwear",
+      "box_count": 292,
+      "image_count": 286
+    },
+    {
+      "class_id": 2,
+      "class_name": "pants",
+      "box_count": 314,
+      "image_count": 313
+    },
+    {
+      "class_id": 3,
+      "class_name": "shorts",
+      "box_count": 106,
+      "image_count": 106
+    },
+    {
+      "class_id": 4,
+      "class_name": "skirt",
+      "box_count": 162,
+      "image_count": 162
+    },
+    {
+      "class_id": 5,
+      "class_name": "dress",
+      "box_count": 529,
+      "image_count": 527
+    },
+    {
+      "class_id": 6,
+      "class_name": "shoe",
+      "box_count": 1566,
+      "image_count": 804
+    },
+    {
+      "class_id": 7,
+      "class_name": "bag",
+      "box_count": 214,
+      "image_count": 205
+    },
+    {
+      "class_id": 8,
+      "class_name": "hat",
+      "box_count": 183,
+      "image_count": 179
+    },
+    {
+      "class_id": 9,
+      "class_name": "eyewear",
+      "box_count": 130,
+      "image_count": 130
+    },
+    {
+      "class_id": 10,
+      "class_name": "scarf_tie",
+      "box_count": 51,
+      "image_count": 51
+    },
+    {
+      "class_id": 11,
+      "class_name": "belt",
+      "box_count": 164,
+      "image_count": 159
+    }
+  ]
+}

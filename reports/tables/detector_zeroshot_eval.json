@@ -1,0 +1,183 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-26T15:51:35.809324+00:00",
+  "mode": "full",
+  "elapsed_sec": 56.847,
+  "weights": "models/yolov8s-worldv2.pt",
+  "dataset_yaml": "data/splits/fashionpedia_yolo_val/dataset.yaml",
+  "num_val_images": 1158,
+  "configs": {
+    "canonical_12": {
+      "prompts": [
+        "top",
+        "outerwear",
+        "pants",
+        "shorts",
+        "skirt",
+        "dress",
+        "shoe",
+        "bag",
+        "hat",
+        "eyewear",
+        "scarf_tie",
+        "belt"
+      ],
+      "elapsed_sec": 23.595,
+      "map50": 0.485178,
+      "map50_95": 0.331402,
+      "precision": 0.579052,
+      "recall": 0.496418,
+      "per_class_ap50": {
+        "top": 0.194088,
+        "outerwear": 0.597507,
+        "pants": 0.723788,
+        "shorts": 0.592271,
+        "skirt": 0.360784,
+        "dress": 0.67285,
+        "shoe": 0.670148,
+        "bag": 0.381096,
+        "hat": 0.458665,
+        "eyewear": 0.830202,
+        "scarf_tie": 0.077534,
+        "belt": 0.263202
+      },
+      "worst_5_classes_by_ap50": [
+        {
+          "class_name": "scarf_tie",
+          "ap50": 0.077534
+        },
+        {
+          "class_name": "top",
+          "ap50": 0.194088
+        },
+        {
+          "class_name": "belt",
+          "ap50": 0.263202
+        },
+        {
+          "class_name": "skirt",
+          "ap50": 0.360784
+        },
+        {
+          "class_name": "bag",
+          "ap50": 0.381096
+        }
+      ]
+    },
+    "descriptive_12": {
+      "prompts": [
+        "shirt, blouse, t-shirt, sweater",
+        "jacket, coat",
+        "pants, trousers",
+        "shorts",
+        "skirt",
+        "dress, jumpsuit",
+        "shoe",
+        "handbag, backpack, bag",
+        "hat, cap",
+        "glasses, sunglasses",
+        "scarf, tie",
+        "belt"
+      ],
+      "elapsed_sec": 22.317,
+      "map50": 0.485371,
+      "map50_95": 0.331639,
+      "precision": 0.579503,
+      "recall": 0.496845,
+      "per_class_ap50": {
+        "top": 0.194659,
+        "outerwear": 0.59711,
+        "pants": 0.722512,
+        "shorts": 0.592749,
+        "skirt": 0.362087,
+        "dress": 0.672871,
+        "shoe": 0.670661,
+        "bag": 0.381561,
+        "hat": 0.458752,
+        "eyewear": 0.830283,
+        "scarf_tie": 0.077927,
+        "belt": 0.263287
+      },
+      "worst_5_classes_by_ap50": [
+        {
+          "class_name": "scarf_tie",
+          "ap50": 0.077927
+        },
+        {
+          "class_name": "top",
+          "ap50": 0.194659
+        },
+        {
+          "class_name": "belt",
+          "ap50": 0.263287
+        },
+        {
+          "class_name": "skirt",
+          "ap50": 0.362087
+        },
+        {
+          "class_name": "bag",
+          "ap50": 0.381561
+        }
+      ]
+    }
+  },
+  "best_config": {
+    "name": "descriptive_12",
+    "map50": 0.485371,
+    "map50_95": 0.331639,
+    "precision": 0.579503,
+    "recall": 0.496845
+  },
+  "single_image_latency": {
+    "num_images": 200,
+    "warmup_images": 10,
+    "batch_size": 1,
+    "conf_threshold": 0.28,
+    "iou_threshold": 0.45,
+    "mean_ms": 14.463,
+    "p50_ms": 11.492,
+    "p95_ms": 20.545,
+    "p99_ms": 50.121,
+    "fps": 69.14,
+    "avg_detections_per_image": 3.15,
+    "zero_detection_image_ratio": 0.0,
+    "peak_vram_mb": 80.11,
+    "device_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "dtype": "float16"
+  },
+  "gate_cv2_analysis": {
+    "best_map50": 0.485371,
+    "p95_latency_ms": 20.545,
+    "map50_threshold": 0.45,
+    "latency_threshold_ms": 50.0,
+    "failed_accuracy_threshold": false,
+    "failed_latency_threshold": false,
+    "trigger_train_yolo11m": false,
+    "recommended_action": "KEEP_ZEROSHOT_DETECTOR",
+    "best_config_name": "descriptive_12",
+    "worst_5_classes_by_ap50": [
+      {
+        "class_name": "scarf_tie",
+        "ap50": 0.077927
+      },
+      {
+        "class_name": "top",
+        "ap50": 0.194659
+      },
+      {
+        "class_name": "belt",
+        "ap50": 0.263287
+      },
+      {
+        "class_name": "skirt",
+        "ap50": 0.362087
+      },
+      {
+        "class_name": "bag",
+        "ap50": 0.381561
+      }
+    ],
+    "status": "READY_FOR_LEAD_DECISION"
+  }
+}
