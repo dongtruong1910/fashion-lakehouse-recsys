@@ -1,0 +1,372 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-26T11:55:36.411775+00:00",
+  "mode": "full",
+  "elapsed_sec": 161.459,
+  "input_paths": {
+    "articles": "data/lakehouse/silver/articles",
+    "customers": "data/lakehouse/silver/customers",
+    "transactions": "data/lakehouse/silver/transactions"
+  },
+  "dataset_overview": {
+    "articles_count": 105542,
+    "customers_count": 1371980,
+    "transactions_count": 31788324,
+    "active_customers_total": 1362281,
+    "inactive_customers_total": 9699,
+    "active_customers_ratio": 0.992931,
+    "sold_articles_total": 104547,
+    "zero_sales_articles": 995,
+    "sold_articles_ratio": 0.990572,
+    "min_t_dat": "2018-09-20",
+    "max_t_dat": "2020-09-22",
+    "min_week_num": 0,
+    "max_week_num": 104,
+    "sales_channel_distribution": {
+      "store_1": {
+        "count": 9408462,
+        "pct": 29.5972
+      },
+      "online_2": {
+        "count": 22379862,
+        "pct": 70.4028
+      }
+    }
+  },
+  "long_tail_analysis": {
+    "sold_articles_basis": 104547,
+    "top_article_tx_share_pct": {
+      "top_1_pct_articles": 18.6252,
+      "top_5_pct_articles": 44.0489,
+      "top_10_pct_articles": 60.7512,
+      "top_20_pct_articles": 79.1055
+    },
+    "top_article_counts": {
+      "k_1pct": 1046,
+      "k_5pct": 5228,
+      "k_10pct": 10455,
+      "k_20pct": 20910
+    },
+    "purchases_per_sold_article": {
+      "p50": 65,
+      "p90": 792,
+      "p99": 3191,
+      "max": 50287,
+      "mean": 304.0577
+    },
+    "gini_sold_articles": 0.758582,
+    "gini_all_catalog_articles": 0.760858,
+    "transactions_per_active_customer": {
+      "p50": 9,
+      "p90": 60,
+      "p99": 187,
+      "max": 1895,
+      "mean": 23.3346
+    }
+  },
+  "repurchase_analysis": {
+    "exact_article_repurchase_rate": {
+      "same_or_earlier": 0.140992,
+      "strictly_earlier_day": 0.047414,
+      "same_or_earlier_count": 4481885,
+      "strictly_earlier_day_count": 1507209
+    },
+    "same_product_code_repurchase_rate": {
+      "same_or_earlier": 0.23196,
+      "strictly_earlier_day": 0.085308,
+      "same_or_earlier_count": 7373634,
+      "strictly_earlier_day_count": 2711783
+    },
+    "repurchase_gap_days": {
+      "positive_gap_count": 1268956,
+      "p25": 3.0,
+      "p50": 8.0,
+      "p75": 39.0,
+      "mean": 46.1224
+    },
+    "repurchase_by_index_group": [
+      {
+        "index_group_name": "Ladieswear",
+        "total_transactions": 20415260,
+        "exact_article_same_or_earlier_rate": 0.142703,
+        "exact_article_strictly_earlier_rate": 0.048644,
+        "same_product_code_same_or_earlier_rate": 0.227894,
+        "same_product_code_strictly_earlier_rate": 0.085448
+      },
+      {
+        "index_group_name": "Divided",
+        "total_transactions": 7138254,
+        "exact_article_same_or_earlier_rate": 0.147365,
+        "exact_article_strictly_earlier_rate": 0.050575,
+        "same_product_code_same_or_earlier_rate": 0.24654,
+        "same_product_code_strictly_earlier_rate": 0.093688
+      },
+      {
+        "index_group_name": "Menswear",
+        "total_transactions": 1771053,
+        "exact_article_same_or_earlier_rate": 0.134408,
+        "exact_article_strictly_earlier_rate": 0.043012,
+        "same_product_code_same_or_earlier_rate": 0.277308,
+        "same_product_code_strictly_earlier_rate": 0.091592
+      },
+      {
+        "index_group_name": "Sport",
+        "total_transactions": 1246408,
+        "exact_article_same_or_earlier_rate": 0.11691,
+        "exact_article_strictly_earlier_rate": 0.037051,
+        "same_product_code_same_or_earlier_rate": 0.193935,
+        "same_product_code_strictly_earlier_rate": 0.067522
+      },
+      {
+        "index_group_name": "Baby/Children",
+        "total_transactions": 1217349,
+        "exact_article_same_or_earlier_rate": 0.109149,
+        "exact_article_strictly_earlier_rate": 0.025266,
+        "same_product_code_same_or_earlier_rate": 0.18763,
+        "same_product_code_strictly_earlier_rate": 0.042883
+      }
+    ]
+  },
+  "cold_start_analysis": {
+    "103": {
+      "split_role": "dev_model_selection",
+      "week_date_range": [
+        "2020-09-09",
+        "2020-09-15"
+      ],
+      "total_transactions": 255241,
+      "active_users": 72019,
+      "cold_start_users_count": 5395,
+      "cold_start_users_ratio": 0.074911,
+      "unique_items_purchased": 18611,
+      "cold_start_items_count": 913,
+      "cold_start_items_ratio": 0.049057,
+      "cold_start_item_tx_count": 13361,
+      "cold_start_item_tx_ratio": 0.052347
+    },
+    "104": {
+      "split_role": "final_test_holdout",
+      "week_date_range": [
+        "2020-09-16",
+        "2020-09-22"
+      ],
+      "total_transactions": 240311,
+      "active_users": 68984,
+      "cold_start_users_count": 5572,
+      "cold_start_users_ratio": 0.080772,
+      "unique_items_purchased": 17986,
+      "cold_start_items_count": 667,
+      "cold_start_items_ratio": 0.037084,
+      "cold_start_item_tx_count": 9564,
+      "cold_start_item_tx_ratio": 0.039798
+    }
+  },
+  "demographics_and_temporal": {
+    "age_bucket_distribution": [
+      {
+        "age_bucket": "16-22",
+        "customers_count": 246178,
+        "customers_pct": 17.9433,
+        "transactions_count": 3671113,
+        "transactions_pct": 11.5486
+      },
+      {
+        "age_bucket": "23-30",
+        "customers_count": 392998,
+        "customers_pct": 28.6446,
+        "transactions_count": 11262166,
+        "transactions_pct": 35.4286
+      },
+      {
+        "age_bucket": "31-45",
+        "customers_count": 315891,
+        "customers_pct": 23.0245,
+        "transactions_count": 7885144,
+        "transactions_pct": 24.8052
+      },
+      {
+        "age_bucket": "46+",
+        "customers_count": 416913,
+        "customers_pct": 30.3877,
+        "transactions_count": 8969901,
+        "transactions_pct": 28.2176
+      }
+    ],
+    "top_10_detector_class_by_catalog": [
+      {
+        "detector_class": "top",
+        "articles_count": 37004,
+        "pct": 35.0609
+      },
+      {
+        "detector_class": "other",
+        "articles_count": 19457,
+        "pct": 18.4353
+      },
+      {
+        "detector_class": "pants",
+        "articles_count": 13177,
+        "pct": 12.4851
+      },
+      {
+        "detector_class": "dress",
+        "articles_count": 11818,
+        "pct": 11.1974
+      },
+      {
+        "detector_class": "outerwear",
+        "articles_count": 5664,
+        "pct": 5.3666
+      },
+      {
+        "detector_class": "shoe",
+        "articles_count": 4922,
+        "pct": 4.6635
+      },
+      {
+        "detector_class": "shorts",
+        "articles_count": 3939,
+        "pct": 3.7322
+      },
+      {
+        "detector_class": "hat",
+        "articles_count": 3251,
+        "pct": 3.0803
+      },
+      {
+        "detector_class": "skirt",
+        "articles_count": 2696,
+        "pct": 2.5544
+      },
+      {
+        "detector_class": "bag",
+        "articles_count": 1381,
+        "pct": 1.3085
+      }
+    ],
+    "top_10_detector_class_by_transactions": [
+      {
+        "detector_class": "top",
+        "transactions_count": 11367844,
+        "pct": 35.7611
+      },
+      {
+        "detector_class": "other",
+        "transactions_count": 7093252,
+        "pct": 22.314
+      },
+      {
+        "detector_class": "pants",
+        "transactions_count": 4959203,
+        "pct": 15.6007
+      },
+      {
+        "detector_class": "dress",
+        "transactions_count": 3501223,
+        "pct": 11.0142
+      },
+      {
+        "detector_class": "outerwear",
+        "transactions_count": 1179157,
+        "pct": 3.7094
+      },
+      {
+        "detector_class": "shorts",
+        "transactions_count": 1152513,
+        "pct": 3.6256
+      },
+      {
+        "detector_class": "skirt",
+        "transactions_count": 934338,
+        "pct": 2.9392
+      },
+      {
+        "detector_class": "shoe",
+        "transactions_count": 640385,
+        "pct": 2.0145
+      },
+      {
+        "detector_class": "hat",
+        "transactions_count": 246477,
+        "pct": 0.7754
+      },
+      {
+        "detector_class": "bag",
+        "transactions_count": 230948,
+        "pct": 0.7265
+      }
+    ],
+    "last_10_weeks_95_to_104": [
+      {
+        "week_num": 95,
+        "week_start": "2020-07-15",
+        "week_end": "2020-07-21",
+        "total_transactions": 289528,
+        "active_users": 77277
+      },
+      {
+        "week_num": 96,
+        "week_start": "2020-07-22",
+        "week_end": "2020-07-28",
+        "total_transactions": 299469,
+        "active_users": 80591
+      },
+      {
+        "week_num": 97,
+        "week_start": "2020-07-29",
+        "week_end": "2020-08-04",
+        "total_transactions": 319469,
+        "active_users": 82802
+      },
+      {
+        "week_num": 98,
+        "week_start": "2020-08-05",
+        "week_end": "2020-08-11",
+        "total_transactions": 289161,
+        "active_users": 74833
+      },
+      {
+        "week_num": 99,
+        "week_start": "2020-08-12",
+        "week_end": "2020-08-18",
+        "total_transactions": 265211,
+        "active_users": 71094
+      },
+      {
+        "week_num": 100,
+        "week_start": "2020-08-19",
+        "week_end": "2020-08-25",
+        "total_transactions": 256644,
+        "active_users": 72035
+      },
+      {
+        "week_num": 101,
+        "week_start": "2020-08-26",
+        "week_end": "2020-09-01",
+        "total_transactions": 283181,
+        "active_users": 80253
+      },
+      {
+        "week_num": 102,
+        "week_start": "2020-09-02",
+        "week_end": "2020-09-08",
+        "total_transactions": 264657,
+        "active_users": 75822
+      },
+      {
+        "week_num": 103,
+        "week_start": "2020-09-09",
+        "week_end": "2020-09-15",
+        "total_transactions": 255241,
+        "active_users": 72019
+      },
+      {
+        "week_num": 104,
+        "week_start": "2020-09-16",
+        "week_end": "2020-09-22",
+        "total_transactions": 240311,
+        "active_users": 68984
+      }
+    ]
+  }
+}
