@@ -37,6 +37,7 @@ data/raw/*
 data/lakehouse/*
 data/lakehouse_smoke/*
 data/splits/*
+data/colab_bundles/*
 !data/.gitkeep
 volumes/
 models/*.pt
