@@ -9,6 +9,7 @@ from PIL import Image
 
 from src.cv.detector import GarmentDetector, resolve_detector_class_from_model_names
 from src.cv.eval_detector_zeroshot import (
+    _build_prompt_dataset_yaml,
     evaluate_gate_cv2,
     resolve_detector_eval_output_path,
 )
@@ -112,6 +113,20 @@ class TestBatch2AFashionpediaAndDetector(unittest.TestCase):
         fashion12 = {int(k): v for k, v in get_class_mapping_config()["detector_classes"].items()}
         with self.assertRaises(RuntimeError):
             resolve_detector_class_from_model_names(0, {0: "person", 24: "backpack"}, fashion12)
+
+    def test_prompt_dataset_yaml_overrides_names_for_world_validator(self) -> None:
+        import tempfile
+        import yaml
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "base.yaml"
+            base.write_text(
+                yaml.safe_dump({"path": tmp, "train": "images/val", "val": "images/val", "names": {0: "top"}}),
+                encoding="utf-8",
+            )
+            out = _build_prompt_dataset_yaml(base, ["shirt, t-shirt", "jacket, coat"], Path(tmp) / "desc.yaml")
+            loaded = yaml.safe_load(out.read_text(encoding="utf-8"))
+            self.assertEqual(loaded["names"], {0: "shirt, t-shirt", 1: "jacket, coat"})
 
 
 if __name__ == "__main__":

@@ -94,6 +94,24 @@ def _resolve_weights_path(weights_arg: str | None, default_name: str) -> Path:
     return raw
 
 
+def _build_prompt_dataset_yaml(
+    base_yaml: Path,
+    prompts: Sequence[str],
+    out_yaml: Path,
+) -> Path:
+    """Write a temporary dataset YAML with `names` set to `prompts` so Ultralytics WorldValidator uses them."""
+    import yaml
+
+    cfg = yaml.safe_load(base_yaml.read_text(encoding="utf-8"))
+    cfg["names"] = {int(i): str(p) for i, p in enumerate(prompts)}
+    out_yaml.parent.mkdir(parents=True, exist_ok=True)
+    out_yaml.write_text(
+        yaml.safe_dump(cfg, sort_keys=False, allow_unicode=False),
+        encoding="utf-8",
+    )
+    return out_yaml
+
+
 def _collect_val_images(dataset_yaml: Path) -> list[Path]:
     import yaml
 
@@ -281,6 +299,11 @@ def run_detector_zeroshot_eval(
     config_results: dict[str, Any] = {}
     for cfg_name, prompts in prompt_configs.items():
         print(f"[TASK-CV-04A] Evaluating '{resolved_weights.name}' with prompt config '{cfg_name}' on {len(val_images)} images...")
+        prompt_yaml = _build_prompt_dataset_yaml(
+            yaml_path,
+            prompts=prompts,
+            out_yaml=yolo_runs_dir / f"dataset_{'smoke' if smoke_test else 'full'}_{cfg_name}.yaml",
+        )
         model = YOLO(str(resolved_weights))
         if hasattr(model, "set_classes"):
             model.set_classes(prompts)
@@ -288,7 +311,7 @@ def run_detector_zeroshot_eval(
         t_cfg0 = time.perf_counter()
         fp16_kw = _fp16_ultralytics_kwargs(use_cuda)
         metrics = model.val(
-            data=str(yaml_path.resolve()),
+            data=str(prompt_yaml.resolve()),
             split="val",
             imgsz=int(det_cfg["imgsz"]),
             batch=int(batch_size),
