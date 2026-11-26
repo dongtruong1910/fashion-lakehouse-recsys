@@ -1,0 +1,100 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-26T14:43:55.195667+00:00",
+  "mode": "full",
+  "elapsed_sec": 97.494,
+  "split": "test",
+  "num_images": 7966,
+  "batch_size": 256,
+  "split_parquet": "/content/local_data/splits/hm_split_v1.parquet",
+  "images_dir": "/content/local_data/images",
+  "best_model_key": "fashion_siglip",
+  "gate_cv1_analysis": {
+    "best_model_key": "fashion_siglip",
+    "best_t2i_recall_at_10": 0.873086,
+    "trigger_threshold_t2i_r10_lt_0_35": false,
+    "worst_5_product_types_by_t2i_r10": [
+      {
+        "product_type_name": "Kids Underwear top",
+        "query_count": 7,
+        "t2i_recall_at_10": 0.285714
+      },
+      {
+        "product_type_name": "Underwear bottom",
+        "query_count": 161,
+        "t2i_recall_at_10": 0.658385
+      },
+      {
+        "product_type_name": "Trousers",
+        "query_count": 840,
+        "t2i_recall_at_10": 0.694048
+      },
+      {
+        "product_type_name": "Leggings/Tights",
+        "query_count": 122,
+        "t2i_recall_at_10": 0.704918
+      },
+      {
+        "product_type_name": "Socks",
+        "query_count": 171,
+        "t2i_recall_at_10": 0.707602
+      }
+    ]
+  },
+  "models": {
+    "fashion_siglip": {
+      "status": "OK",
+      "provider": "open_clip",
+      "model_id": "Marqo/marqo-fashionSigLIP",
+      "embed_dim": 768,
+      "hardware": {
+        "load_sec": 26.443,
+        "encode_images_sec": 49.837,
+        "encode_texts_sec": 6.929,
+        "images_per_sec": 159.84,
+        "avg_image_latency_ms": 6.256,
+        "peak_vram_mb": 1368.06,
+        "device_name": "Tesla T4",
+        "dtype": "float16"
+      },
+      "metrics": {
+        "num_queries": 7966,
+        "t2i_recall_at_1": 0.486317,
+        "t2i_recall_at_5": 0.793497,
+        "t2i_recall_at_10": 0.873086,
+        "t2i_product_code_recall_at_10": 0.916395,
+        "i2i_precision_at_10_type_colour": 0.218201,
+        "valid_i2i_type_colour_queries": 7461,
+        "i2i_precision_at_10_detector_class": 0.869809,
+        "valid_i2i_detector_queries": 7966,
+        "worst_5_product_types_by_t2i_r10": [
+          {
+            "product_type_name": "Kids Underwear top",
+            "query_count": 7,
+            "t2i_recall_at_10": 0.285714
+          },
+          {
+            "product_type_name": "Underwear bottom",
+            "query_count": 161,
+            "t2i_recall_at_10": 0.658385
+          },
+          {
+            "product_type_name": "Trousers",
+            "query_count": 840,
+            "t2i_recall_at_10": 0.694048
+          },
+          {
+            "product_type_name": "Leggings/Tights",
+            "query_count": 122,
+            "t2i_recall_at_10": 0.704918
+          },
+          {
+            "product_type_name": "Socks",
+            "query_count": 171,
+            "t2i_recall_at_10": 0.707602
+          }
+        ]
+      }
+    }
+  }
+}
