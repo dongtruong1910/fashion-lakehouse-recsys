@@ -1,0 +1,202 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-26T15:19:27.323146+00:00",
+  "mode": "full",
+  "elapsed_sec": 51.827,
+  "collection_name": "hm_products",
+  "points_count": 105099,
+  "encoder_model_id": "Marqo/marqo-fashionSigLIP",
+  "vector_dim": 768,
+  "num_queries": 300,
+  "sample_query_article_ids_head": [
+    "0276242024",
+    "0369796007",
+    "0378447029",
+    "0378447036",
+    "0378447043"
+  ],
+  "upsert_elapsed_sec": 15.359,
+  "upsert_points_per_sec": 6842.83,
+  "search_benchmarks": {
+    "fp32_exact": {
+      "recall_at_10": 1.0,
+      "mean_ms": 7.724,
+      "p50_ms": 7.616,
+      "p95_ms": 8.344,
+      "p99_ms": 8.812,
+      "min_ms": 7.357,
+      "max_ms": 9.468
+    },
+    "hnsw_fp32": {
+      "recall_at_10": 1.0,
+      "mean_ms": 2.938,
+      "p50_ms": 2.895,
+      "p95_ms": 3.512,
+      "p99_ms": 3.662,
+      "min_ms": 2.431,
+      "max_ms": 3.836
+    },
+    "hnsw_int8_no_rescore": {
+      "recall_at_10": 0.937333,
+      "mean_ms": 2.561,
+      "p50_ms": 2.48,
+      "p95_ms": 3.214,
+      "p99_ms": 3.356,
+      "min_ms": 2.17,
+      "max_ms": 3.797
+    },
+    "hnsw_int8_rescore_2x": {
+      "recall_at_10": 1.0,
+      "mean_ms": 2.459,
+      "p50_ms": 2.41,
+      "p95_ms": 2.894,
+      "p99_ms": 3.208,
+      "min_ms": 2.128,
+      "max_ms": 3.464
+    }
+  },
+  "filtered_benchmarks": {
+    "detector_class_top": {
+      "mean_ms": 2.253,
+      "p50_ms": 2.246,
+      "p95_ms": 2.498,
+      "p99_ms": 2.639,
+      "min_ms": 1.898,
+      "max_ms": 2.749
+    },
+    "detector_class_top_and_colour_black": {
+      "mean_ms": 1.962,
+      "p50_ms": 1.945,
+      "p95_ms": 2.158,
+      "p99_ms": 2.25,
+      "min_ms": 1.769,
+      "max_ms": 2.706
+    }
+  },
+  "memory_stats": {
+    "theoretical_fp32_vectors_mb": 307.91,
+    "theoretical_int8_vectors_mb": 76.98,
+    "quantization_compression_ratio": 4.0,
+    "qdrant_collection": {
+      "points_count": 105099,
+      "indexed_vectors_count": 99000,
+      "segments_count": 8,
+      "status": "green"
+    },
+    "docker_stats": {
+      "container": "fashion-qdrant",
+      "mem_usage": "300.1MiB / 2GiB",
+      "mem_perc": "14.65%",
+      "measured_at_utc": "2026-11-26T15:19:17.376211+00:00"
+    }
+  },
+  "vertical_slice_verification": {
+    "status": "PASS",
+    "health": {
+      "status": "alive",
+      "version": "0.4.0",
+      "mode": "vertical_slice_cv"
+    },
+    "ready": {
+      "ready": true,
+      "version": "0.4.0",
+      "dependencies": {
+        "qdrant": {
+          "status": "ok",
+          "collection": "hm_products",
+          "points_count": 105099,
+          "collection_status": "green"
+        },
+        "visual_encoder": {
+          "model_id": "Marqo/marqo-fashionSigLIP",
+          "loaded": true,
+          "device": "cuda"
+        },
+        "postgres": "deferred_wp6",
+        "redis": "deferred_wp5",
+        "kafka": "deferred_wp5"
+      }
+    },
+    "query_sample": {
+      "article_id": "0118458003",
+      "prod_name": "Jerry jogger bottoms",
+      "detector_class": "pants",
+      "image_rel_path": "011/0118458003.jpg"
+    },
+    "text_only": {
+      "query": "black floral summer dress",
+      "latency_ms": 150.04,
+      "top3": [
+        {
+          "article_id": "0721298001",
+          "prod_name": "Salvador dress",
+          "detector_class": "dress",
+          "visual_similarity": 0.10647
+        },
+        {
+          "article_id": "0811333004",
+          "prod_name": "Bahama dress",
+          "detector_class": "dress",
+          "visual_similarity": 0.106332
+        },
+        {
+          "article_id": "0628535006",
+          "prod_name": "Harper dress",
+          "detector_class": "dress",
+          "visual_similarity": 0.105949
+        }
+      ]
+    },
+    "image_only": {
+      "top1_exact_match": true,
+      "latency_ms": 87.68,
+      "top3": [
+        {
+          "article_id": "0118458003",
+          "prod_name": "Jerry jogger bottoms",
+          "detector_class": "pants",
+          "visual_similarity": 1.0
+        },
+        {
+          "article_id": "0118458038",
+          "prod_name": "Jerry jogger bottoms",
+          "detector_class": "pants",
+          "visual_similarity": 0.9496
+        },
+        {
+          "article_id": "0118458029",
+          "prod_name": "Jerry jogger bottoms",
+          "detector_class": "pants",
+          "visual_similarity": 0.945737
+        }
+      ]
+    },
+    "composed_image_text_filtered": {
+      "text_query": "red",
+      "alpha": 0.6,
+      "detector_class_filter": "pants",
+      "all_results_match_filter": true,
+      "latency_ms": 17.08,
+      "top3": [
+        {
+          "article_id": "0118458003",
+          "prod_name": "Jerry jogger bottoms",
+          "detector_class": "pants",
+          "visual_similarity": 0.824664
+        },
+        {
+          "article_id": "0118458038",
+          "prod_name": "Jerry jogger bottoms",
+          "detector_class": "pants",
+          "visual_similarity": 0.782375
+        },
+        {
+          "article_id": "0118458004",
+          "prod_name": "Jerry jogger bottoms",
+          "detector_class": "pants",
+          "visual_similarity": 0.781653
+        }
+      ]
+    }
+  }
+}

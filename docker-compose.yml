@@ -25,6 +25,7 @@ services:
     restart: unless-stopped
 
   # 1. Vector Database (Lưu 105.100 vector visual_emb + two_tower_emb)
+  # Dùng Docker named volume `qdrant_storage` (ext4 trong WSL2) để tránh lỗi mmap 0-byte trên Windows bind mount
   qdrant:
     image: qdrant/qdrant:v1.13.4
     container_name: fashion-qdrant
@@ -32,7 +33,7 @@ services:
       - "6333:6333"
       - "6334:6334"
     volumes:
-      - ./volumes/qdrant:/qdrant/storage
+      - qdrant_storage:/qdrant/storage
     mem_limit: 2g
     restart: unless-stopped
 
@@ -108,3 +109,6 @@ services:
       - ./volumes/minio:/data
     mem_limit: 1g
     restart: unless-stopped
+
+volumes:
+  qdrant_storage:

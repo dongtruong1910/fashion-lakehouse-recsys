@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import os
-from typing import Any
+import time
+from typing import Any, Sequence
 
-from src.contracts.schemas import QdrantProductPayload
-from src.utils.id_utils import article_id_to_qdrant_point_id
+from src.contracts.schemas import QdrantProductPayload, ScoredProductItem
+from src.utils.id_utils import (
+    article_id_to_qdrant_point_id,
+    qdrant_point_id_to_article_id,
+)
 
 
 def validate_existing_collection_params(
@@ -37,6 +41,45 @@ def validate_existing_collection_params(
         )
 
 
+def build_payload_filter(
+    detector_class: str | None = None,
+    colour_group_name: str | None = None,
+    product_type_name: str | None = None,
+    index_group_name: str | None = None,
+    max_price: float | None = None,
+) -> Any | None:
+    """Build a Qdrant `Filter` from optional catalog attributes and max price."""
+    from qdrant_client.http import models as qmodels
+
+    conditions: list[Any] = []
+    keyword_filters = (
+        ("detector_class", detector_class),
+        ("colour_group_name", colour_group_name),
+        ("product_type_name", product_type_name),
+        ("index_group_name", index_group_name),
+    )
+    for field_name, raw_val in keyword_filters:
+        if raw_val is not None and str(raw_val).strip():
+            conditions.append(
+                qmodels.FieldCondition(
+                    key=field_name,
+                    match=qmodels.MatchValue(value=str(raw_val).strip()),
+                )
+            )
+
+    if max_price is not None:
+        conditions.append(
+            qmodels.FieldCondition(
+                key="price",
+                range=qmodels.Range(lte=float(max_price)),
+            )
+        )
+
+    if not conditions:
+        return None
+    return qmodels.Filter(must=conditions)
+
+
 class QdrantCatalogStore:
     """Manages the `hm_products` Qdrant collection with dual named vectors (`visual_emb`, `two_tower_emb`)."""
 
@@ -45,9 +88,13 @@ class QdrantCatalogStore:
         host: str | None = None,
         port: int | None = None,
         collection_name: str | None = None,
+        grpc_port: int | None = None,
+        prefer_grpc: bool = True,
     ) -> None:
         self.host = host or os.getenv("QDRANT_HOST", "localhost")
         self.port = int(port or os.getenv("QDRANT_PORT", "6333"))
+        self.grpc_port = int(grpc_port or os.getenv("QDRANT_GRPC_PORT", "6334"))
+        self.prefer_grpc = prefer_grpc
         self.collection_name = collection_name or os.getenv("QDRANT_COLLECTION", "hm_products")
         self._client: Any = None
 
@@ -56,7 +103,14 @@ class QdrantCatalogStore:
         if self._client is None:
             from qdrant_client import QdrantClient
 
-            self._client = QdrantClient(host=self.host, port=self.port)
+            self._client = QdrantClient(
+                host=self.host,
+                port=self.port,
+                grpc_port=self.grpc_port,
+                prefer_grpc=self.prefer_grpc,
+                timeout=60,
+                check_compatibility=False,
+            )
         return self._client
 
     def ensure_collection(
@@ -64,23 +118,27 @@ class QdrantCatalogStore:
         visual_dim: int = 768,
         two_tower_dim: int = 64,
         enable_int8_quantization: bool = True,
+        recreate: bool = False,
     ) -> None:
         """Create `hm_products` collection with named vectors and payload indexes, or verify existing compatibility."""
         from qdrant_client.http import models as qmodels
 
         existing = [c.name for c in self.client.get_collections().collections]
         if self.collection_name in existing:
-            info = self.client.get_collection(self.collection_name)
-            vec_cfg = info.config.params.vectors
-            if isinstance(vec_cfg, dict):
-                validate_existing_collection_params(
-                    vec_cfg, visual_dim=visual_dim, two_tower_dim=two_tower_dim
-                )
+            if recreate:
+                self.client.delete_collection(collection_name=self.collection_name)
             else:
-                raise ValueError(
-                    f"Existing Qdrant collection '{self.collection_name}' does not use Named Vectors."
-                )
-            return
+                info = self.client.get_collection(self.collection_name)
+                vec_cfg = info.config.params.vectors
+                if isinstance(vec_cfg, dict):
+                    validate_existing_collection_params(
+                        vec_cfg, visual_dim=visual_dim, two_tower_dim=two_tower_dim
+                    )
+                else:
+                    raise ValueError(
+                        f"Existing Qdrant collection '{self.collection_name}' does not use Named Vectors."
+                    )
+                return
 
         quant_cfg = (
             qmodels.ScalarQuantization(
@@ -119,6 +177,145 @@ class QdrantCatalogStore:
                 field_name=field,
                 field_schema=qmodels.PayloadSchemaType.KEYWORD,
             )
+
+        self.client.create_payload_index(
+            collection_name=self.collection_name,
+            field_name="price",
+            field_schema=qmodels.PayloadSchemaType.FLOAT,
+        )
+
+    def upsert_batch(
+        self,
+        points: Sequence[Any],
+        wait: bool = False,
+        max_retries: int = 3,
+    ) -> None:
+        """Upsert a batch of PointStructs into Qdrant with light transient retry."""
+        if not points:
+            return
+        last_exc: Exception | None = None
+        for attempt in range(max_retries):
+            try:
+                self.client.upsert(
+                    collection_name=self.collection_name,
+                    points=list(points),
+                    wait=wait,
+                )
+                return
+            except Exception as exc:
+                last_exc = exc
+                if attempt + 1 < max_retries:
+                    time.sleep(0.5 * (attempt + 1))
+        assert last_exc is not None
+        raise last_exc
+
+    def wait_for_green(self, timeout_sec: float = 180.0, poll_interval_sec: float = 1.0) -> Any:
+        """Wait until collection HNSW & INT8 quantization optimizers finish (status == GREEN)."""
+        from qdrant_client.http import models as qmodels
+
+        deadline = time.perf_counter() + timeout_sec
+        while True:
+            info = self.client.get_collection(self.collection_name)
+            status = getattr(info, "status", None)
+            if status == qmodels.CollectionStatus.GREEN or str(status).lower() == "green":
+                return info
+            if time.perf_counter() >= deadline:
+                raise TimeoutError(
+                    f"Qdrant collection '{self.collection_name}' did not reach GREEN within {timeout_sec}s "
+                    f"(last status={status!r})."
+                )
+            time.sleep(poll_interval_sec)
+
+    def search_visual(
+        self,
+        query_vector: Sequence[float] | Any,
+        top_k: int = 12,
+        detector_class: str | None = None,
+        colour_group_name: str | None = None,
+        product_type_name: str | None = None,
+        index_group_name: str | None = None,
+        max_price: float | None = None,
+        search_params: Any | None = None,
+        exact: bool = False,
+        use_quantization: bool = True,
+        rescore: bool = True,
+        oversampling: float = 2.0,
+        score_threshold: float | None = None,
+    ) -> list[ScoredProductItem]:
+        """Search `visual_emb` via `query_points()` with optional metadata filters & INT8 rescoring."""
+        from qdrant_client.http import models as qmodels
+
+        vec_list = (
+            [float(x) for x in query_vector.tolist()]
+            if hasattr(query_vector, "tolist")
+            else [float(x) for x in query_vector]
+        )
+
+        query_filter = build_payload_filter(
+            detector_class=detector_class,
+            colour_group_name=colour_group_name,
+            product_type_name=product_type_name,
+            index_group_name=index_group_name,
+            max_price=max_price,
+        )
+
+        resolved_params = search_params
+        if resolved_params is None:
+            if exact:
+                resolved_params = qmodels.SearchParams(
+                    exact=True,
+                    quantization=qmodels.QuantizationSearchParams(ignore=True),
+                )
+            elif use_quantization:
+                resolved_params = qmodels.SearchParams(
+                    exact=False,
+                    quantization=qmodels.QuantizationSearchParams(
+                        ignore=False,
+                        rescore=rescore,
+                        oversampling=oversampling,
+                    ),
+                )
+            else:
+                resolved_params = qmodels.SearchParams(
+                    exact=False,
+                    quantization=qmodels.QuantizationSearchParams(ignore=True),
+                )
+
+        response = self.client.query_points(
+            collection_name=self.collection_name,
+            query=vec_list,
+            using="visual_emb",
+            query_filter=query_filter,
+            search_params=resolved_params,
+            limit=int(top_k),
+            with_payload=True,
+            score_threshold=score_threshold,
+        )
+
+        items: list[ScoredProductItem] = []
+        for pt in response.points:
+            payload = pt.payload or {}
+            raw_aid = payload.get("article_id")
+            article_id = str(raw_aid) if raw_aid else qdrant_point_id_to_article_id(int(pt.id))
+            det_cls = str(payload.get("detector_class") or "other")
+            score = float(pt.score)
+            items.append(
+                ScoredProductItem(
+                    article_id=article_id,
+                    prod_name=str(payload.get("prod_name") or ""),
+                    product_type_name=str(payload.get("product_type_name") or ""),
+                    colour_group_name=str(payload.get("colour_group_name") or ""),
+                    detector_class=det_cls,
+                    price=float(payload.get("price") or 0.0),
+                    image_rel_path=str(payload.get("image_rel_path") or ""),
+                    final_score=score,
+                    visual_similarity=score,
+                    personalization_score=None,
+                    candidate_sources=["qdrant_visual_search"],
+                    explanation=f"Visual cosine={score:.4f} ({det_cls})",
+                )
+            )
+        return items
 
     @staticmethod
     def build_point_struct(
