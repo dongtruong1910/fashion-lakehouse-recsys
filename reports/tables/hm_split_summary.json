@@ -1,0 +1,86 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-26T12:03:19.243859+00:00",
+  "mode": "full",
+  "elapsed_sec": 24.407,
+  "input_silver_articles": "data/lakehouse/silver/articles",
+  "images_dir": "data\\raw\\hm\\images",
+  "output_parquet": "data\\splits\\hm_split_v1.parquet",
+  "totals": {
+    "articles_count": 105542,
+    "product_codes_count": 47224,
+    "has_image_true_count": 105099,
+    "missing_image_count": 443
+  },
+  "splits": {
+    "train": {
+      "articles_count": 89873,
+      "articles_pct": 85.1538,
+      "product_codes_count": 40140,
+      "product_codes_pct": 84.9992,
+      "has_image_true_count": 89497,
+      "missing_image_count": 376,
+      "detector_class_distribution": {
+        "bag": 1169,
+        "belt": 389,
+        "dress": 9985,
+        "eyewear": 519,
+        "hat": 2740,
+        "other": 16643,
+        "outerwear": 4839,
+        "pants": 11183,
+        "scarf_tie": 976,
+        "shoe": 4190,
+        "shorts": 3329,
+        "skirt": 2277,
+        "top": 31634
+      }
+    },
+    "val": {
+      "articles_count": 7667,
+      "articles_pct": 7.2644,
+      "product_codes_count": 3542,
+      "product_codes_pct": 7.5004,
+      "has_image_true_count": 7636,
+      "missing_image_count": 31,
+      "detector_class_distribution": {
+        "bag": 96,
+        "belt": 36,
+        "dress": 897,
+        "eyewear": 51,
+        "hat": 262,
+        "other": 1386,
+        "outerwear": 418,
+        "pants": 1018,
+        "scarf_tie": 98,
+        "shoe": 353,
+        "shorts": 306,
+        "skirt": 204,
+        "top": 2542
+      }
+    },
+    "test": {
+      "articles_count": 8002,
+      "articles_pct": 7.5818,
+      "product_codes_count": 3542,
+      "product_codes_pct": 7.5004,
+      "has_image_true_count": 7966,
+      "missing_image_count": 36,
+      "detector_class_distribution": {
+        "bag": 116,
+        "belt": 33,
+        "dress": 936,
+        "eyewear": 51,
+        "hat": 249,
+        "other": 1428,
+        "outerwear": 407,
+        "pants": 976,
+        "scarf_tie": 80,
+        "shoe": 379,
+        "shorts": 304,
+        "skirt": 215,
+        "top": 2828
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-26T11:58:51.217712+00:00",
+  "mode": "smoke",
+  "elapsed_sec": 20.779,
+  "input_silver_articles": "data\\lakehouse_smoke\\silver\\articles",
+  "images_dir": "data\\raw\\hm\\images",
+  "output_parquet": "data\\lakehouse_smoke\\splits\\hm_split_v1.parquet",
+  "totals": {
+    "articles_count": 5000,
+    "product_codes_count": 1251,
+    "has_image_true_count": 4937,
+    "missing_image_count": 63
+  },
+  "splits": {
+    "train": {
+      "articles_count": 4270,
+      "articles_pct": 85.4,
+      "product_codes_count": 1063,
+      "product_codes_pct": 84.972,
+      "has_image_true_count": 4221,
+      "missing_image_count": 49,
+      "detector_class_distribution": {
+        "bag": 52,
+        "belt": 52,
+        "dress": 161,
+        "eyewear": 87,
+        "hat": 119,
+        "other": 1464,
+        "outerwear": 105,
+        "pants": 631,
+        "scarf_tie": 66,
+        "shoe": 118,
+        "shorts": 208,
+        "skirt": 43,
+        "top": 1164
+      }
+    },
+    "val": {
+      "articles_count": 379,
+      "articles_pct": 7.58,
+      "product_codes_count": 94,
+      "product_codes_pct": 7.514,
+      "has_image_true_count": 371,
+      "missing_image_count": 8,
+      "detector_class_distribution": {
+        "bag": 3,
+        "belt": 3,
+        "dress": 19,
+        "eyewear": 8,
+        "hat": 6,
+        "other": 158,
+        "outerwear": 9,
+        "pants": 52,
+        "scarf_tie": 2,
+        "shoe": 11,
+        "shorts": 7,
+        "skirt": 1,
+        "top": 100
+      }
+    },
+    "test": {
+      "articles_count": 351,
+      "articles_pct": 7.02,
+      "product_codes_count": 94,
+      "product_codes_pct": 7.514,
+      "has_image_true_count": 345,
+      "missing_image_count": 6,
+      "detector_class_distribution": {
+        "bag": 6,
+        "belt": 3,
+        "dress": 26,
+        "eyewear": 10,
+        "hat": 12,
+        "other": 103,
+        "outerwear": 13,
+        "pants": 56,
+        "scarf_tie": 5,
+        "shoe": 5,
+        "shorts": 27,
+        "skirt": 1,
+        "top": 84
+      }
+    }
+  }
+}
