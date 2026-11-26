@@ -97,6 +97,7 @@ class FashionEvent:
     price: float = 0.0
     sales_channel_id: Literal[1, 2] = 2
     original_t_dat: str | None = None
+    dwell_time_ms: int | None = None
 
     def __post_init__(self) -> None:
         try:
@@ -132,6 +133,16 @@ class FashionEvent:
                 raise ValueError(
                     f"Invalid original_t_dat '{self.original_t_dat}': must be YYYY-MM-DD."
                 ) from exc
+
+        if self.dwell_time_ms is not None:
+            if isinstance(self.dwell_time_ms, bool) or not isinstance(self.dwell_time_ms, int):
+                raise ValueError(
+                    f"Invalid dwell_time_ms '{self.dwell_time_ms}': must be a non-negative integer."
+                )
+            if self.dwell_time_ms < 0:
+                raise ValueError(
+                    f"Invalid dwell_time_ms '{self.dwell_time_ms}': must be >= 0."
+                )
 
     def model_dump(self) -> dict[str, Any]:
         return asdict(self)
