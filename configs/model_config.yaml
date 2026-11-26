@@ -20,8 +20,9 @@ cv:
       text_padding: "max_length"
       max_text_length: 64
     fashion_siglip:
-      provider: "transformers"
+      provider: "open_clip"
       model_id: "Marqo/marqo-fashionSigLIP"
+      open_clip_id: "hf-hub:Marqo/marqo-fashionSigLIP"
       embed_dim: 768
       image_size: 224
       text_padding: "max_length"
