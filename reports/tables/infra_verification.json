@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-26T12:28:04.456306+00:00",
+  "docker_compose_config": {
+    "status": "PASS",
+    "returncode": 0,
+    "stderr": "",
+    "latency_ms": 323.09
+  },
+  "docker_daemon": {
+    "running": false,
+    "error": "error during connect: Get \"http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.51/info\": open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+    "latency_ms": 220.97
+  },
+  "services": {},
+  "overall_status": "BLOCKED_DOCKER_DAEMON_OFF"
+}
