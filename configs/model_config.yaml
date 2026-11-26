@@ -35,7 +35,7 @@ cv:
       text_padding: "longest"
       max_text_length: 77
 
-  active_encoder: "siglip2_base"
+  active_encoder: "fashion_siglip"  # Chot qua GATE-CV-1 (Marqo/marqo-fashionSigLIP, val T2I R@10=0.8752)
   batch_size_inference: 128
   use_fp16: true
 

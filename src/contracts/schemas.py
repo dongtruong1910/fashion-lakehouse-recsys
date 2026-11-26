@@ -163,7 +163,7 @@ class QdrantProductPayload:
     index_group_name: str
     price: float = 0.0
     image_rel_path: str = ""
-    encoder_model_id: str = "google/siglip2-base-patch16-224"
+    encoder_model_id: str = "Marqo/marqo-fashionSigLIP"
 
     def __post_init__(self) -> None:
         self.article_id = normalize_article_id(self.article_id)

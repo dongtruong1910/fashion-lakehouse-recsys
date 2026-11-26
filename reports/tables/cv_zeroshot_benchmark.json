@@ -1,0 +1,262 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-26T14:12:49.583401+00:00",
+  "mode": "full",
+  "elapsed_sec": 328.15,
+  "split": "val",
+  "num_images": 7636,
+  "batch_size": 256,
+  "split_parquet": "/content/local_data/splits/hm_split_v1.parquet",
+  "images_dir": "/content/local_data/images",
+  "best_model_key": "fashion_siglip",
+  "gate_cv1_analysis": {
+    "best_model_key": "fashion_siglip",
+    "best_t2i_recall_at_10": 0.875196,
+    "trigger_threshold_t2i_r10_lt_0_35": false,
+    "worst_5_product_types_by_t2i_r10": [
+      {
+        "product_type_name": "Kids Underwear top",
+        "query_count": 10,
+        "t2i_recall_at_10": 0.5
+      },
+      {
+        "product_type_name": "Leggings/Tights",
+        "query_count": 171,
+        "t2i_recall_at_10": 0.602339
+      },
+      {
+        "product_type_name": "Socks",
+        "query_count": 132,
+        "t2i_recall_at_10": 0.712121
+      },
+      {
+        "product_type_name": "Trousers",
+        "query_count": 825,
+        "t2i_recall_at_10": 0.738182
+      },
+      {
+        "product_type_name": "Underwear bottom",
+        "query_count": 178,
+        "t2i_recall_at_10": 0.775281
+      }
+    ]
+  },
+  "models": {
+    "clip_b32": {
+      "status": "OK",
+      "provider": "transformers",
+      "model_id": "openai/clip-vit-base-patch32",
+      "embed_dim": 512,
+      "hardware": {
+        "load_sec": 25.255,
+        "encode_images_sec": 43.832,
+        "encode_texts_sec": 3.14,
+        "images_per_sec": 174.21,
+        "avg_image_latency_ms": 5.74,
+        "peak_vram_mb": 681.17,
+        "device_name": "Tesla T4",
+        "dtype": "float16"
+      },
+      "metrics": {
+        "num_queries": 7636,
+        "t2i_recall_at_1": 0.108434,
+        "t2i_recall_at_5": 0.309324,
+        "t2i_recall_at_10": 0.424175,
+        "t2i_product_code_recall_at_10": 0.493321,
+        "i2i_precision_at_10_type_colour": 0.218454,
+        "valid_i2i_type_colour_queries": 7169,
+        "i2i_precision_at_10_detector_class": 0.78435,
+        "valid_i2i_detector_queries": 7636,
+        "worst_5_product_types_by_t2i_r10": [
+          {
+            "product_type_name": "Kids Underwear top",
+            "query_count": 10,
+            "t2i_recall_at_10": 0.1
+          },
+          {
+            "product_type_name": "Pyjama bottom",
+            "query_count": 9,
+            "t2i_recall_at_10": 0.111111
+          },
+          {
+            "product_type_name": "Swimwear set",
+            "query_count": 14,
+            "t2i_recall_at_10": 0.214286
+          },
+          {
+            "product_type_name": "Night gown",
+            "query_count": 9,
+            "t2i_recall_at_10": 0.222222
+          },
+          {
+            "product_type_name": "Trousers",
+            "query_count": 825,
+            "t2i_recall_at_10": 0.231515
+          }
+        ]
+      }
+    },
+    "siglip2_base": {
+      "status": "OK",
+      "provider": "transformers",
+      "model_id": "google/siglip2-base-patch16-224",
+      "embed_dim": 768,
+      "hardware": {
+        "load_sec": 16.225,
+        "encode_images_sec": 52.573,
+        "encode_texts_sec": 5.827,
+        "images_per_sec": 145.25,
+        "avg_image_latency_ms": 6.885,
+        "peak_vram_mb": 1697.37,
+        "device_name": "Tesla T4",
+        "dtype": "float16"
+      },
+      "metrics": {
+        "num_queries": 7636,
+        "t2i_recall_at_1": 0.094421,
+        "t2i_recall_at_5": 0.247643,
+        "t2i_recall_at_10": 0.353195,
+        "t2i_product_code_recall_at_10": 0.509953,
+        "i2i_precision_at_10_type_colour": 0.20929,
+        "valid_i2i_type_colour_queries": 7169,
+        "i2i_precision_at_10_detector_class": 0.881325,
+        "valid_i2i_detector_queries": 7636,
+        "worst_5_product_types_by_t2i_r10": [
+          {
+            "product_type_name": "Kids Underwear top",
+            "query_count": 10,
+            "t2i_recall_at_10": 0.0
+          },
+          {
+            "product_type_name": "Underwear set",
+            "query_count": 5,
+            "t2i_recall_at_10": 0.0
+          },
+          {
+            "product_type_name": "Underwear Tights",
+            "query_count": 42,
+            "t2i_recall_at_10": 0.095238
+          },
+          {
+            "product_type_name": "Leggings/Tights",
+            "query_count": 171,
+            "t2i_recall_at_10": 0.122807
+          },
+          {
+            "product_type_name": "T-shirt",
+            "query_count": 502,
+            "t2i_recall_at_10": 0.135458
+          }
+        ]
+      }
+    },
+    "fashion_siglip": {
+      "status": "OK",
+      "provider": "open_clip",
+      "model_id": "Marqo/marqo-fashionSigLIP",
+      "embed_dim": 768,
+      "hardware": {
+        "load_sec": 16.921,
+        "encode_images_sec": 51.76,
+        "encode_texts_sec": 7.346,
+        "images_per_sec": 147.53,
+        "avg_image_latency_ms": 6.778,
+        "peak_vram_mb": 1367.81,
+        "device_name": "Tesla T4",
+        "dtype": "float16"
+      },
+      "metrics": {
+        "num_queries": 7636,
+        "t2i_recall_at_1": 0.48769,
+        "t2i_recall_at_5": 0.790728,
+        "t2i_recall_at_10": 0.875196,
+        "t2i_product_code_recall_at_10": 0.915794,
+        "i2i_precision_at_10_type_colour": 0.22847,
+        "valid_i2i_type_colour_queries": 7169,
+        "i2i_precision_at_10_detector_class": 0.883866,
+        "valid_i2i_detector_queries": 7636,
+        "worst_5_product_types_by_t2i_r10": [
+          {
+            "product_type_name": "Kids Underwear top",
+            "query_count": 10,
+            "t2i_recall_at_10": 0.5
+          },
+          {
+            "product_type_name": "Leggings/Tights",
+            "query_count": 171,
+            "t2i_recall_at_10": 0.602339
+          },
+          {
+            "product_type_name": "Socks",
+            "query_count": 132,
+            "t2i_recall_at_10": 0.712121
+          },
+          {
+            "product_type_name": "Trousers",
+            "query_count": 825,
+            "t2i_recall_at_10": 0.738182
+          },
+          {
+            "product_type_name": "Underwear bottom",
+            "query_count": 178,
+            "t2i_recall_at_10": 0.775281
+          }
+        ]
+      }
+    },
+    "fashion_clip": {
+      "status": "OK",
+      "provider": "transformers",
+      "model_id": "patrickjohncyh/fashion-clip",
+      "embed_dim": 512,
+      "hardware": {
+        "load_sec": 12.597,
+        "encode_images_sec": 39.545,
+        "encode_texts_sec": 3.738,
+        "images_per_sec": 193.1,
+        "avg_image_latency_ms": 5.179,
+        "peak_vram_mb": 682.92,
+        "device_name": "Tesla T4",
+        "dtype": "float16"
+      },
+      "metrics": {
+        "num_queries": 7636,
+        "t2i_recall_at_1": 0.378732,
+        "t2i_recall_at_5": 0.699974,
+        "t2i_recall_at_10": 0.810634,
+        "t2i_product_code_recall_at_10": 0.862101,
+        "i2i_precision_at_10_type_colour": 0.211564,
+        "valid_i2i_type_colour_queries": 7169,
+        "i2i_precision_at_10_detector_class": 0.860752,
+        "valid_i2i_detector_queries": 7636,
+        "worst_5_product_types_by_t2i_r10": [
+          {
+            "product_type_name": "Pyjama bottom",
+            "query_count": 9,
+            "t2i_recall_at_10": 0.444444
+          },
+          {
+            "product_type_name": "Underwear bottom",
+            "query_count": 178,
+            "t2i_recall_at_10": 0.505618
+          },
+          {
+            "product_type_name": "Socks",
+            "query_count": 132,
+            "t2i_recall_at_10": 0.568182
+          },
+          {
+            "product_type_name": "Leggings/Tights",
+            "query_count": 171,
+            "t2i_recall_at_10": 0.584795
+          },
+          {
+            "product_type_name": "Underwear Tights",
+            "query_count": 42,
+            "t2i_recall_at_10": 0.595238
+          }
+        ]
+      }
+    }
+  }
+}
