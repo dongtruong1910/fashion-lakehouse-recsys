@@ -270,6 +270,7 @@ def _compute_shap_and_plot(
     sample_size: int,
     seed: int,
     shap_fig_path: Path,
+    model_label: str = "L3",
 ) -> dict[str, Any]:
     import matplotlib
 
@@ -307,9 +308,13 @@ def _compute_shap_and_plot(
         row["shap_rank"] = r_i
 
     shap_fig_path.parent.mkdir(parents=True, exist_ok=True)
-    plt.figure(figsize=(10, 7.5))
+    plt.figure(figsize=(10.5, 7.8))
     shap.summary_plot(shap_vals, x_sample, max_display=20, show=False)
-    plt.title("LightGBM LambdaRank (L3) — Exact TreeSHAP Feature Attribution (Dev Week 103)", fontsize=12)
+    plt.title(
+        f"LightGBM Ranker ({model_label}) — Exact TreeSHAP (Dev Week 103)",
+        fontsize=11.5,
+        pad=12,
+    )
     plt.tight_layout()
     plt.savefig(shap_fig_path, dpi=200, bbox_inches="tight")
     plt.close("all")
@@ -570,6 +575,7 @@ def run_train_lgbm_pipeline(
 
     dev_no_vis_scores = no_vis_ranker.predict_scores(dev_df, feature_cols=no_vis_cols)
     dev_no_vis_metrics = evaluate_ranked_predictions(dev_df, dev_no_vis_scores, gt_dev, k=12, cand_k=100)
+    no_vis_train_eval_sec = round(time.perf_counter() - t_nv0, 3)
     print(
         f"  -> L3_without_visual (Dev {dev_week}): MAP@12={dev_no_vis_metrics['map_at_12']:.6f} "
         f"(delta={dev_results[best_name]['map_at_12'] - dev_no_vis_metrics['map_at_12']:+.6f})"
@@ -584,6 +590,7 @@ def run_train_lgbm_pipeline(
         sample_size=shap_sample_size,
         seed=seed,
         shap_fig_path=io_paths["shap_fig"],
+        model_label=best_name,
     )
     latency_bench = _benchmark_serving_latency(
         model_path=io_paths["model"],
@@ -676,7 +683,7 @@ def run_train_lgbm_pipeline(
         "rq1_visual_ablation": {
             "base_model": best_name,
             "without_visual_best_iteration": no_vis_ranker.best_iteration,
-            "without_visual_train_sec": round(time.perf_counter() - t_nv0, 3),
+            "without_visual_train_sec": no_vis_train_eval_sec,
             "dev": _ablation_delta(dev_results[best_name], dev_no_vis_metrics),
             "test": _ablation_delta(test_with_vis_metrics, test_no_vis_metrics),
         },
