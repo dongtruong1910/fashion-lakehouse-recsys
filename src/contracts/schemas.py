@@ -214,6 +214,38 @@ class BoundingBoxDetection:
 
 
 @dataclass
+class AttributePrediction:
+    """Top-1 predicted fashion attribute label and confidence from Stage 2.5 head."""
+
+    label: str
+    confidence: float
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.label, str) or not self.label.strip():
+            raise ValueError("AttributePrediction.label must be a non-empty string.")
+        self.label = self.label.strip()
+        self.confidence = _validate_finite_non_negative(self.confidence, "confidence")
+        if self.confidence > 1.0:
+            raise ValueError(f"confidence must be <= 1.0, got {self.confidence}.")
+
+    def model_dump(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class PredictedAttributes:
+    """Four fine-grained fashion attributes predicted for a garment query."""
+
+    product_type: AttributePrediction
+    colour: AttributePrediction
+    pattern: AttributePrediction
+    index_group: AttributePrediction
+
+    def model_dump(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
 class ScoredProductItem:
     """A single recommended or retrieved product returned by FastAPI."""
 
@@ -229,6 +261,7 @@ class ScoredProductItem:
     personalization_score: float | None = None
     candidate_sources: list[str] = field(default_factory=list)
     explanation: str = ""
+    metric_similarity: float | None = None
 
     def __post_init__(self) -> None:
         self.article_id = normalize_article_id(self.article_id)
@@ -239,6 +272,10 @@ class ScoredProductItem:
         self.price = _validate_finite_non_negative(self.price, "price")
         if not math.isfinite(float(self.final_score)):
             raise ValueError("final_score must be finite.")
+        if self.metric_similarity is not None and (
+            isinstance(self.metric_similarity, bool) or not math.isfinite(float(self.metric_similarity))
+        ):
+            raise ValueError("metric_similarity must be finite when provided.")
 
     def model_dump(self) -> dict[str, Any]:
         return asdict(self)
@@ -253,6 +290,7 @@ class VisualSearchResponse:
     detections: list[BoundingBoxDetection] = field(default_factory=list)
     results: list[ScoredProductItem] = field(default_factory=list)
     latency_ms: float = 0.0
+    predicted_attributes: PredictedAttributes | None = None
 
     def model_dump(self) -> dict[str, Any]:
         return asdict(self)

@@ -1,0 +1,578 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-27T11:32:40.347180+00:00",
+  "mode": "full",
+  "elapsed_sec": 185.83,
+  "device": "cuda",
+  "model_params": 2215896,
+  "dataset_counts": {
+    "train": 89497,
+    "val": 7636,
+    "test": 7966,
+    "fashionpedia_gt_crops": 500
+  },
+  "training": {
+    "epochs_configured": 35,
+    "best_epoch": 22,
+    "train_elapsed_sec": 118.862,
+    "peak_vram_mb": 85.14,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 4.97121,
+        "val_type_top1": 0.83683,
+        "val_colour_top1": 0.68138,
+        "val_monitor_score": 0.78242
+      },
+      {
+        "epoch": 2,
+        "train_loss": 4.31171,
+        "val_type_top1": 0.84743,
+        "val_colour_top1": 0.69631,
+        "val_monitor_score": 0.79454
+      },
+      {
+        "epoch": 3,
+        "train_loss": 4.17418,
+        "val_type_top1": 0.84586,
+        "val_colour_top1": 0.70927,
+        "val_monitor_score": 0.79806
+      },
+      {
+        "epoch": 4,
+        "train_loss": 4.08613,
+        "val_type_top1": 0.85372,
+        "val_colour_top1": 0.70731,
+        "val_monitor_score": 0.80248
+      },
+      {
+        "epoch": 5,
+        "train_loss": 4.01469,
+        "val_type_top1": 0.85333,
+        "val_colour_top1": 0.71281,
+        "val_monitor_score": 0.80414
+      },
+      {
+        "epoch": 6,
+        "train_loss": 3.95766,
+        "val_type_top1": 0.85306,
+        "val_colour_top1": 0.71582,
+        "val_monitor_score": 0.80503
+      },
+      {
+        "epoch": 7,
+        "train_loss": 3.90468,
+        "val_type_top1": 0.85634,
+        "val_colour_top1": 0.72027,
+        "val_monitor_score": 0.80872
+      },
+      {
+        "epoch": 8,
+        "train_loss": 3.86139,
+        "val_type_top1": 0.86001,
+        "val_colour_top1": 0.728,
+        "val_monitor_score": 0.8138
+      },
+      {
+        "epoch": 9,
+        "train_loss": 3.81807,
+        "val_type_top1": 0.85372,
+        "val_colour_top1": 0.7242,
+        "val_monitor_score": 0.80839
+      },
+      {
+        "epoch": 10,
+        "train_loss": 3.7773,
+        "val_type_top1": 0.85503,
+        "val_colour_top1": 0.72106,
+        "val_monitor_score": 0.80814
+      },
+      {
+        "epoch": 11,
+        "train_loss": 3.7437,
+        "val_type_top1": 0.8583,
+        "val_colour_top1": 0.72774,
+        "val_monitor_score": 0.8126
+      },
+      {
+        "epoch": 12,
+        "train_loss": 3.70994,
+        "val_type_top1": 0.85634,
+        "val_colour_top1": 0.73062,
+        "val_monitor_score": 0.81234
+      },
+      {
+        "epoch": 13,
+        "train_loss": 3.67404,
+        "val_type_top1": 0.85856,
+        "val_colour_top1": 0.73245,
+        "val_monitor_score": 0.81443
+      },
+      {
+        "epoch": 14,
+        "train_loss": 3.64574,
+        "val_type_top1": 0.85765,
+        "val_colour_top1": 0.73062,
+        "val_monitor_score": 0.81319
+      },
+      {
+        "epoch": 15,
+        "train_loss": 3.60942,
+        "val_type_top1": 0.85097,
+        "val_colour_top1": 0.73677,
+        "val_monitor_score": 0.811
+      },
+      {
+        "epoch": 16,
+        "train_loss": 3.58458,
+        "val_type_top1": 0.85739,
+        "val_colour_top1": 0.73782,
+        "val_monitor_score": 0.81554
+      },
+      {
+        "epoch": 17,
+        "train_loss": 3.55682,
+        "val_type_top1": 0.85987,
+        "val_colour_top1": 0.73913,
+        "val_monitor_score": 0.81761
+      },
+      {
+        "epoch": 18,
+        "train_loss": 3.52953,
+        "val_type_top1": 0.85948,
+        "val_colour_top1": 0.73756,
+        "val_monitor_score": 0.81681
+      },
+      {
+        "epoch": 19,
+        "train_loss": 3.50518,
+        "val_type_top1": 0.85778,
+        "val_colour_top1": 0.73861,
+        "val_monitor_score": 0.81607
+      },
+      {
+        "epoch": 20,
+        "train_loss": 3.47953,
+        "val_type_top1": 0.85581,
+        "val_colour_top1": 0.74267,
+        "val_monitor_score": 0.81621
+      },
+      {
+        "epoch": 21,
+        "train_loss": 3.45871,
+        "val_type_top1": 0.86001,
+        "val_colour_top1": 0.74542,
+        "val_monitor_score": 0.8199
+      },
+      {
+        "epoch": 22,
+        "train_loss": 3.43634,
+        "val_type_top1": 0.86184,
+        "val_colour_top1": 0.74673,
+        "val_monitor_score": 0.82155
+      },
+      {
+        "epoch": 23,
+        "train_loss": 3.41707,
+        "val_type_top1": 0.85856,
+        "val_colour_top1": 0.74411,
+        "val_monitor_score": 0.8185
+      },
+      {
+        "epoch": 24,
+        "train_loss": 3.4007,
+        "val_type_top1": 0.8587,
+        "val_colour_top1": 0.74254,
+        "val_monitor_score": 0.81804
+      },
+      {
+        "epoch": 25,
+        "train_loss": 3.37995,
+        "val_type_top1": 0.85752,
+        "val_colour_top1": 0.74437,
+        "val_monitor_score": 0.81792
+      },
+      {
+        "epoch": 26,
+        "train_loss": 3.36477,
+        "val_type_top1": 0.85804,
+        "val_colour_top1": 0.74345,
+        "val_monitor_score": 0.81793
+      },
+      {
+        "epoch": 27,
+        "train_loss": 3.3497,
+        "val_type_top1": 0.85726,
+        "val_colour_top1": 0.74515,
+        "val_monitor_score": 0.81802
+      },
+      {
+        "epoch": 28,
+        "train_loss": 3.33566,
+        "val_type_top1": 0.86145,
+        "val_colour_top1": 0.74673,
+        "val_monitor_score": 0.82129
+      },
+      {
+        "epoch": 29,
+        "train_loss": 3.32099,
+        "val_type_top1": 0.85804,
+        "val_colour_top1": 0.74594,
+        "val_monitor_score": 0.81881
+      }
+    ]
+  },
+  "part_a_attribute_recognition": {
+    "val": {
+      "product_type": {
+        "num_samples": 7636,
+        "num_total_classes": 131,
+        "num_classes_present_in_split": 92,
+        "num_classes_seen_in_train_and_split": 90,
+        "top1_acc": 0.861839,
+        "top3_acc": 0.973808,
+        "macro_f1_seen_in_train": 0.714385,
+        "weighted_f1": 0.860173,
+        "top5_confusions": [
+          {
+            "true_label": "T-shirt",
+            "predicted_label": "Top",
+            "count": 50
+          },
+          {
+            "true_label": "Top",
+            "predicted_label": "Sweater",
+            "count": 48
+          },
+          {
+            "true_label": "Sweater",
+            "predicted_label": "Hoodie",
+            "count": 36
+          },
+          {
+            "true_label": "Top",
+            "predicted_label": "T-shirt",
+            "count": 33
+          },
+          {
+            "true_label": "Sweater",
+            "predicted_label": "Top",
+            "count": 32
+          }
+        ]
+      },
+      "colour": {
+        "num_samples": 7636,
+        "num_total_classes": 50,
+        "num_classes_present_in_split": 50,
+        "num_classes_seen_in_train_and_split": 50,
+        "top1_acc": 0.746726,
+        "top3_acc": 0.933473,
+        "macro_f1_seen_in_train": 0.519106,
+        "weighted_f1": 0.737951
+      },
+      "pattern": {
+        "num_samples": 7636,
+        "num_total_classes": 30,
+        "num_classes_present_in_split": 29,
+        "num_classes_seen_in_train_and_split": 29,
+        "top1_acc": 0.798586,
+        "top3_acc": 0.942771,
+        "macro_f1_seen_in_train": 0.444503,
+        "weighted_f1": 0.783566
+      },
+      "index_group": {
+        "num_samples": 7636,
+        "num_total_classes": 5,
+        "num_classes_present_in_split": 5,
+        "num_classes_seen_in_train_and_split": 5,
+        "top1_acc": 0.873887,
+        "top3_acc": 0.994762,
+        "macro_f1_seen_in_train": 0.851689,
+        "weighted_f1": 0.872244
+      }
+    },
+    "test": {
+      "product_type": {
+        "num_samples": 7966,
+        "num_total_classes": 131,
+        "num_classes_present_in_split": 94,
+        "num_classes_seen_in_train_and_split": 93,
+        "top1_acc": 0.844087,
+        "top3_acc": 0.969872,
+        "macro_f1_seen_in_train": 0.701175,
+        "weighted_f1": 0.842167
+      },
+      "colour": {
+        "num_samples": 7966,
+        "num_total_classes": 50,
+        "num_classes_present_in_split": 50,
+        "num_classes_seen_in_train_and_split": 50,
+        "top1_acc": 0.743786,
+        "top3_acc": 0.937861,
+        "macro_f1_seen_in_train": 0.53447,
+        "weighted_f1": 0.735973
+      },
+      "pattern": {
+        "num_samples": 7966,
+        "num_total_classes": 30,
+        "num_classes_present_in_split": 29,
+        "num_classes_seen_in_train_and_split": 29,
+        "top1_acc": 0.79764,
+        "top3_acc": 0.949033,
+        "macro_f1_seen_in_train": 0.428928,
+        "weighted_f1": 0.784754
+      },
+      "index_group": {
+        "num_samples": 7966,
+        "num_total_classes": 5,
+        "num_classes_present_in_split": 5,
+        "num_classes_seen_in_train_and_split": 5,
+        "top1_acc": 0.880743,
+        "top3_acc": 0.995104,
+        "macro_f1_seen_in_train": 0.85708,
+        "weighted_f1": 0.879979
+      }
+    }
+  },
+  "part_b_hm_reranking": {
+    "val": {
+      "baseline_zeroshot": {
+        "i2i_precision_at_10_type_colour": 0.22847,
+        "valid_i2i_type_colour_queries": 7169,
+        "i2i_precision_at_10_detector_class": 0.883866,
+        "valid_i2i_detector_queries": 7636
+      },
+      "metric_rerank_only": {
+        "alpha": 1.0,
+        "i2i_precision_at_10_type_colour": 0.413558,
+        "i2i_precision_at_10_detector_class": 0.917745
+      },
+      "metric_rerank_alpha_sweep": [
+        {
+          "alpha": 0.0,
+          "i2i_precision_at_10_type_colour": 0.22847,
+          "i2i_precision_at_10_detector_class": 0.883866
+        },
+        {
+          "alpha": 0.1,
+          "i2i_precision_at_10_type_colour": 0.284963,
+          "i2i_precision_at_10_detector_class": 0.900249
+        },
+        {
+          "alpha": 0.2,
+          "i2i_precision_at_10_type_colour": 0.344553,
+          "i2i_precision_at_10_detector_class": 0.912192
+        },
+        {
+          "alpha": 0.3,
+          "i2i_precision_at_10_type_colour": 0.382717,
+          "i2i_precision_at_10_detector_class": 0.91616
+        },
+        {
+          "alpha": 0.5,
+          "i2i_precision_at_10_type_colour": 0.407198,
+          "i2i_precision_at_10_detector_class": 0.916907
+        },
+        {
+          "alpha": 0.7,
+          "i2i_precision_at_10_type_colour": 0.412847,
+          "i2i_precision_at_10_detector_class": 0.917142
+        },
+        {
+          "alpha": 1.0,
+          "i2i_precision_at_10_type_colour": 0.413558,
+          "i2i_precision_at_10_detector_class": 0.917745
+        }
+      ],
+      "attribute_rerank_only": {
+        "weights": {
+          "vis": 1.0,
+          "metric": 0.0,
+          "product_type": 0.35,
+          "colour": 0.22,
+          "pattern": 0.08,
+          "index_group": 0.03
+        },
+        "i2i_precision_at_10_type_colour": 0.440884,
+        "i2i_precision_at_10_detector_class": 0.939536
+      },
+      "full_stage35_reranker": {
+        "alpha": 0.7,
+        "weights": {
+          "vis": 0.3,
+          "metric": 0.7,
+          "product_type": 0.35,
+          "colour": 0.22,
+          "pattern": 0.06,
+          "index_group": 0.02
+        },
+        "i2i_precision_at_10_type_colour": 0.454206,
+        "i2i_precision_at_10_detector_class": 0.93934,
+        "delta_vs_baseline_tc_pp": 22.5736
+      }
+    },
+    "test": {
+      "baseline_zeroshot": {
+        "i2i_precision_at_10_type_colour": 0.218201,
+        "valid_i2i_type_colour_queries": 7461,
+        "i2i_precision_at_10_detector_class": 0.869809,
+        "valid_i2i_detector_queries": 7966
+      },
+      "metric_rerank_only": {
+        "alpha": 1.0,
+        "i2i_precision_at_10_type_colour": 0.398512,
+        "i2i_precision_at_10_detector_class": 0.900527
+      },
+      "attribute_rerank_only": {
+        "weights": {
+          "vis": 1.0,
+          "metric": 0.0,
+          "product_type": 0.35,
+          "colour": 0.22,
+          "pattern": 0.08,
+          "index_group": 0.03
+        },
+        "i2i_precision_at_10_type_colour": 0.429165,
+        "i2i_precision_at_10_detector_class": 0.930505
+      },
+      "full_stage35_reranker": {
+        "alpha": 0.7,
+        "weights": {
+          "vis": 0.3,
+          "metric": 0.7,
+          "product_type": 0.35,
+          "colour": 0.22,
+          "pattern": 0.06,
+          "index_group": 0.02
+        },
+        "i2i_precision_at_10_type_colour": 0.441161,
+        "i2i_precision_at_10_detector_class": 0.92886,
+        "delta_vs_baseline_tc_pp": 22.296
+      }
+    }
+  },
+  "part_c_cross_domain_fashionpedia": {
+    "baseline_unfiltered_cat_consistency_10": 0.433,
+    "alpha_tradeoff_curve": [
+      {
+        "alpha": 0.0,
+        "val_i2i_type_colour": 0.4438,
+        "val_i2i_det_class": 0.940073,
+        "delta_val_i2i_tc_pp": 21.533,
+        "fashionpedia_cat_consistency_10": 0.5312,
+        "delta_fp_cat_consistency_pp": 9.82,
+        "gate_cv3_passed": true,
+        "gate_cv3_decision": "PASS"
+      },
+      {
+        "alpha": 0.1,
+        "val_i2i_type_colour": 0.446589,
+        "val_i2i_det_class": 0.940728,
+        "delta_val_i2i_tc_pp": 21.8119,
+        "fashionpedia_cat_consistency_10": 0.543,
+        "delta_fp_cat_consistency_pp": 11.0,
+        "gate_cv3_passed": true,
+        "gate_cv3_decision": "PASS"
+      },
+      {
+        "alpha": 0.2,
+        "val_i2i_type_colour": 0.449296,
+        "val_i2i_det_class": 0.941121,
+        "delta_val_i2i_tc_pp": 22.0826,
+        "fashionpedia_cat_consistency_10": 0.5522,
+        "delta_fp_cat_consistency_pp": 11.92,
+        "gate_cv3_passed": true,
+        "gate_cv3_decision": "PASS"
+      },
+      {
+        "alpha": 0.3,
+        "val_i2i_type_colour": 0.451695,
+        "val_i2i_det_class": 0.941147,
+        "delta_val_i2i_tc_pp": 22.3225,
+        "fashionpedia_cat_consistency_10": 0.5582,
+        "delta_fp_cat_consistency_pp": 12.52,
+        "gate_cv3_passed": true,
+        "gate_cv3_decision": "PASS"
+      },
+      {
+        "alpha": 0.5,
+        "val_i2i_type_colour": 0.453982,
+        "val_i2i_det_class": 0.940597,
+        "delta_val_i2i_tc_pp": 22.5512,
+        "fashionpedia_cat_consistency_10": 0.5616,
+        "delta_fp_cat_consistency_pp": 12.86,
+        "gate_cv3_passed": true,
+        "gate_cv3_decision": "PASS"
+      },
+      {
+        "alpha": 0.7,
+        "val_i2i_type_colour": 0.454206,
+        "val_i2i_det_class": 0.93934,
+        "delta_val_i2i_tc_pp": 22.5736,
+        "fashionpedia_cat_consistency_10": 0.5648,
+        "delta_fp_cat_consistency_pp": 13.18,
+        "gate_cv3_passed": true,
+        "gate_cv3_decision": "PASS"
+      },
+      {
+        "alpha": 1.0,
+        "val_i2i_type_colour": 0.453452,
+        "val_i2i_det_class": 0.938711,
+        "delta_val_i2i_tc_pp": 22.4982,
+        "fashionpedia_cat_consistency_10": 0.5648,
+        "delta_fp_cat_consistency_pp": 13.18,
+        "gate_cv3_passed": true,
+        "gate_cv3_decision": "PASS"
+      }
+    ],
+    "tradeoff_figure": "reports/figures/cv_attr_metric_tradeoff.png"
+  },
+  "gate_cv3_analysis": {
+    "delta_val_i2i_tc_pp": 22.5736,
+    "delta_fp_cat_consistency_pp": 13.18,
+    "min_i2i_tc_gain_pp": 3.0,
+    "max_cat_consistency_drop_pp": 1.0,
+    "attr_metrics_valid": true,
+    "passed_indomain": true,
+    "passed_ood_guard": true,
+    "passed": true,
+    "decision": "PASS",
+    "selected_alpha": 0.7,
+    "selected_weights": {
+      "vis": 0.3,
+      "metric": 0.7,
+      "product_type": 0.35,
+      "colour": 0.22,
+      "pattern": 0.06,
+      "index_group": 0.02
+    },
+    "status": "READY_FOR_LEAD_DECISION"
+  },
+  "artifacts": {
+    "pt_model": "models/fashion_attr_metric_head.pt",
+    "pt_size_mb": 8.467,
+    "onnx_verification": {
+      "onnx_path": "models/fashion_attr_metric_head.onnx",
+      "model_size_mb": 8.464,
+      "onnx_checker_passed": true,
+      "provider": "CPUExecutionProvider",
+      "dtype": "float32",
+      "vram_mb": 0.0,
+      "fixed_alpha": 0.7,
+      "parity_batch_size": 51,
+      "max_abs_diff": 7.15e-06,
+      "per_output_max_abs_diff": {
+        "logits_product_type": 7.15e-06,
+        "logits_colour": 6.79e-06,
+        "logits_pattern": 4.17e-06,
+        "logits_index_group": 3.99e-06,
+        "refined_emb": 1.9e-07
+      },
+      "parity_passed": true,
+      "latency_batch51_mean_ms": 0.6529,
+      "latency_batch51_p50_ms": 0.6393,
+      "latency_batch51_p95_ms": 0.7467
+    }
+  }
+}

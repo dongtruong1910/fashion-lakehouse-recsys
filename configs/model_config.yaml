@@ -60,6 +60,34 @@ cv:
     epochs_colab_l4: 60
     batch_size_colab_l4: 32
 
+  # Stage 2.5 & 3.5: Multi-Task Fashion Attribute & Metric Learning Head (TASK-CV-05B)
+  attribute_metric_head:
+    input_dim: 768
+    hidden_dim: 512
+    dropout: 0.15
+    input_noise_std: 0.02
+    epochs: 35
+    patience: 7
+    batch_size: 256
+    pk_groups_per_batch: 64
+    pk_samples_per_group: 4
+    learning_rate: 1.0e-3
+    weight_decay: 1.0e-4
+    supcon_temperature: 0.07
+    supcon_loss_weight: 0.5
+    loss_weights:
+      product_type: 1.0
+      colour: 0.6
+      pattern: 0.4
+      index_group: 0.3
+    label_smoothing: 0.05
+    alpha_grid: [0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0]
+    rerank_top_n: 50
+    fashionpedia_guard_crops: 500
+    gate_cv3:
+      min_i2i_tc_gain_pp: 3.0
+      max_cat_consistency_drop_pp: 1.0
+
 recsys:
   eval_k: 12
   candidate_pool_size: 100

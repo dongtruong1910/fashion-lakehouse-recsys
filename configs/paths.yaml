@@ -51,6 +51,8 @@ models:
   yolo_onnx: "models/yolo11m_fashion_fp16.onnx"
   visual_encoder_onnx: "models/visual_encoder_fp16.onnx"
   text_encoder_onnx: "models/text_encoder_fp16.onnx"
+  attr_metric_head_pt: "models/fashion_attr_metric_head.pt"
+  attr_metric_head_onnx: "models/fashion_attr_metric_head.onnx"
   twotower_user_onnx: "models/two_tower_user.onnx"
   lgbm_ranker: "models/lgbm_ranker.txt"
 
