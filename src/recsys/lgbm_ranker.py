@@ -102,6 +102,8 @@ class UnifiedLGBMRanker:
         self.cfg: dict[str, Any] = get_model_config()["recsys"]["lightgbm"]
         self.model_path = Path(model_path) if model_path else None
         self.booster: Any = None
+        self.best_iteration: int = 0
+        self.feature_cols: list[str] = list(FEATURE_COLUMNS)
 
     def train(
         self,
@@ -109,23 +111,83 @@ class UnifiedLGBMRanker:
         val_df: pd.DataFrame,
         feature_cols: list[str] | None = None,
         drop_all_zero_train_groups: bool = False,
+        params_override: dict[str, Any] | None = None,
+        already_sorted: bool = False,
+        val_drop_all_zero_for_early_stopping: bool = False,
     ) -> Any:
-        """Train LightGBM LambdaRank grouped by `(target_week, customer_idx)` (Active Users only)."""
+        """Train LightGBM LambdaRank (or Binary) grouped by `(target_week, customer_idx)`."""
         import lightgbm as lgb
 
-        feats = feature_cols or FEATURE_COLUMNS
+        feats = list(feature_cols or FEATURE_COLUMNS)
         cat_cols = [c for c in CATEGORICAL_FEATURES if c in feats]
 
-        train_sorted, train_groups = prepare_lgbm_query_frame(
-            train_df, drop_all_zero_groups=drop_all_zero_train_groups
-        )
-        val_sorted, val_groups = prepare_lgbm_query_frame(val_df, drop_all_zero_groups=False)
+        merged_cfg = dict(self.cfg)
+        if params_override:
+            merged_cfg.update(params_override)
+
+        objective = str(merged_cfg.get("objective", "lambdarank"))
+        is_binary = objective == "binary"
+
+        if already_sorted:
+            train_sorted = train_df
+            if drop_all_zero_train_groups and "label" in train_sorted.columns and not is_binary:
+                pos_sums = train_sorted.groupby(["target_week", "customer_idx"], sort=False)[
+                    "label"
+                ].transform("sum")
+                if bool((pos_sums == 0).any()):
+                    train_sorted = train_sorted.loc[pos_sums > 0].reset_index(drop=True)
+            if is_binary:
+                train_groups = None
+            else:
+                train_groups = (
+                    train_sorted.groupby(["target_week", "customer_idx"], sort=False)
+                    .size()
+                    .to_numpy(dtype=np.int32)
+                )
+                if int(train_groups.sum()) != len(train_sorted):
+                    raise RuntimeError(
+                        f"Group sum ({int(train_groups.sum())}) != rows ({len(train_sorted)})."
+                    )
+
+            val_sorted = val_df
+            if val_drop_all_zero_for_early_stopping and "label" in val_sorted.columns and not is_binary:
+                v_pos = val_sorted.groupby(["target_week", "customer_idx"], sort=False)[
+                    "label"
+                ].transform("sum")
+                if bool((v_pos == 0).any()):
+                    val_sorted = val_sorted.loc[v_pos > 0].reset_index(drop=True)
+            if is_binary:
+                val_groups = None
+            else:
+                val_groups = (
+                    val_sorted.groupby(["target_week", "customer_idx"], sort=False)
+                    .size()
+                    .to_numpy(dtype=np.int32)
+                )
+                if int(val_groups.sum()) != len(val_sorted):
+                    raise RuntimeError(
+                        f"Val group sum ({int(val_groups.sum())}) != rows ({len(val_sorted)})."
+                    )
+        else:
+            if is_binary:
+                train_sorted = train_df
+                val_sorted = val_df
+                train_groups = None
+                val_groups = None
+            else:
+                train_sorted, train_groups = prepare_lgbm_query_frame(
+                    train_df, drop_all_zero_groups=drop_all_zero_train_groups
+                )
+                val_sorted, val_groups = prepare_lgbm_query_frame(
+                    val_df, drop_all_zero_groups=val_drop_all_zero_for_early_stopping
+                )
 
         dtrain = lgb.Dataset(
             train_sorted[feats],
             label=train_sorted["label"].to_numpy(),
             group=train_groups,
             categorical_feature=cat_cols,
+            free_raw_data=True,
         )
         dval = lgb.Dataset(
             val_sorted[feats],
@@ -133,29 +195,49 @@ class UnifiedLGBMRanker:
             group=val_groups,
             categorical_feature=cat_cols,
             reference=dtrain,
+            free_raw_data=True,
         )
 
-        params = {
-            "objective": self.cfg["objective"],
-            "metric": self.cfg["metric"],
-            "ndcg_eval_at": self.cfg["ndcg_eval_at"],
-            "boosting_type": self.cfg["boosting_type"],
-            "num_leaves": self.cfg["num_leaves"],
-            "learning_rate": self.cfg["learning_rate"],
-            "colsample_bytree": self.cfg["colsample_bytree"],
-            "subsample": self.cfg["subsample"],
-            "random_state": self.cfg["random_state"],
-            "n_jobs": self.cfg["n_jobs"],
+        params: dict[str, Any] = {
+            "objective": objective,
+            "boosting_type": str(merged_cfg.get("boosting_type", "gbdt")),
+            "num_leaves": int(merged_cfg["num_leaves"]),
+            "learning_rate": float(merged_cfg["learning_rate"]),
+            "colsample_bytree": float(merged_cfg["colsample_bytree"]),
+            "subsample": float(merged_cfg["subsample"]),
+            "subsample_for_bin": int(merged_cfg.get("subsample_for_bin", 50000)),
+            "min_child_samples": int(merged_cfg.get("min_child_samples", 50)),
+            "random_state": int(merged_cfg["random_state"]),
+            "n_jobs": int(merged_cfg["n_jobs"]),
             "verbose": -1,
         }
+        if "reg_alpha" in merged_cfg:
+            params["reg_alpha"] = float(merged_cfg["reg_alpha"])
+        if "reg_lambda" in merged_cfg:
+            params["reg_lambda"] = float(merged_cfg["reg_lambda"])
+
+        if params["subsample"] < 1.0:
+            params["subsample_freq"] = int(merged_cfg.get("subsample_freq", 1))
+
+        if is_binary:
+            raw_metric = merged_cfg.get("metric", "auc")
+            params["metric"] = "auc" if raw_metric == "ndcg" else raw_metric
+        else:
+            params["metric"] = merged_cfg.get("metric", "ndcg")
+            params["ndcg_eval_at"] = list(merged_cfg.get("ndcg_eval_at", [12]))
+            params["lambdarank_truncation_level"] = int(
+                merged_cfg.get("lambdarank_truncation_level", 12)
+            )
 
         self.booster = lgb.train(
             params=params,
             train_set=dtrain,
-            num_boost_round=self.cfg["n_estimators"],
+            num_boost_round=int(merged_cfg["n_estimators"]),
             valid_sets=[dval],
-            callbacks=[lgb.early_stopping(self.cfg["early_stopping_rounds"], verbose=False)],
+            callbacks=[lgb.early_stopping(int(merged_cfg["early_stopping_rounds"]), verbose=False)],
         )
+        self.best_iteration = int(self.booster.best_iteration or 0)
+        self.feature_cols = feats
         if self.model_path:
             self.model_path.parent.mkdir(parents=True, exist_ok=True)
             self.booster.save_model(str(self.model_path))
@@ -168,6 +250,9 @@ class UnifiedLGBMRanker:
         if not self.model_path or not self.model_path.exists():
             raise FileNotFoundError(f"LightGBM model file not found: {self.model_path}")
         self.booster = lgb.Booster(model_file=str(self.model_path))
+        loaded_names = list(self.booster.feature_name() or [])
+        if loaded_names:
+            self.feature_cols = loaded_names
 
     def predict_scores(
         self, candidates_df: pd.DataFrame, feature_cols: list[str] | None = None
@@ -175,5 +260,16 @@ class UnifiedLGBMRanker:
         """Score a candidate DataFrame in < 5ms for online or offline ranking."""
         if self.booster is None:
             self.load()
-        feats = feature_cols or FEATURE_COLUMNS
+        feats = list(feature_cols or self.feature_cols or FEATURE_COLUMNS)
         return np.asarray(self.booster.predict(candidates_df[feats]), dtype=np.float32)
+
+    def predict_contrib(
+        self, candidates_df: pd.DataFrame, feature_cols: list[str] | None = None
+    ) -> np.ndarray:
+        """Compute exact native TreeSHAP contributions `(N, len(feats) + 1)` (last column is bias)."""
+        if self.booster is None:
+            self.load()
+        feats = list(feature_cols or self.feature_cols or FEATURE_COLUMNS)
+        return np.asarray(
+            self.booster.predict(candidates_df[feats], pred_contrib=True), dtype=np.float32
+        )
