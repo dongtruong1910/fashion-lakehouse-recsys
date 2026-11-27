@@ -174,19 +174,18 @@ def build_detector_comparison_summary(
         key=lambda d: (-float(d["delta_ap50"]), d["class_name"]),
     )
 
-    p95_for_gate = (
-        finetuned_onnx_eval.get("single_image_latency", {}).get("p95_ms")
-        if finetuned_onnx_eval is not None
-        else pt_lat.get("p95_ms")
-    )
-    map50_for_gate = (
-        float(finetuned_onnx_eval["map50"]) if finetuned_onnx_eval is not None else pt_map50
-    )
+    gate_source = finetuned_onnx_eval if finetuned_onnx_eval is not None else finetuned_pt_eval
+    p95_for_gate = gate_source.get("single_image_latency", {}).get("p95_ms")
+    map50_for_gate = float(gate_source["map50"])
+    gate_provider = gate_source.get("provider")
+    gate_dtype = gate_source.get("dtype")
     gate_acceptance = {
         "map50_threshold": 0.50,
         "p95_latency_threshold_ms": 30.0,
         "achieved_map50": round(map50_for_gate, 6),
         "achieved_p95_ms": p95_for_gate,
+        "provider": gate_provider,
+        "dtype": gate_dtype,
         "passed": bool(
             map50_for_gate >= 0.50 and (p95_for_gate is not None and float(p95_for_gate) < 30.0)
         ),
@@ -256,6 +255,7 @@ def _evaluate_single_checkpoint(
     run_tag: str,
     save_plots_dir: Path | None = None,
     conf_sweep_thresholds: Sequence[float] = DEFAULT_CONF_SWEEP_THRESHOLDS,
+    precomputed_onnx_info: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     import torch
     from ultralytics import YOLO
@@ -271,7 +271,7 @@ def _evaluate_single_checkpoint(
     fp16_kw = _fp16_ultralytics_kwargs(use_cuda)
 
     if is_onnx:
-        onnx_info = verify_onnx_detector(weights_path)
+        onnx_info = precomputed_onnx_info if precomputed_onnx_info is not None else verify_onnx_detector(weights_path)
         if not onnx_info["forward_pass_ok"]:
             raise RuntimeError(
                 f"ONNX verification failed for '{weights_path}': {onnx_info.get('forward_error')}"
@@ -287,7 +287,7 @@ def _evaluate_single_checkpoint(
         val_rect = False
         onnx_on_cuda = provider_label == "CUDAExecutionProvider"
         eval_device = "0" if onnx_on_cuda else "cpu"
-        fp16_kw = {"half": True} if (effective_dtype == "float16" and onnx_on_cuda) else {}
+        fp16_kw = _fp16_ultralytics_kwargs(effective_dtype == "float16" and onnx_on_cuda)
 
     model = YOLO(str(weights_path), task="detect")
     run_name = f"{'smoke' if smoke_test else 'full'}_{run_tag}"
@@ -406,6 +406,7 @@ def _evaluate_single_checkpoint(
     return {
         "weights_path": str(weights_path).replace("\\", "/"),
         "format": "onnx" if is_onnx else "pytorch",
+        "eval_imgsz": int(imgsz),
         "dtype": effective_dtype,
         "provider": provider_label,
         "model_size_mb": round(weights_path.stat().st_size / (1024.0 * 1024.0), 3),
@@ -495,14 +496,60 @@ def run_finetuned_detector_eval(
     if not primary_path.exists():
         raise FileNotFoundError(f"Primary weights not found: '{primary_path}'.")
 
-    # Infer imgsz from ONNX static input shape during smoke/eval if not overridden
-    primary_imgsz = eval_imgsz
-    if primary_path.suffix.lower() == ".onnx" and imgsz is None:
-        info = verify_onnx_detector(primary_path)
-        if len(info["input_shape"]) >= 4 and isinstance(info["input_shape"][2], int):
-            primary_imgsz = int(info["input_shape"][2])
+    # Pre-verify ONNX (if provided) so both .pt and .onnx share the exact same eval resolution when --imgsz is omitted
+    pre_onnx_path: Path | None = None
+    pre_onnx_info: dict[str, Any] | None = None
+    fp16_cpu_fallback_applied = False
+    if onnx_weights_path:
+        pre_onnx_path = Path(onnx_weights_path)
+        if not pre_onnx_path.exists():
+            raise FileNotFoundError(f"ONNX weights not found: '{pre_onnx_path}'.")
+        pre_onnx_info = verify_onnx_detector(pre_onnx_path)
+        if (
+            smoke_test
+            and pre_onnx_info["input_dtype"] == "float16"
+            and pre_onnx_info["primary_provider"] != "CUDAExecutionProvider"
+            and primary_path.suffix.lower() == ".pt"
+        ):
+            fallback_imgsz = (
+                int(pre_onnx_info["input_shape"][2])
+                if len(pre_onnx_info["input_shape"]) >= 4 and isinstance(pre_onnx_info["input_shape"][2], int)
+                else eval_imgsz
+            )
+            fallback_onnx_p = pre_onnx_path.with_name(f"{pre_onnx_path.stem}_cpu_fp32.onnx")
+            print(
+                f"[TASK-CV-04B] CUDAExecutionProvider unavailable locally ({pre_onnx_info['primary_provider']}); "
+                f"falling back smoke ONNX eval to FP32 at '{fallback_onnx_p.name}'."
+            )
+            pre_onnx_path = export_yolo_to_onnx(
+                pt_weights_path=primary_path,
+                imgsz=fallback_imgsz,
+                half=False,
+                output_path=fallback_onnx_p,
+                device="cpu",
+            )
+            pre_onnx_info = verify_onnx_detector(pre_onnx_path, prefer_cuda=False)
+            fp16_cpu_fallback_applied = True
 
-    print(f"[TASK-CV-04B] Evaluating primary weights '{primary_path.name}' on {len(val_images)} images...")
+    primary_imgsz = eval_imgsz
+    primary_pre_onnx_info: dict[str, Any] | None = None
+    if primary_path.suffix.lower() == ".onnx" and imgsz is None:
+        primary_pre_onnx_info = verify_onnx_detector(primary_path)
+        if len(primary_pre_onnx_info["input_shape"]) >= 4 and isinstance(primary_pre_onnx_info["input_shape"][2], int):
+            primary_imgsz = int(primary_pre_onnx_info["input_shape"][2])
+    elif (
+        imgsz is None
+        and pre_onnx_info is not None
+        and len(pre_onnx_info["input_shape"]) >= 4
+        and isinstance(pre_onnx_info["input_shape"][2], int)
+    ):
+        # Ensure .pt and static .onnx are evaluated at identical resolution for fair parity comparison
+        primary_imgsz = int(pre_onnx_info["input_shape"][2])
+
+    print(
+        f"[TASK-CV-04B] Evaluating primary weights '{primary_path.name}' "
+        f"(imgsz={primary_imgsz}) on {len(val_images)} images..."
+    )
     primary_eval = _evaluate_single_checkpoint(
         weights_path=primary_path,
         yaml_path=yaml_path,
@@ -518,47 +565,20 @@ def run_finetuned_detector_eval(
         yolo_runs_dir=yolo_runs_dir,
         run_tag="finetuned_primary",
         save_plots_dir=plots_dir,
+        precomputed_onnx_info=primary_pre_onnx_info,
     )
 
     onnx_eval: dict[str, Any] | None = None
-    if onnx_weights_path:
-        onnx_p = Path(onnx_weights_path)
-        if not onnx_p.exists():
-            raise FileNotFoundError(f"ONNX weights not found: '{onnx_p}'.")
-        info = verify_onnx_detector(onnx_p)
-        fp16_cpu_fallback_applied = False
-        if (
-            smoke_test
-            and info["input_dtype"] == "float16"
-            and info["primary_provider"] != "CUDAExecutionProvider"
-            and primary_path.suffix.lower() == ".pt"
-        ):
-            fallback_imgsz = (
-                int(info["input_shape"][2])
-                if len(info["input_shape"]) >= 4 and isinstance(info["input_shape"][2], int)
-                else eval_imgsz
-            )
-            fallback_onnx_p = onnx_p.with_name(f"{onnx_p.stem}_cpu_fp32.onnx")
-            print(
-                f"[TASK-CV-04B] CUDAExecutionProvider unavailable locally ({info['primary_provider']}); "
-                f"falling back smoke ONNX eval to FP32 at '{fallback_onnx_p.name}'."
-            )
-            onnx_p = export_yolo_to_onnx(
-                pt_weights_path=primary_path,
-                imgsz=fallback_imgsz,
-                half=False,
-                output_path=fallback_onnx_p,
-                device="cpu",
-            )
-            info = verify_onnx_detector(onnx_p, prefer_cuda=False)
-            fp16_cpu_fallback_applied = True
-
+    if pre_onnx_path is not None and pre_onnx_info is not None:
         onnx_imgsz = eval_imgsz
-        if imgsz is None and len(info["input_shape"]) >= 4 and isinstance(info["input_shape"][2], int):
-            onnx_imgsz = int(info["input_shape"][2])
-        print(f"[TASK-CV-04B] Evaluating ONNX weights '{onnx_p.name}' (batch=1, rect=False)...")
+        if imgsz is None and len(pre_onnx_info["input_shape"]) >= 4 and isinstance(pre_onnx_info["input_shape"][2], int):
+            onnx_imgsz = int(pre_onnx_info["input_shape"][2])
+        print(
+            f"[TASK-CV-04B] Evaluating ONNX weights '{pre_onnx_path.name}' "
+            f"(imgsz={onnx_imgsz}, batch=1, rect=False)..."
+        )
         onnx_eval = _evaluate_single_checkpoint(
-            weights_path=onnx_p,
+            weights_path=pre_onnx_path,
             yaml_path=yaml_path,
             val_images=val_images,
             id_to_class=id_to_class,
@@ -572,6 +592,7 @@ def run_finetuned_detector_eval(
             yolo_runs_dir=yolo_runs_dir,
             run_tag="finetuned_onnx",
             save_plots_dir=plots_dir,
+            precomputed_onnx_info=pre_onnx_info,
         )
         onnx_eval["fp16_cpu_fallback_applied"] = fp16_cpu_fallback_applied
 

@@ -71,7 +71,11 @@ def can_run_onnx_cuda_fp16(
     y = helper.make_tensor_value_info("y", TensorProto.FLOAT16, [1, 1])
     node = helper.make_node("Identity", inputs=["x"], outputs=["y"])
     graph = helper.make_graph([node], "probe", [x], [y])
-    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)])
+    model = helper.make_model(
+        graph,
+        opset_imports=[helper.make_opsetid("", 17)],
+        ir_version=9,
+    )
     try:
         sess = ort.InferenceSession(
             model.SerializeToString(),

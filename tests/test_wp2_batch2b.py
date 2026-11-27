@@ -93,6 +93,8 @@ class TestBatch2BYOLO11AndONNX(unittest.TestCase):
         self.assertEqual(summary["top_improved_classes"][1]["class_name"], "scarf_tie")
         self.assertIn("yolo11m_finetuned_onnx_fp16", summary["models"])
         self.assertTrue(summary["gate_cv2_acceptance"]["passed"])
+        self.assertEqual(summary["gate_cv2_acceptance"]["provider"], "CUDAExecutionProvider")
+        self.assertEqual(summary["gate_cv2_acceptance"]["dtype"], "float16")
 
         sweep = compute_conf_sweep_from_scores([[0.9, 0.26, 0.16], []], thresholds=[0.15, 0.28, 0.45])
         self.assertEqual([row["avg_detections_per_image"] for row in sweep], [1.5, 0.5, 0.5])
@@ -124,6 +126,9 @@ class TestBatch2BYOLO11AndONNX(unittest.TestCase):
             "yolo11m.pt",
             "export_onnx.py",
             "eval_detector_finetuned.py",
+            "can_run_onnx_cuda_fp16",
+            "onnxruntime-gpu>=1.20,<1.27",
+            "drive_best_pt",
             "runtime.unassign()",
             "finally:",
         ):
