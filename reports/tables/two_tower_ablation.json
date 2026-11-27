@@ -1,0 +1,230 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-27T14:07:50.931506+00:00",
+  "mode": "full",
+  "device": "cuda",
+  "elapsed_sec": 1596.195,
+  "dev_week": 103,
+  "final_test_week_locked": 104,
+  "max_feature_date_verified": "2020-09-08",
+  "dataset_stats": {
+    "num_catalog_items": 105542,
+    "num_product_types": 132,
+    "num_colours": 50,
+    "num_age_buckets": 4,
+    "trained_16w_items": 45472,
+    "unseen_all_time_items": 2575,
+    "causal_train_samples": 2066718,
+    "causal_samples_with_history": 1526951,
+    "causal_samples_empty_history": 539767,
+    "sample_build_sec": 31.165,
+    "dev_eval_users": 72019
+  },
+  "variants": {
+    "id_only": {
+      "mode": "id_only",
+      "epochs": 5,
+      "train_samples": 2066718,
+      "trainable_params": 6798480,
+      "total_params": 6798480,
+      "epoch_losses": [
+        6.661374,
+        6.48316,
+        6.407786,
+        6.363169,
+        6.341393
+      ],
+      "final_loss": 6.341393,
+      "peak_vram_mb": 162.86,
+      "train_sec": 440.56,
+      "slice_a_full_catalog": {
+        "num_eval_users": 72019,
+        "full_catalog_cand_recall_at_100": 0.047503,
+        "full_catalog_map_at_12": 0.003127,
+        "full_catalog_recall_at_12": 0.010693,
+        "full_catalog_cold_start_item_recall_at_100": 0.002635,
+        "cold_start_pairs_count": 11385,
+        "warm_16w_users": {
+          "num_users": 56052,
+          "cand_recall_at_100": 0.057833,
+          "map_at_12": 0.003856
+        },
+        "cold_dormant_16w_users": {
+          "num_users": 15967,
+          "cand_recall_at_100": 0.011239,
+          "map_at_12": 0.000568
+        }
+      },
+      "slice_b_unseen_cold_pool": {
+        "unseen_catalog_size": 2575,
+        "cold_start_pairs_count": 11385,
+        "cold_start_buyers_count": 8418,
+        "random_baseline_recall_at_100": 0.038835,
+        "unseen_pool_recall_at_20": 0.012648,
+        "unseen_pool_recall_at_50": 0.02679,
+        "unseen_pool_recall_at_100": 0.045938,
+        "unseen_pool_mrr_at_100": 0.004103,
+        "unseen_pool_user_recall_at_100": 0.047331
+      },
+      "slice_c_merged_100_pool": {
+        "wp3_85_plus_tt15_general": {
+          "merged_overall_cand_recall_at_100": 0.143581,
+          "merged_cold_start_item_recall_at_100": 0.000176
+        },
+        "wp3_85_plus_tt15_unseen": {
+          "merged_overall_cand_recall_at_100": 0.138102,
+          "merged_cold_start_item_recall_at_100": 0.010013
+        },
+        "wp3_80_plus_tt10_gen_tt10_unseen": {
+          "merged_overall_cand_recall_at_100": 0.138762,
+          "merged_cold_start_item_recall_at_100": 0.006939
+        }
+      }
+    },
+    "id_plus_meta": {
+      "mode": "id_plus_meta",
+      "epochs": 5,
+      "train_samples": 2066718,
+      "trainable_params": 6805520,
+      "total_params": 6805520,
+      "epoch_losses": [
+        6.669967,
+        6.504005,
+        6.436345,
+        6.40086,
+        6.383202
+      ],
+      "final_loss": 6.383202,
+      "peak_vram_mb": 163.92,
+      "train_sec": 494.834,
+      "slice_a_full_catalog": {
+        "num_eval_users": 72019,
+        "full_catalog_cand_recall_at_100": 0.077597,
+        "full_catalog_map_at_12": 0.005808,
+        "full_catalog_recall_at_12": 0.018002,
+        "full_catalog_cold_start_item_recall_at_100": 0.0,
+        "cold_start_pairs_count": 11385,
+        "warm_16w_users": {
+          "num_users": 56052,
+          "cand_recall_at_100": 0.088942,
+          "map_at_12": 0.006799
+        },
+        "cold_dormant_16w_users": {
+          "num_users": 15967,
+          "cand_recall_at_100": 0.037769,
+          "map_at_12": 0.002332
+        }
+      },
+      "slice_b_unseen_cold_pool": {
+        "unseen_catalog_size": 2575,
+        "cold_start_pairs_count": 11385,
+        "cold_start_buyers_count": 8418,
+        "random_baseline_recall_at_100": 0.038835,
+        "unseen_pool_recall_at_20": 0.026087,
+        "unseen_pool_recall_at_50": 0.059113,
+        "unseen_pool_recall_at_100": 0.104084,
+        "unseen_pool_mrr_at_100": 0.006224,
+        "unseen_pool_user_recall_at_100": 0.106793
+      },
+      "slice_c_merged_100_pool": {
+        "wp3_85_plus_tt15_general": {
+          "merged_overall_cand_recall_at_100": 0.14745,
+          "merged_cold_start_item_recall_at_100": 0.0
+        },
+        "wp3_85_plus_tt15_unseen": {
+          "merged_overall_cand_recall_at_100": 0.138534,
+          "merged_cold_start_item_recall_at_100": 0.019148
+        },
+        "wp3_80_plus_tt10_gen_tt10_unseen": {
+          "merged_overall_cand_recall_at_100": 0.141991,
+          "merged_cold_start_item_recall_at_100": 0.013087
+        }
+      }
+    },
+    "id_meta_visual": {
+      "mode": "id_meta_visual",
+      "epochs": 5,
+      "train_samples": 2066718,
+      "trainable_params": 6862928,
+      "total_params": 87919952,
+      "epoch_losses": [
+        6.57168,
+        6.395488,
+        6.329344,
+        6.295175,
+        6.277351
+      ],
+      "final_loss": 6.277351,
+      "peak_vram_mb": 487.64,
+      "train_sec": 535.945,
+      "slice_a_full_catalog": {
+        "num_eval_users": 72019,
+        "full_catalog_cand_recall_at_100": 0.077657,
+        "full_catalog_map_at_12": 0.006481,
+        "full_catalog_recall_at_12": 0.018947,
+        "full_catalog_cold_start_item_recall_at_100": 0.032938,
+        "cold_start_pairs_count": 11385,
+        "warm_16w_users": {
+          "num_users": 56052,
+          "cand_recall_at_100": 0.090085,
+          "map_at_12": 0.00771
+        },
+        "cold_dormant_16w_users": {
+          "num_users": 15967,
+          "cand_recall_at_100": 0.03403,
+          "map_at_12": 0.002169
+        }
+      },
+      "slice_b_unseen_cold_pool": {
+        "unseen_catalog_size": 2575,
+        "cold_start_pairs_count": 11385,
+        "cold_start_buyers_count": 8418,
+        "random_baseline_recall_at_100": 0.038835,
+        "unseen_pool_recall_at_20": 0.072815,
+        "unseen_pool_recall_at_50": 0.143961,
+        "unseen_pool_recall_at_100": 0.220905,
+        "unseen_pool_mrr_at_100": 0.017567,
+        "unseen_pool_user_recall_at_100": 0.221058
+      },
+      "slice_c_merged_100_pool": {
+        "wp3_85_plus_tt15_general": {
+          "merged_overall_cand_recall_at_100": 0.147388,
+          "merged_cold_start_item_recall_at_100": 0.004128
+        },
+        "wp3_85_plus_tt15_unseen": {
+          "merged_overall_cand_recall_at_100": 0.140557,
+          "merged_cold_start_item_recall_at_100": 0.058059
+        },
+        "wp3_80_plus_tt10_gen_tt10_unseen": {
+          "merged_overall_cand_recall_at_100": 0.143506,
+          "merged_cold_start_item_recall_at_100": 0.044532
+        }
+      }
+    }
+  },
+  "selected_checkpoint": {
+    "variant_name": "id_meta_visual",
+    "model_path": "models/two_tower_best.pt",
+    "file_size_mb": 340.126
+  },
+  "figure_path": "reports/figures/two_tower_cold_start_ablation.png",
+  "gate_rec2": {
+    "wp3_baseline_overall_cand_recall_at_100": 0.147241,
+    "wp3_baseline_cold_start_item_recall_at_100": 0.0,
+    "best_merged_overall_policy": "wp3_85_plus_tt15_general",
+    "best_merged_overall_cand_recall_at_100": 0.147388,
+    "delta_overall_cand_recall_at_100": 0.000147,
+    "min_overall_gain_threshold": 0.015,
+    "overall_criterion_met": false,
+    "best_merged_cold_policy": "wp3_85_plus_tt15_unseen",
+    "best_merged_cold_start_item_recall_at_100": 0.058059,
+    "delta_cold_start_item_recall_at_100": 0.058059,
+    "min_cold_gain_threshold": 0.03,
+    "id_meta_visual_unseen_pool_recall_at_100": 0.220905,
+    "id_only_unseen_pool_recall_at_100": 0.045938,
+    "visual_signal_beats_id_only": true,
+    "cold_criterion_met": true,
+    "status": "PASS",
+    "decision_state": "READY_FOR_LEAD_DECISION"
+  }
+}

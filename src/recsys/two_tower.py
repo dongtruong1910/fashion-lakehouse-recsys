@@ -194,3 +194,95 @@ class UserTower(nn.Module):
         x = torch.cat([pooled, self.age_emb(age_bucket_idx)], dim=-1)
         out = self.mlp(x)
         return F.normalize(out, p=2, dim=-1, eps=1e-12)
+
+
+def compute_mixed_negative_infonce_loss(
+    user_vecs: torch.Tensor,
+    pos_item_vecs: torch.Tensor,
+    pos_item_ids: torch.Tensor,
+    rand_neg_vecs: torch.Tensor | None = None,
+    rand_neg_ids: torch.Tensor | None = None,
+    temperature: float = 0.05,
+) -> torch.Tensor:
+    """Compute float32 InfoNCE loss with Mixed Negative Sampling and same-item false-negative masking."""
+    with torch.amp.autocast(device_type=user_vecs.device.type, enabled=False):
+        u = user_vecs.float()
+        v_pos = pos_item_vecs.float()
+        inv_temp = 1.0 / max(float(temperature), 1e-6)
+
+        inbatch_logits = (u @ v_pos.T) * inv_temp  # (B, B)
+        bsz = int(pos_item_ids.shape[0])
+        diag_mask = torch.eye(bsz, dtype=torch.bool, device=pos_item_ids.device)
+        same_inbatch = (pos_item_ids.unsqueeze(1) == pos_item_ids.unsqueeze(0)) & (~diag_mask)
+        inbatch_logits = inbatch_logits.masked_fill(same_inbatch, -1e9)
+
+        if rand_neg_vecs is not None and rand_neg_ids is not None and rand_neg_vecs.numel() > 0:
+            v_neg = rand_neg_vecs.float()
+            neg_logits = (u @ v_neg.T) * inv_temp  # (B, K_neg)
+            same_neg = pos_item_ids.unsqueeze(1) == rand_neg_ids.unsqueeze(0)
+            neg_logits = neg_logits.masked_fill(same_neg, -1e9)
+            logits = torch.cat([inbatch_logits, neg_logits], dim=1)
+        else:
+            logits = inbatch_logits
+
+        targets = torch.arange(bsz, dtype=torch.long, device=logits.device)
+        return F.cross_entropy(logits, targets)
+
+
+class TwoTowerRetrievalModel(nn.Module):
+    """Unified wrapper combining ItemTower and UserTower for training and catalog encoding."""
+
+    def __init__(
+        self,
+        item_tower: ItemTower,
+        user_tower: UserTower,
+        temperature: float = 0.05,
+    ) -> None:
+        super().__init__()
+        self.item_tower = item_tower
+        self.user_tower = user_tower
+        self.temperature = float(temperature)
+
+    def encode_users(
+        self,
+        hist_item_idx: torch.Tensor,
+        hist_ptype_idx: torch.Tensor,
+        hist_colour_idx: torch.Tensor,
+        hist_padding_mask: torch.Tensor,
+        age_bucket_idx: torch.Tensor,
+        hist_decay_days: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        """Encode a batch of user histories into L2-normalized vectors of shape `(B, D)`."""
+        hist_vecs = self.item_tower(hist_item_idx, hist_ptype_idx, hist_colour_idx)
+        decay = hist_decay_days.float() if hist_decay_days is not None else None
+        return self.user_tower(hist_vecs, hist_padding_mask, age_bucket_idx, decay)
+
+    @torch.no_grad()
+    def encode_all_items(
+        self,
+        item_indices: torch.Tensor,
+        ptype_indices: torch.Tensor,
+        colour_indices: torch.Tensor,
+        is_cold_start_mask: torch.Tensor | None = None,
+        batch_size: int = 4096,
+    ) -> torch.Tensor:
+        """Encode full catalog item tensors in mini-batches without exceeding VRAM."""
+        was_training = self.item_tower.training
+        self.item_tower.eval()
+        chunks: list[torch.Tensor] = []
+        n_total = int(item_indices.shape[0])
+        for start in range(0, n_total, int(batch_size)):
+            end = min(start + int(batch_size), n_total)
+            cold_slice = (
+                is_cold_start_mask[start:end] if is_cold_start_mask is not None else None
+            )
+            vec = self.item_tower(
+                item_indices[start:end],
+                ptype_indices[start:end],
+                colour_indices[start:end],
+                is_cold_start_item=cold_slice,
+            )
+            chunks.append(vec.float())
+        if was_training:
+            self.item_tower.train()
+        return torch.cat(chunks, dim=0)
