@@ -576,7 +576,7 @@ def _plot_tradeoff_curve(
 
     lines = l1 + l2 + [l3]
     labels = [ln.get_label() for ln in lines]
-    ax1.legend(lines, labels, loc="best", fontsize=8.5)
+    ax1.legend(lines, labels, loc="lower right", framealpha=0.92, fontsize=8.5)
     plt.title("Stage 2.5/3.5 Trade-off Curve: In-Domain Precision vs OOD Category Consistency")
     fig.tight_layout()
     out_fig_path.parent.mkdir(parents=True, exist_ok=True)
