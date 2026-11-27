@@ -1,0 +1,127 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-27T12:26:44.457568+00:00",
+  "mode": "full",
+  "elapsed_sec": 567.26,
+  "target_weeks": [
+    100,
+    101,
+    102,
+    103,
+    104
+  ],
+  "als_config": {
+    "lookback_weeks": 16,
+    "rank": 64,
+    "max_iter": 12,
+    "reg_param": 0.08,
+    "alpha": 20.0,
+    "als_decay_lambda": 0.02
+  },
+  "training_per_week": {
+    "100": {
+      "target_week": 100,
+      "max_feature_date_verified": "2020-08-18",
+      "num_interaction_pairs": 4641992,
+      "train_elapsed_sec": 82.423,
+      "num_users_with_factors": 593997,
+      "num_items_with_factors": 43519
+    },
+    "101": {
+      "target_week": 101,
+      "max_feature_date_verified": "2020-08-25",
+      "num_interaction_pairs": 4686268,
+      "train_elapsed_sec": 97.473,
+      "num_users_with_factors": 595528,
+      "num_items_with_factors": 44337
+    },
+    "102": {
+      "target_week": 102,
+      "max_feature_date_verified": "2020-09-01",
+      "num_interaction_pairs": 4713693,
+      "train_elapsed_sec": 93.352,
+      "num_users_with_factors": 599334,
+      "num_items_with_factors": 44878
+    },
+    "103": {
+      "target_week": 103,
+      "max_feature_date_verified": "2020-09-08",
+      "num_interaction_pairs": 4687549,
+      "train_elapsed_sec": 105.678,
+      "num_users_with_factors": 601002,
+      "num_items_with_factors": 45472
+    },
+    "104": {
+      "target_week": 104,
+      "max_feature_date_verified": "2020-09-15",
+      "num_interaction_pairs": 4570597,
+      "train_elapsed_sec": 98.223,
+      "num_users_with_factors": 597836,
+      "num_items_with_factors": 45782
+    }
+  },
+  "evaluation": {
+    "103": {
+      "split_role": "dev_model_selection",
+      "week_date_range": [
+        "2020-09-09",
+        "2020-09-15"
+      ],
+      "num_eval_users": 72019,
+      "covered_eval_users": 56052,
+      "user_coverage_ratio": 0.778295,
+      "gpu_topk_elapsed_sec": 3.097,
+      "L2_als_pure": {
+        "map_at_12": 0.014994,
+        "recall_at_12": 0.034641,
+        "candidate_recall_at_100": 0.088955
+      },
+      "L2_als_with_age_pop_fallback": {
+        "map_at_12": 0.017005,
+        "recall_at_12": 0.040834,
+        "candidate_recall_at_100": 0.115255
+      },
+      "deltas": {
+        "vs_L0_age_pop": {
+          "delta_map_at_12": 0.008852,
+          "delta_candidate_recall_at_100": 0.004034
+        },
+        "vs_L1_hybrid_heuristic": {
+          "delta_map_at_12": -0.009607,
+          "delta_candidate_recall_at_100": -0.024556
+        }
+      }
+    },
+    "104": {
+      "split_role": "final_test_holdout",
+      "week_date_range": [
+        "2020-09-16",
+        "2020-09-22"
+      ],
+      "num_eval_users": 68984,
+      "covered_eval_users": 53143,
+      "user_coverage_ratio": 0.770367,
+      "gpu_topk_elapsed_sec": 1.612,
+      "L2_als_pure": {
+        "map_at_12": 0.015546,
+        "recall_at_12": 0.036137,
+        "candidate_recall_at_100": 0.095229
+      },
+      "L2_als_with_age_pop_fallback": {
+        "map_at_12": 0.017633,
+        "recall_at_12": 0.042654,
+        "candidate_recall_at_100": 0.12411
+      },
+      "deltas": {
+        "vs_L0_age_pop": {
+          "delta_map_at_12": 0.008665,
+          "delta_candidate_recall_at_100": 0.002901
+        },
+        "vs_L1_hybrid_heuristic": {
+          "delta_map_at_12": -0.009315,
+          "delta_candidate_recall_at_100": -0.022542
+        }
+      }
+    }
+  }
+}

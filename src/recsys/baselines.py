@@ -66,6 +66,91 @@ def merge_candidate_sources(
     return rows
 
 
+def merge_candidate_sources_balanced(
+    repurchase_items: Sequence[str],
+    cooccurrence_items: Sequence[str],
+    als_items: Sequence[str],
+    age_popular_items: Sequence[str],
+    global_popular_items: Sequence[str] = (),
+    twotower_items: Sequence[str] = (),
+    max_candidates: int = 100,
+    quotas: Mapping[str, int] | None = None,
+) -> list[dict[str, int | str]]:
+    """Merge multi-source candidates using diversity quotas in Round 1 and backfill in Round 2.
+
+    Prevents any single generator (such as co-occurrence) from exhausting all 100 slots while
+    recording exact per-source ranks (over full source lists, 999 if absent) and `src_count`.
+    """
+    source_maps = {
+        "src_repurchase_rank": {item: r for r, item in enumerate(repurchase_items, start=1)},
+        "src_cooc_rank": {item: r for r, item in enumerate(cooccurrence_items, start=1)},
+        "src_age_pop_rank": {item: r for r, item in enumerate(age_popular_items, start=1)},
+        "src_als_rank": {item: r for r, item in enumerate(als_items, start=1)},
+        "src_twotower_rank": {item: r for r, item in enumerate(twotower_items, start=1)},
+    }
+
+    q = {
+        "repurchase": 25,
+        "cooccurrence": 30,
+        "als": 30,
+        "age_pop": 35,
+    }
+    if quotas:
+        q.update({str(k): int(v) for k, v in quotas.items()})
+
+    ordered_unique: list[str] = []
+    seen: set[str] = set()
+
+    # Round 1: Quota-capped sampling across core generators
+    for seq, quota in (
+        (repurchase_items, q["repurchase"]),
+        (cooccurrence_items, q["cooccurrence"]),
+        (als_items, q["als"]),
+        (age_popular_items, q["age_pop"]),
+    ):
+        taken = 0
+        for item in seq:
+            if taken >= quota or len(ordered_unique) >= max_candidates:
+                break
+            if item not in seen:
+                seen.add(item)
+                ordered_unique.append(item)
+                taken += 1
+
+    # Round 2: Backfill up to `max_candidates` without duplicates
+    if len(ordered_unique) < max_candidates:
+        for seq in (
+            als_items,
+            cooccurrence_items,
+            age_popular_items,
+            global_popular_items,
+            repurchase_items,
+            twotower_items,
+        ):
+            for item in seq:
+                if len(ordered_unique) >= max_candidates:
+                    break
+                if item not in seen:
+                    seen.add(item)
+                    ordered_unique.append(item)
+            if len(ordered_unique) >= max_candidates:
+                break
+
+    rows: list[dict[str, int | str]] = []
+    for item in ordered_unique:
+        src_count = 0
+        row: dict[str, int | str] = {"article_id": item}
+        for col_name, rank_map in source_maps.items():
+            if item in rank_map:
+                row[col_name] = rank_map[item]
+                src_count += 1
+            else:
+                row[col_name] = 999
+        row["src_count"] = src_count
+        rows.append(row)
+    return rows
+
+
 def fill_candidates_with_fallback(
     primary_items: Sequence[str],
     fallback_items: Sequence[str],

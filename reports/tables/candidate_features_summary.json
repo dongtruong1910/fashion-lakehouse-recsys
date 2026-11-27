@@ -1,0 +1,131 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-27T12:30:56.795194+00:00",
+  "mode": "full",
+  "elapsed_sec": 248.831,
+  "feature_columns_count": 24,
+  "total_columns": 28,
+  "weeks": {
+    "100": {
+      "target_week": 100,
+      "active_users": 72035,
+      "total_candidate_rows": 7203500,
+      "avg_candidates_per_user": 100.0,
+      "positive_rows": 26101,
+      "positive_rate": 0.003623,
+      "max_feature_date_verified": "2020-08-18",
+      "duplicate_key_count": 0,
+      "nan_or_inf_count": 0,
+      "candidate_recall_at_100": 0.128488,
+      "cold_start_users_count": 15453,
+      "cold_start_users_cand_recall_at_100": 0.091285,
+      "cold_start_items_gt_occurrences": 8964,
+      "cold_start_items_cand_recall_at_100": 0.0,
+      "visual_affinity_sanity": {
+        "nonzero_ratio": 0.771873,
+        "mean_label_1": 0.684921,
+        "mean_label_0": 0.617125
+      },
+      "parquet_size_mb": 141.908,
+      "elapsed_sec": 49.303
+    },
+    "101": {
+      "target_week": 101,
+      "active_users": 80253,
+      "total_candidate_rows": 8025300,
+      "avg_candidates_per_user": 100.0,
+      "positive_rows": 28987,
+      "positive_rate": 0.003612,
+      "max_feature_date_verified": "2020-08-25",
+      "duplicate_key_count": 0,
+      "nan_or_inf_count": 0,
+      "candidate_recall_at_100": 0.132186,
+      "cold_start_users_count": 17936,
+      "cold_start_users_cand_recall_at_100": 0.113612,
+      "cold_start_items_gt_occurrences": 6700,
+      "cold_start_items_cand_recall_at_100": 0.0,
+      "visual_affinity_sanity": {
+        "nonzero_ratio": 0.765169,
+        "mean_label_1": 0.654429,
+        "mean_label_0": 0.612388
+      },
+      "parquet_size_mb": 156.072,
+      "elapsed_sec": 50.706
+    },
+    "102": {
+      "target_week": 102,
+      "active_users": 75822,
+      "total_candidate_rows": 7582200,
+      "avg_candidates_per_user": 100.0,
+      "positive_rows": 30014,
+      "positive_rate": 0.003958,
+      "max_feature_date_verified": "2020-09-01",
+      "duplicate_key_count": 0,
+      "nan_or_inf_count": 0,
+      "candidate_recall_at_100": 0.148743,
+      "cold_start_users_count": 16978,
+      "cold_start_users_cand_recall_at_100": 0.123618,
+      "cold_start_items_gt_occurrences": 13265,
+      "cold_start_items_cand_recall_at_100": 0.0,
+      "visual_affinity_sanity": {
+        "nonzero_ratio": 0.768062,
+        "mean_label_1": 0.661267,
+        "mean_label_0": 0.615805
+      },
+      "parquet_size_mb": 147.308,
+      "elapsed_sec": 48.404
+    },
+    "103": {
+      "target_week": 103,
+      "active_users": 72019,
+      "total_candidate_rows": 7201900,
+      "avg_candidates_per_user": 100.0,
+      "positive_rows": 28526,
+      "positive_rate": 0.003961,
+      "max_feature_date_verified": "2020-09-08",
+      "duplicate_key_count": 0,
+      "nan_or_inf_count": 0,
+      "candidate_recall_at_100": 0.147241,
+      "cold_start_users_count": 15967,
+      "cold_start_users_cand_recall_at_100": 0.118628,
+      "cold_start_items_gt_occurrences": 12103,
+      "cold_start_items_cand_recall_at_100": 0.0,
+      "visual_affinity_sanity": {
+        "nonzero_ratio": 0.772076,
+        "mean_label_1": 0.668164,
+        "mean_label_0": 0.618635
+      },
+      "parquet_size_mb": 140.184,
+      "elapsed_sec": 45.825
+    },
+    "104": {
+      "target_week": 104,
+      "active_users": 68984,
+      "total_candidate_rows": 6898400,
+      "avg_candidates_per_user": 100.0,
+      "positive_rows": 28691,
+      "positive_rate": 0.004159,
+      "max_feature_date_verified": "2020-09-15",
+      "duplicate_key_count": 0,
+      "nan_or_inf_count": 0,
+      "candidate_recall_at_100": 0.156343,
+      "cold_start_users_count": 15841,
+      "cold_start_users_cand_recall_at_100": 0.125769,
+      "cold_start_items_gt_occurrences": 8570,
+      "cold_start_items_cand_recall_at_100": 0.0,
+      "visual_affinity_sanity": {
+        "nonzero_ratio": 0.7662,
+        "mean_label_1": 0.664811,
+        "mean_label_0": 0.614144
+      },
+      "parquet_size_mb": 133.755,
+      "elapsed_sec": 44.373
+    }
+  },
+  "item_features_latest": {
+    "path": "data/lakehouse/gold/item_features_latest.parquet",
+    "num_items": 105542,
+    "latest_week": 104,
+    "size_mb": 2.773
+  }
+}
