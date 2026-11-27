@@ -226,6 +226,125 @@ class QdrantCatalogStore:
                 )
             time.sleep(poll_interval_sec)
 
+    def _resolve_search_params(
+        self,
+        search_params: Any | None,
+        exact: bool,
+        use_quantization: bool,
+        rescore: bool,
+        oversampling: float,
+    ) -> Any:
+        from qdrant_client.http import models as qmodels
+
+        if search_params is not None:
+            return search_params
+        if exact:
+            return qmodels.SearchParams(
+                exact=True,
+                quantization=qmodels.QuantizationSearchParams(ignore=True),
+            )
+        if use_quantization:
+            return qmodels.SearchParams(
+                exact=False,
+                quantization=qmodels.QuantizationSearchParams(
+                    ignore=False,
+                    rescore=rescore,
+                    oversampling=oversampling,
+                ),
+            )
+        return qmodels.SearchParams(
+            exact=False,
+            quantization=qmodels.QuantizationSearchParams(ignore=True),
+        )
+
+    @staticmethod
+    def _to_float_list(vec: Sequence[float] | Any) -> list[float]:
+        if hasattr(vec, "tolist"):
+            return [float(x) for x in vec.tolist()]
+        return [float(x) for x in vec]
+
+    @staticmethod
+    def _points_to_scored_items(
+        points: Sequence[Any],
+        source_tag: str,
+        is_visual: bool,
+    ) -> list[ScoredProductItem]:
+        items: list[ScoredProductItem] = []
+        for pt in points:
+            payload = pt.payload or {}
+            raw_aid = payload.get("article_id")
+            article_id = str(raw_aid) if raw_aid else qdrant_point_id_to_article_id(int(pt.id))
+            det_cls = str(payload.get("detector_class") or "other")
+            score = float(pt.score)
+            items.append(
+                ScoredProductItem(
+                    article_id=article_id,
+                    prod_name=str(payload.get("prod_name") or ""),
+                    product_type_name=str(payload.get("product_type_name") or ""),
+                    colour_group_name=str(payload.get("colour_group_name") or ""),
+                    detector_class=det_cls,
+                    price=float(payload.get("price") or 0.0),
+                    image_rel_path=str(payload.get("image_rel_path") or ""),
+                    final_score=score,
+                    visual_similarity=score if is_visual else None,
+                    personalization_score=None if is_visual else score,
+                    candidate_sources=[source_tag],
+                    explanation=(
+                        f"Visual cosine={score:.4f} ({det_cls})"
+                        if is_visual
+                        else f"Two-Tower dot={score:.4f} ({det_cls})"
+                    ),
+                )
+            )
+        return items
+
+    def update_two_tower_vectors(
+        self,
+        article_ids: Sequence[str],
+        vectors: Sequence[Sequence[float]] | Any,
+        batch_size: int = 1000,
+        wait: bool = False,
+        max_retries: int = 3,
+    ) -> int:
+        """Non-destructively update `two_tower_emb` named vectors without touching `visual_emb` or payload."""
+        from qdrant_client.http import models as qmodels
+
+        n_ids = len(article_ids)
+        n_vecs = len(vectors)
+        if n_ids != n_vecs:
+            raise ValueError(f"Length mismatch: article_ids={n_ids} != vectors={n_vecs}.")
+        if n_ids == 0:
+            return 0
+
+        updated = 0
+        for start in range(0, n_ids, int(batch_size)):
+            end = min(start + int(batch_size), n_ids)
+            chunk_points = [
+                qmodels.PointVectors(
+                    id=article_id_to_qdrant_point_id(article_ids[idx]),
+                    vector={"two_tower_emb": self._to_float_list(vectors[idx])},
+                )
+                for idx in range(start, end)
+            ]
+            last_exc: Exception | None = None
+            for attempt in range(max_retries):
+                try:
+                    self.client.update_vectors(
+                        collection_name=self.collection_name,
+                        points=chunk_points,
+                        wait=wait,
+                    )
+                    last_exc = None
+                    break
+                except Exception as exc:
+                    last_exc = exc
+                    if attempt + 1 < max_retries:
+                        time.sleep(0.5 * (attempt + 1))
+            if last_exc is not None:
+                raise last_exc
+            updated += len(chunk_points)
+        return updated
+
     def search_visual(
         self,
         query_vector: Sequence[float] | Any,
@@ -243,14 +362,7 @@ class QdrantCatalogStore:
         score_threshold: float | None = None,
     ) -> list[ScoredProductItem]:
         """Search `visual_emb` via `query_points()` with optional metadata filters & INT8 rescoring."""
-        from qdrant_client.http import models as qmodels
-
-        vec_list = (
-            [float(x) for x in query_vector.tolist()]
-            if hasattr(query_vector, "tolist")
-            else [float(x) for x in query_vector]
-        )
-
+        vec_list = self._to_float_list(query_vector)
         query_filter = build_payload_filter(
             detector_class=detector_class,
             colour_group_name=colour_group_name,
@@ -258,29 +370,13 @@ class QdrantCatalogStore:
             index_group_name=index_group_name,
             max_price=max_price,
         )
-
-        resolved_params = search_params
-        if resolved_params is None:
-            if exact:
-                resolved_params = qmodels.SearchParams(
-                    exact=True,
-                    quantization=qmodels.QuantizationSearchParams(ignore=True),
-                )
-            elif use_quantization:
-                resolved_params = qmodels.SearchParams(
-                    exact=False,
-                    quantization=qmodels.QuantizationSearchParams(
-                        ignore=False,
-                        rescore=rescore,
-                        oversampling=oversampling,
-                    ),
-                )
-            else:
-                resolved_params = qmodels.SearchParams(
-                    exact=False,
-                    quantization=qmodels.QuantizationSearchParams(ignore=True),
-                )
-
+        resolved_params = self._resolve_search_params(
+            search_params=search_params,
+            exact=exact,
+            use_quantization=use_quantization,
+            rescore=rescore,
+            oversampling=oversampling,
+        )
         response = self.client.query_points(
             collection_name=self.collection_name,
             query=vec_list,
@@ -291,31 +387,55 @@ class QdrantCatalogStore:
             with_payload=True,
             score_threshold=score_threshold,
         )
+        return self._points_to_scored_items(
+            response.points, source_tag="qdrant_visual_search", is_visual=True
+        )
 
-        items: list[ScoredProductItem] = []
-        for pt in response.points:
-            payload = pt.payload or {}
-            raw_aid = payload.get("article_id")
-            article_id = str(raw_aid) if raw_aid else qdrant_point_id_to_article_id(int(pt.id))
-            det_cls = str(payload.get("detector_class") or "other")
-            score = float(pt.score)
-            items.append(
-                ScoredProductItem(
-                    article_id=article_id,
-                    prod_name=str(payload.get("prod_name") or ""),
-                    product_type_name=str(payload.get("product_type_name") or ""),
-                    colour_group_name=str(payload.get("colour_group_name") or ""),
-                    detector_class=det_cls,
-                    price=float(payload.get("price") or 0.0),
-                    image_rel_path=str(payload.get("image_rel_path") or ""),
-                    final_score=score,
-                    visual_similarity=score,
-                    personalization_score=None,
-                    candidate_sources=["qdrant_visual_search"],
-                    explanation=f"Visual cosine={score:.4f} ({det_cls})",
-                )
-            )
-        return items
+    def search_two_tower(
+        self,
+        user_vector: Sequence[float] | Any,
+        top_k: int = 50,
+        detector_class: str | None = None,
+        colour_group_name: str | None = None,
+        product_type_name: str | None = None,
+        index_group_name: str | None = None,
+        max_price: float | None = None,
+        search_params: Any | None = None,
+        exact: bool = False,
+        use_quantization: bool = True,
+        rescore: bool = True,
+        oversampling: float = 2.0,
+        score_threshold: float | None = None,
+    ) -> list[ScoredProductItem]:
+        """Search `two_tower_emb` via `query_points()` using Dot product retrieval."""
+        vec_list = self._to_float_list(user_vector)
+        query_filter = build_payload_filter(
+            detector_class=detector_class,
+            colour_group_name=colour_group_name,
+            product_type_name=product_type_name,
+            index_group_name=index_group_name,
+            max_price=max_price,
+        )
+        resolved_params = self._resolve_search_params(
+            search_params=search_params,
+            exact=exact,
+            use_quantization=use_quantization,
+            rescore=rescore,
+            oversampling=oversampling,
+        )
+        response = self.client.query_points(
+            collection_name=self.collection_name,
+            query=vec_list,
+            using="two_tower_emb",
+            query_filter=query_filter,
+            search_params=resolved_params,
+            limit=int(top_k),
+            with_payload=True,
+            score_threshold=score_threshold,
+        )
+        return self._points_to_scored_items(
+            response.points, source_tag="qdrant_two_tower", is_visual=False
+        )
 
     @staticmethod
     def build_point_struct(

@@ -12,8 +12,12 @@ Solves Technical Bottleneck #2 in `docs/ke_hoach_ban_dau/nhan_xet_va_chinh_sua_p
 
 from __future__ import annotations
 
-from typing import Literal
+import copy
+from pathlib import Path
+import time
+from typing import Any, Literal
 
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -159,11 +163,10 @@ class UserTower(nn.Module):
         )
         seq_input = history_item_vecs + self.pos_emb(pos_ids).unsqueeze(0)
 
-        # Prevent NaN in MultiheadAttention when an entire row of history_padding_mask is True (Finding A05)
+        # Prevent NaN in MultiheadAttention when an entire row is True (branchless for ONNX tracer safety)
         all_empty = history_padding_mask.all(dim=1)  # (B,)
-        safe_key_mask = history_padding_mask.clone()
-        if bool(all_empty.any()):
-            safe_key_mask[all_empty, 0] = False
+        first_col = history_padding_mask[:, :1] & (~all_empty.unsqueeze(1))
+        safe_key_mask = torch.cat([first_col, history_padding_mask[:, 1:]], dim=1)
 
         attn_out, _ = self.attn(
             seq_input,
@@ -183,13 +186,12 @@ class UserTower(nn.Module):
         denom = valid_weights.sum(dim=1).clamp(min=1e-12)
         pooled = (attn_out * valid_weights).sum(dim=1) / denom
 
-        # Replace empty-history rows with learned cold-start user embedding
-        if bool(all_empty.any()):
-            pooled = torch.where(
-                all_empty.unsqueeze(-1),
-                self.empty_history_emb.to(pooled.dtype).expand_as(pooled),
-                pooled,
-            )
+        # Replace empty-history rows with learned cold-start user embedding unconditionally (branchless for ONNX)
+        pooled = torch.where(
+            all_empty.unsqueeze(-1),
+            self.empty_history_emb.to(pooled.dtype).expand_as(pooled),
+            pooled,
+        )
 
         x = torch.cat([pooled, self.age_emb(age_bucket_idx)], dim=-1)
         out = self.mlp(x)
@@ -286,3 +288,180 @@ class TwoTowerRetrievalModel(nn.Module):
         if was_training:
             self.item_tower.train()
         return torch.cat(chunks, dim=0)
+
+
+def export_user_tower_to_onnx(
+    user_tower: UserTower,
+    output_path: str | Path,
+    max_seq_len: int = 15,
+    embed_dim: int = 64,
+    opset_version: int = 17,
+) -> Path:
+    """Export branchless `UserTower` to FP32 ONNX (opset<=17, ir_version<=11) for CPU serving."""
+    import onnx
+
+    out_p = Path(output_path)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+
+    cpu_tower = copy.deepcopy(user_tower).cpu().eval()
+    # Mixed dummy batch: row 0 normal sequence, row 1 all-empty cold-start history
+    dummy_vecs = torch.randn((2, max_seq_len, embed_dim), dtype=torch.float32)
+    dummy_mask = torch.zeros((2, max_seq_len), dtype=torch.bool)
+    dummy_mask[0, 5:] = True
+    dummy_mask[1, :] = True
+    dummy_age = torch.tensor([1, 2], dtype=torch.long)
+    dummy_decay = torch.zeros((2, max_seq_len), dtype=torch.float32)
+
+    prev_mha_fastpath = (
+        bool(torch.backends.mha.get_fastpath_enabled())
+        if hasattr(torch.backends, "mha")
+        else None
+    )
+    try:
+        if prev_mha_fastpath is not None:
+            torch.backends.mha.set_fastpath_enabled(False)
+        with torch.no_grad():
+            torch.onnx.export(
+                cpu_tower,
+                (dummy_vecs, dummy_mask, dummy_age, dummy_decay),
+                str(out_p),
+                input_names=[
+                    "history_item_vecs",
+                    "history_padding_mask",
+                    "age_bucket_idx",
+                    "history_decay_days",
+                ],
+                output_names=["user_emb"],
+                dynamic_axes={
+                    "history_item_vecs": {0: "batch_size"},
+                    "history_padding_mask": {0: "batch_size"},
+                    "age_bucket_idx": {0: "batch_size"},
+                    "history_decay_days": {0: "batch_size"},
+                    "user_emb": {0: "batch_size"},
+                },
+                opset_version=int(opset_version),
+                do_constant_folding=True,
+            )
+    finally:
+        if prev_mha_fastpath is not None:
+            torch.backends.mha.set_fastpath_enabled(prev_mha_fastpath)
+
+    proto = onnx.load(str(out_p))
+    if int(proto.ir_version) > 11:
+        proto.ir_version = min(int(proto.ir_version), 10)
+        onnx.save(proto, str(out_p))
+    onnx.checker.check_model(str(out_p))
+    return out_p
+
+
+def verify_user_tower_onnx(
+    user_tower: UserTower,
+    onnx_path: str | Path,
+    max_seq_len: int = 15,
+    embed_dim: int = 64,
+    num_runs: int = 200,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Verify ONNX parity on BOTH normal & all-empty histories and benchmark CPU batch=1 latency."""
+    import onnx
+    import onnxruntime as ort
+
+    onnx_p = Path(onnx_path)
+    proto = onnx.load(str(onnx_p))
+    onnx.checker.check_model(str(onnx_p))
+    ir_version = int(proto.ir_version)
+    opset = max((int(imp.version) for imp in proto.opset_import), default=0)
+
+    cpu_tower = copy.deepcopy(user_tower).cpu().eval()
+    sess = ort.InferenceSession(str(onnx_p), providers=["CPUExecutionProvider"])
+
+    rng = np.random.default_rng(seed)
+
+    def _run_parity(vecs_np: np.ndarray, mask_np: np.ndarray, age_np: np.ndarray, decay_np: np.ndarray) -> tuple[float, int, float]:
+        with torch.no_grad():
+            pt_out = cpu_tower(
+                torch.from_numpy(vecs_np),
+                torch.from_numpy(mask_np),
+                torch.from_numpy(age_np),
+                torch.from_numpy(decay_np),
+            ).numpy()
+        ort_out = sess.run(
+            ["user_emb"],
+            {
+                "history_item_vecs": vecs_np,
+                "history_padding_mask": mask_np,
+                "age_bucket_idx": age_np,
+                "history_decay_days": decay_np,
+            },
+        )[0]
+        nan_cnt = int((~np.isfinite(ort_out)).sum())
+        max_diff = float(np.max(np.abs(pt_out - ort_out))) if nan_cnt == 0 else float("inf")
+        norms = np.linalg.norm(ort_out, axis=-1)
+        norm_err = float(np.max(np.abs(norms - 1.0))) if nan_cnt == 0 else float("inf")
+        return max_diff, nan_cnt, norm_err
+
+    # Case 1: Normal user histories (mixed lengths 1..max_seq_len)
+    b_norm = 16
+    norm_vecs = rng.normal(0.0, 0.25, size=(b_norm, max_seq_len, embed_dim)).astype(np.float32)
+    norm_vecs /= np.maximum(np.linalg.norm(norm_vecs, axis=-1, keepdims=True), 1e-12)
+    norm_mask = np.zeros((b_norm, max_seq_len), dtype=bool)
+    for row_i in range(b_norm):
+        valid_len = int((row_i % max_seq_len) + 1)
+        if valid_len < max_seq_len:
+            norm_mask[row_i, valid_len:] = True
+            norm_vecs[row_i, valid_len:] = 0.0
+    norm_age = rng.integers(0, int(cpu_tower.age_emb.num_embeddings), size=(b_norm,), dtype=np.int64)
+    norm_decay = rng.uniform(0.0, 60.0, size=(b_norm, max_seq_len)).astype(np.float32)
+    norm_decay[norm_mask] = 0.0
+    normal_diff, normal_nans, normal_norm_err = _run_parity(norm_vecs, norm_mask, norm_age, norm_decay)
+
+    # Case 2: Completely empty user histories (all True padding mask!)
+    b_empty = 8
+    empty_vecs = np.zeros((b_empty, max_seq_len, embed_dim), dtype=np.float32)
+    empty_mask = np.ones((b_empty, max_seq_len), dtype=bool)
+    empty_age = rng.integers(0, int(cpu_tower.age_emb.num_embeddings), size=(b_empty,), dtype=np.int64)
+    empty_decay = np.zeros((b_empty, max_seq_len), dtype=np.float32)
+    empty_diff, empty_nans, empty_norm_err = _run_parity(empty_vecs, empty_mask, empty_age, empty_decay)
+
+    # Latency benchmark (batch_size=1, 20 warmup + num_runs)
+    b1_feed = {
+        "history_item_vecs": norm_vecs[:1].copy(),
+        "history_padding_mask": norm_mask[:1].copy(),
+        "age_bucket_idx": norm_age[:1].copy(),
+        "history_decay_days": norm_decay[:1].copy(),
+    }
+    for _ in range(20):
+        sess.run(["user_emb"], b1_feed)
+    lat_ms: list[float] = []
+    for _ in range(int(num_runs)):
+        t0 = time.perf_counter()
+        sess.run(["user_emb"], b1_feed)
+        lat_ms.append((time.perf_counter() - t0) * 1000.0)
+    lat_arr = np.asarray(lat_ms, dtype=np.float64)
+
+    passed = bool(
+        ir_version <= 11
+        and normal_nans == 0
+        and empty_nans == 0
+        and normal_diff < 1e-4
+        and empty_diff < 1e-4
+        and normal_norm_err < 1e-4
+        and empty_norm_err < 1e-4
+    )
+    return {
+        "onnx_path": onnx_p.as_posix(),
+        "onnx_size_mb": round(onnx_p.stat().st_size / (1024.0 * 1024.0), 4),
+        "opset_version": opset,
+        "ir_version": ir_version,
+        "normal_max_abs_diff": round(normal_diff, 8),
+        "normal_nan_count": normal_nans,
+        "empty_history_max_abs_diff": round(empty_diff, 8),
+        "empty_history_nan_count": empty_nans,
+        "empty_history_norm_max_err": round(empty_norm_err, 8),
+        "parity_passed": passed,
+        "num_latency_runs": int(num_runs),
+        "cpu_mean_ms": round(float(np.mean(lat_arr)), 4),
+        "cpu_p50_ms": round(float(np.percentile(lat_arr, 50)), 4),
+        "cpu_p95_ms": round(float(np.percentile(lat_arr, 95)), 4),
+        "vram_mb": 0.0,
+    }

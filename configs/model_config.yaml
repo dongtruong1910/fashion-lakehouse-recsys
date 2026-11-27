@@ -144,4 +144,4 @@ recsys:
     num_random_negatives: 512
 
   # Hệ số cá nhân hóa khi tìm kiếm bằng ảnh: score = sim_visual + beta * z_score(tt_score)
-  visual_search_personalization_beta: 0.15
+  visual_search_personalization_beta: 0.05
