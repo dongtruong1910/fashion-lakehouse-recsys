@@ -1,0 +1,1709 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-28T09:33:03.394426+00:00",
+  "mode": "full",
+  "elapsed_sec": 228.752,
+  "tier_a_in_domain_hm": {
+    "zeroshot_val_best": {
+      "model_key": "fashion_siglip",
+      "num_images": 7636,
+      "metrics": {
+        "status": "OK",
+        "provider": "open_clip",
+        "model_id": "Marqo/marqo-fashionSigLIP",
+        "embed_dim": 768,
+        "hardware": {
+          "load_sec": 16.921,
+          "encode_images_sec": 51.76,
+          "encode_texts_sec": 7.346,
+          "images_per_sec": 147.53,
+          "avg_image_latency_ms": 6.778,
+          "peak_vram_mb": 1367.81,
+          "device_name": "Tesla T4",
+          "dtype": "float16"
+        },
+        "metrics": {
+          "num_queries": 7636,
+          "t2i_recall_at_1": 0.48769,
+          "t2i_recall_at_5": 0.790728,
+          "t2i_recall_at_10": 0.875196,
+          "t2i_product_code_recall_at_10": 0.915794,
+          "i2i_precision_at_10_type_colour": 0.22847,
+          "valid_i2i_type_colour_queries": 7169,
+          "i2i_precision_at_10_detector_class": 0.883866,
+          "valid_i2i_detector_queries": 7636,
+          "worst_5_product_types_by_t2i_r10": [
+            {
+              "product_type_name": "Kids Underwear top",
+              "query_count": 10,
+              "t2i_recall_at_10": 0.5
+            },
+            {
+              "product_type_name": "Leggings/Tights",
+              "query_count": 171,
+              "t2i_recall_at_10": 0.602339
+            },
+            {
+              "product_type_name": "Socks",
+              "query_count": 132,
+              "t2i_recall_at_10": 0.712121
+            },
+            {
+              "product_type_name": "Trousers",
+              "query_count": 825,
+              "t2i_recall_at_10": 0.738182
+            },
+            {
+              "product_type_name": "Underwear bottom",
+              "query_count": 178,
+              "t2i_recall_at_10": 0.775281
+            }
+          ]
+        }
+      }
+    },
+    "zeroshot_test_holdout": {
+      "num_images": 7966,
+      "metrics": {
+        "status": "OK",
+        "provider": "open_clip",
+        "model_id": "Marqo/marqo-fashionSigLIP",
+        "embed_dim": 768,
+        "hardware": {
+          "load_sec": 26.443,
+          "encode_images_sec": 49.837,
+          "encode_texts_sec": 6.929,
+          "images_per_sec": 159.84,
+          "avg_image_latency_ms": 6.256,
+          "peak_vram_mb": 1368.06,
+          "device_name": "Tesla T4",
+          "dtype": "float16"
+        },
+        "metrics": {
+          "num_queries": 7966,
+          "t2i_recall_at_1": 0.486317,
+          "t2i_recall_at_5": 0.793497,
+          "t2i_recall_at_10": 0.873086,
+          "t2i_product_code_recall_at_10": 0.916395,
+          "i2i_precision_at_10_type_colour": 0.218201,
+          "valid_i2i_type_colour_queries": 7461,
+          "i2i_precision_at_10_detector_class": 0.869809,
+          "valid_i2i_detector_queries": 7966,
+          "worst_5_product_types_by_t2i_r10": [
+            {
+              "product_type_name": "Kids Underwear top",
+              "query_count": 7,
+              "t2i_recall_at_10": 0.285714
+            },
+            {
+              "product_type_name": "Underwear bottom",
+              "query_count": 161,
+              "t2i_recall_at_10": 0.658385
+            },
+            {
+              "product_type_name": "Trousers",
+              "query_count": 840,
+              "t2i_recall_at_10": 0.694048
+            },
+            {
+              "product_type_name": "Leggings/Tights",
+              "query_count": 122,
+              "t2i_recall_at_10": 0.704918
+            },
+            {
+              "product_type_name": "Socks",
+              "query_count": 171,
+              "t2i_recall_at_10": 0.707602
+            }
+          ]
+        }
+      }
+    },
+    "attribute_metric_head": {
+      "attribute_recognition": {
+        "val": {
+          "product_type": {
+            "num_samples": 7636,
+            "num_total_classes": 131,
+            "num_classes_present_in_split": 92,
+            "num_classes_seen_in_train_and_split": 90,
+            "top1_acc": 0.861839,
+            "top3_acc": 0.973808,
+            "macro_f1_seen_in_train": 0.714385,
+            "weighted_f1": 0.860173,
+            "top5_confusions": [
+              {
+                "true_label": "T-shirt",
+                "predicted_label": "Top",
+                "count": 50
+              },
+              {
+                "true_label": "Top",
+                "predicted_label": "Sweater",
+                "count": 48
+              },
+              {
+                "true_label": "Sweater",
+                "predicted_label": "Hoodie",
+                "count": 36
+              },
+              {
+                "true_label": "Top",
+                "predicted_label": "T-shirt",
+                "count": 33
+              },
+              {
+                "true_label": "Sweater",
+                "predicted_label": "Top",
+                "count": 32
+              }
+            ]
+          },
+          "colour": {
+            "num_samples": 7636,
+            "num_total_classes": 50,
+            "num_classes_present_in_split": 50,
+            "num_classes_seen_in_train_and_split": 50,
+            "top1_acc": 0.746726,
+            "top3_acc": 0.933473,
+            "macro_f1_seen_in_train": 0.519106,
+            "weighted_f1": 0.737951
+          },
+          "pattern": {
+            "num_samples": 7636,
+            "num_total_classes": 30,
+            "num_classes_present_in_split": 29,
+            "num_classes_seen_in_train_and_split": 29,
+            "top1_acc": 0.798586,
+            "top3_acc": 0.942771,
+            "macro_f1_seen_in_train": 0.444503,
+            "weighted_f1": 0.783566
+          },
+          "index_group": {
+            "num_samples": 7636,
+            "num_total_classes": 5,
+            "num_classes_present_in_split": 5,
+            "num_classes_seen_in_train_and_split": 5,
+            "top1_acc": 0.873887,
+            "top3_acc": 0.994762,
+            "macro_f1_seen_in_train": 0.851689,
+            "weighted_f1": 0.872244
+          }
+        },
+        "test": {
+          "product_type": {
+            "num_samples": 7966,
+            "num_total_classes": 131,
+            "num_classes_present_in_split": 94,
+            "num_classes_seen_in_train_and_split": 93,
+            "top1_acc": 0.844087,
+            "top3_acc": 0.969872,
+            "macro_f1_seen_in_train": 0.701175,
+            "weighted_f1": 0.842167
+          },
+          "colour": {
+            "num_samples": 7966,
+            "num_total_classes": 50,
+            "num_classes_present_in_split": 50,
+            "num_classes_seen_in_train_and_split": 50,
+            "top1_acc": 0.743786,
+            "top3_acc": 0.937861,
+            "macro_f1_seen_in_train": 0.53447,
+            "weighted_f1": 0.735973
+          },
+          "pattern": {
+            "num_samples": 7966,
+            "num_total_classes": 30,
+            "num_classes_present_in_split": 29,
+            "num_classes_seen_in_train_and_split": 29,
+            "top1_acc": 0.79764,
+            "top3_acc": 0.949033,
+            "macro_f1_seen_in_train": 0.428928,
+            "weighted_f1": 0.784754
+          },
+          "index_group": {
+            "num_samples": 7966,
+            "num_total_classes": 5,
+            "num_classes_present_in_split": 5,
+            "num_classes_seen_in_train_and_split": 5,
+            "top1_acc": 0.880743,
+            "top3_acc": 0.995104,
+            "macro_f1_seen_in_train": 0.85708,
+            "weighted_f1": 0.879979
+          }
+        }
+      },
+      "hm_reranking": {
+        "val": {
+          "baseline_zeroshot": {
+            "i2i_precision_at_10_type_colour": 0.22847,
+            "valid_i2i_type_colour_queries": 7169,
+            "i2i_precision_at_10_detector_class": 0.883866,
+            "valid_i2i_detector_queries": 7636
+          },
+          "metric_rerank_only": {
+            "alpha": 1.0,
+            "i2i_precision_at_10_type_colour": 0.413558,
+            "i2i_precision_at_10_detector_class": 0.917745
+          },
+          "metric_rerank_alpha_sweep": [
+            {
+              "alpha": 0.0,
+              "i2i_precision_at_10_type_colour": 0.22847,
+              "i2i_precision_at_10_detector_class": 0.883866
+            },
+            {
+              "alpha": 0.1,
+              "i2i_precision_at_10_type_colour": 0.284963,
+              "i2i_precision_at_10_detector_class": 0.900249
+            },
+            {
+              "alpha": 0.2,
+              "i2i_precision_at_10_type_colour": 0.344553,
+              "i2i_precision_at_10_detector_class": 0.912192
+            },
+            {
+              "alpha": 0.3,
+              "i2i_precision_at_10_type_colour": 0.382717,
+              "i2i_precision_at_10_detector_class": 0.91616
+            },
+            {
+              "alpha": 0.5,
+              "i2i_precision_at_10_type_colour": 0.407198,
+              "i2i_precision_at_10_detector_class": 0.916907
+            },
+            {
+              "alpha": 0.7,
+              "i2i_precision_at_10_type_colour": 0.412847,
+              "i2i_precision_at_10_detector_class": 0.917142
+            },
+            {
+              "alpha": 1.0,
+              "i2i_precision_at_10_type_colour": 0.413558,
+              "i2i_precision_at_10_detector_class": 0.917745
+            }
+          ],
+          "attribute_rerank_only": {
+            "weights": {
+              "vis": 1.0,
+              "metric": 0.0,
+              "product_type": 0.35,
+              "colour": 0.22,
+              "pattern": 0.08,
+              "index_group": 0.03
+            },
+            "i2i_precision_at_10_type_colour": 0.440884,
+            "i2i_precision_at_10_detector_class": 0.939536
+          },
+          "full_stage35_reranker": {
+            "alpha": 0.7,
+            "weights": {
+              "vis": 0.3,
+              "metric": 0.7,
+              "product_type": 0.35,
+              "colour": 0.22,
+              "pattern": 0.06,
+              "index_group": 0.02
+            },
+            "i2i_precision_at_10_type_colour": 0.454206,
+            "i2i_precision_at_10_detector_class": 0.93934,
+            "delta_vs_baseline_tc_pp": 22.5736
+          }
+        },
+        "test": {
+          "baseline_zeroshot": {
+            "i2i_precision_at_10_type_colour": 0.218201,
+            "valid_i2i_type_colour_queries": 7461,
+            "i2i_precision_at_10_detector_class": 0.869809,
+            "valid_i2i_detector_queries": 7966
+          },
+          "metric_rerank_only": {
+            "alpha": 1.0,
+            "i2i_precision_at_10_type_colour": 0.398512,
+            "i2i_precision_at_10_detector_class": 0.900527
+          },
+          "attribute_rerank_only": {
+            "weights": {
+              "vis": 1.0,
+              "metric": 0.0,
+              "product_type": 0.35,
+              "colour": 0.22,
+              "pattern": 0.08,
+              "index_group": 0.03
+            },
+            "i2i_precision_at_10_type_colour": 0.429165,
+            "i2i_precision_at_10_detector_class": 0.930505
+          },
+          "full_stage35_reranker": {
+            "alpha": 0.7,
+            "weights": {
+              "vis": 0.3,
+              "metric": 0.7,
+              "product_type": 0.35,
+              "colour": 0.22,
+              "pattern": 0.06,
+              "index_group": 0.02
+            },
+            "i2i_precision_at_10_type_colour": 0.441161,
+            "i2i_precision_at_10_detector_class": 0.92886,
+            "delta_vs_baseline_tc_pp": 22.296
+          }
+        }
+      },
+      "gate_cv3": {
+        "delta_val_i2i_tc_pp": 22.5736,
+        "delta_fp_cat_consistency_pp": 13.18,
+        "min_i2i_tc_gain_pp": 3.0,
+        "max_cat_consistency_drop_pp": 1.0,
+        "attr_metrics_valid": true,
+        "passed_indomain": true,
+        "passed_ood_guard": true,
+        "passed": true,
+        "decision": "PASS",
+        "selected_alpha": 0.7,
+        "selected_weights": {
+          "vis": 0.3,
+          "metric": 0.7,
+          "product_type": 0.35,
+          "colour": 0.22,
+          "pattern": 0.06,
+          "index_group": 0.02
+        },
+        "status": "READY_FOR_LEAD_DECISION"
+      }
+    },
+    "qdrant_int8_quantization": {
+      "points_count": 105099,
+      "hnsw_int8_rescore_2x": {
+        "recall_at_10": 1.0,
+        "mean_ms": 2.459,
+        "p50_ms": 2.41,
+        "p95_ms": 2.894,
+        "p99_ms": 3.208,
+        "min_ms": 2.128,
+        "max_ms": 3.464
+      }
+    }
+  },
+  "tier_b_fashionpedia_cross_domain": {
+    "dataset": "fashionpedia_yolo_val",
+    "num_images": 1158,
+    "total_gt_boxes_raw": 4345,
+    "valid_gt_boxes_ge32px": 3967,
+    "conf_threshold": 0.28,
+    "iou_threshold": 0.45,
+    "matching_iou_threshold": 0.5,
+    "selected_stage35_alpha": 0.7,
+    "stage_timings_sec": {
+      "yolo_world": 40.442,
+      "yolo11m_onnx_fp16": 30.171,
+      "siglip_crop_encoding": 122.615
+    },
+    "detector_benchmark_reference": {
+      "comparison_summary": {
+        "best_zeroshot_config": "canonical_12",
+        "best_zeroshot_map50": 0.485178,
+        "best_zeroshot_map50_95": 0.331402,
+        "finetuned_pt_map50": 0.852203,
+        "finetuned_pt_map50_95": 0.712173,
+        "delta_map50": 0.367025,
+        "delta_map50_95": 0.380771,
+        "models": {
+          "zeroshot_canonical_12": {
+            "map50": 0.485178,
+            "map50_95": 0.331402,
+            "precision": 0.579052,
+            "recall": 0.496418,
+            "p50_ms": 12.304,
+            "p95_ms": 19.075,
+            "fps": 69.21,
+            "peak_vram_mb": 80.11,
+            "model_size_mb": null
+          },
+          "zeroshot_descriptive_12": {
+            "map50": 0.484176,
+            "map50_95": 0.327296,
+            "precision": 0.509999,
+            "recall": 0.534569,
+            "p50_ms": null,
+            "p95_ms": null,
+            "fps": null,
+            "peak_vram_mb": null,
+            "model_size_mb": null
+          },
+          "yolo11m_finetuned_pt": {
+            "map50": 0.852203,
+            "map50_95": 0.712173,
+            "precision": 0.849769,
+            "recall": 0.79316,
+            "p50_ms": 36.585,
+            "p95_ms": 60.461,
+            "fps": 23.78,
+            "peak_vram_mb": 151.07,
+            "model_size_mb": 38.631,
+            "delta_vs_best_zeroshot_map50": 0.367025,
+            "delta_vs_best_zeroshot_map50_95": 0.380771
+          },
+          "yolo11m_finetuned_onnx_fp16": {
+            "map50": 0.848145,
+            "map50_95": 0.707623,
+            "precision": 0.850103,
+            "recall": 0.792437,
+            "p50_ms": 21.913,
+            "p95_ms": 30.916,
+            "fps": 44.04,
+            "peak_vram_mb": 35.77,
+            "model_size_mb": 38.433,
+            "dtype": "float16",
+            "provider": "CUDAExecutionProvider",
+            "delta_vs_pt_map50": -0.004058,
+            "delta_vs_pt_map50_95": -0.00455
+          }
+        },
+        "per_class_delta_ap50": {
+          "bag": 0.476716,
+          "belt": 0.374003,
+          "dress": 0.274877,
+          "eyewear": 0.12868,
+          "hat": 0.347777,
+          "outerwear": 0.334649,
+          "pants": 0.236387,
+          "scarf_tie": 0.560157,
+          "shoe": 0.276415,
+          "shorts": 0.299345,
+          "skirt": 0.433771,
+          "top": 0.661525
+        },
+        "top_improved_classes": [
+          {
+            "class_name": "top",
+            "zeroshot_ap50": 0.194088,
+            "finetuned_pt_ap50": 0.855613,
+            "delta_ap50": 0.661525,
+            "finetuned_onnx_ap50": 0.854161
+          },
+          {
+            "class_name": "scarf_tie",
+            "zeroshot_ap50": 0.077534,
+            "finetuned_pt_ap50": 0.637691,
+            "delta_ap50": 0.560157,
+            "finetuned_onnx_ap50": 0.61831
+          },
+          {
+            "class_name": "bag",
+            "zeroshot_ap50": 0.381096,
+            "finetuned_pt_ap50": 0.857812,
+            "delta_ap50": 0.476716,
+            "finetuned_onnx_ap50": 0.855068
+          },
+          {
+            "class_name": "skirt",
+            "zeroshot_ap50": 0.360784,
+            "finetuned_pt_ap50": 0.794555,
+            "delta_ap50": 0.433771,
+            "finetuned_onnx_ap50": 0.792543
+          },
+          {
+            "class_name": "belt",
+            "zeroshot_ap50": 0.263202,
+            "finetuned_pt_ap50": 0.637205,
+            "delta_ap50": 0.374003,
+            "finetuned_onnx_ap50": 0.638905
+          },
+          {
+            "class_name": "hat",
+            "zeroshot_ap50": 0.458665,
+            "finetuned_pt_ap50": 0.806442,
+            "delta_ap50": 0.347777,
+            "finetuned_onnx_ap50": 0.802046
+          },
+          {
+            "class_name": "outerwear",
+            "zeroshot_ap50": 0.597507,
+            "finetuned_pt_ap50": 0.932156,
+            "delta_ap50": 0.334649,
+            "finetuned_onnx_ap50": 0.929127
+          },
+          {
+            "class_name": "shorts",
+            "zeroshot_ap50": 0.592271,
+            "finetuned_pt_ap50": 0.891616,
+            "delta_ap50": 0.299345,
+            "finetuned_onnx_ap50": 0.885938
+          },
+          {
+            "class_name": "shoe",
+            "zeroshot_ap50": 0.670148,
+            "finetuned_pt_ap50": 0.946563,
+            "delta_ap50": 0.276415,
+            "finetuned_onnx_ap50": 0.944254
+          },
+          {
+            "class_name": "dress",
+            "zeroshot_ap50": 0.67285,
+            "finetuned_pt_ap50": 0.947727,
+            "delta_ap50": 0.274877,
+            "finetuned_onnx_ap50": 0.944401
+          },
+          {
+            "class_name": "pants",
+            "zeroshot_ap50": 0.723788,
+            "finetuned_pt_ap50": 0.960175,
+            "delta_ap50": 0.236387,
+            "finetuned_onnx_ap50": 0.955184
+          },
+          {
+            "class_name": "eyewear",
+            "zeroshot_ap50": 0.830202,
+            "finetuned_pt_ap50": 0.958882,
+            "delta_ap50": 0.12868,
+            "finetuned_onnx_ap50": 0.9578
+          }
+        ],
+        "gate_cv2_acceptance": {
+          "map50_threshold": 0.5,
+          "p95_latency_threshold_ms": 30.0,
+          "achieved_map50": 0.848145,
+          "achieved_p95_ms": 30.916,
+          "provider": "CUDAExecutionProvider",
+          "dtype": "float16",
+          "passed": false
+        }
+      },
+      "zeroshot_per_class": {
+        "map50": 0.485178,
+        "map50_95": 0.331402,
+        "precision": 0.579052,
+        "recall": 0.496418,
+        "p50_ms": 12.304,
+        "p95_ms": 19.075,
+        "fps": 69.21,
+        "peak_vram_mb": 80.11,
+        "model_size_mb": null
+      },
+      "yolo11m_onnx_per_class_ap50": {
+        "top": 0.854161,
+        "outerwear": 0.929127,
+        "pants": 0.955184,
+        "shorts": 0.885938,
+        "skirt": 0.792543,
+        "dress": 0.944401,
+        "shoe": 0.944254,
+        "bag": 0.855068,
+        "hat": 0.802046,
+        "eyewear": 0.9578,
+        "scarf_tie": 0.61831,
+        "belt": 0.638905
+      }
+    },
+    "gt_box_upper_bound": {
+      "unfiltered_raw_siglip": {
+        "num_gt_boxes": 3967,
+        "num_matched_boxes": 3967,
+        "gt_box_recall_at_iou50": 1.0,
+        "miss_detection_rate": 0.0,
+        "conditional_cat_consistency_at_10": 0.431964,
+        "end_to_end_cat_consistency_at_10": 0.431964,
+        "per_class": {
+          "top": {
+            "num_gt_boxes": 627,
+            "num_matched_boxes": 627,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.559809,
+            "end_to_end_cat_consistency_at_10": 0.559809
+          },
+          "outerwear": {
+            "num_gt_boxes": 292,
+            "num_matched_boxes": 292,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.654795,
+            "end_to_end_cat_consistency_at_10": 0.654795
+          },
+          "pants": {
+            "num_gt_boxes": 314,
+            "num_matched_boxes": 314,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.705732,
+            "end_to_end_cat_consistency_at_10": 0.705732
+          },
+          "shorts": {
+            "num_gt_boxes": 106,
+            "num_matched_boxes": 106,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.450943,
+            "end_to_end_cat_consistency_at_10": 0.450943
+          },
+          "skirt": {
+            "num_gt_boxes": 162,
+            "num_matched_boxes": 162,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.574691,
+            "end_to_end_cat_consistency_at_10": 0.574691
+          },
+          "dress": {
+            "num_gt_boxes": 529,
+            "num_matched_boxes": 529,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.595841,
+            "end_to_end_cat_consistency_at_10": 0.595841
+          },
+          "shoe": {
+            "num_gt_boxes": 1341,
+            "num_matched_boxes": 1341,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.219761,
+            "end_to_end_cat_consistency_at_10": 0.219761
+          },
+          "bag": {
+            "num_gt_boxes": 211,
+            "num_matched_boxes": 211,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.378199,
+            "end_to_end_cat_consistency_at_10": 0.378199
+          },
+          "hat": {
+            "num_gt_boxes": 138,
+            "num_matched_boxes": 138,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.500725,
+            "end_to_end_cat_consistency_at_10": 0.500725
+          },
+          "eyewear": {
+            "num_gt_boxes": 80,
+            "num_matched_boxes": 80,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.30875,
+            "end_to_end_cat_consistency_at_10": 0.30875
+          },
+          "scarf_tie": {
+            "num_gt_boxes": 49,
+            "num_matched_boxes": 49,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.397959,
+            "end_to_end_cat_consistency_at_10": 0.397959
+          },
+          "belt": {
+            "num_gt_boxes": 118,
+            "num_matched_boxes": 118,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.05,
+            "end_to_end_cat_consistency_at_10": 0.05
+          }
+        }
+      },
+      "unfiltered_stage35": {
+        "num_gt_boxes": 3967,
+        "num_matched_boxes": 3967,
+        "gt_box_recall_at_iou50": 1.0,
+        "miss_detection_rate": 0.0,
+        "conditional_cat_consistency_at_10": 0.570078,
+        "end_to_end_cat_consistency_at_10": 0.570078,
+        "per_class": {
+          "top": {
+            "num_gt_boxes": 627,
+            "num_matched_boxes": 627,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.635726,
+            "end_to_end_cat_consistency_at_10": 0.635726
+          },
+          "outerwear": {
+            "num_gt_boxes": 292,
+            "num_matched_boxes": 292,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.756849,
+            "end_to_end_cat_consistency_at_10": 0.756849
+          },
+          "pants": {
+            "num_gt_boxes": 314,
+            "num_matched_boxes": 314,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.903822,
+            "end_to_end_cat_consistency_at_10": 0.903822
+          },
+          "shorts": {
+            "num_gt_boxes": 106,
+            "num_matched_boxes": 106,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.650943,
+            "end_to_end_cat_consistency_at_10": 0.650943
+          },
+          "skirt": {
+            "num_gt_boxes": 162,
+            "num_matched_boxes": 162,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.709259,
+            "end_to_end_cat_consistency_at_10": 0.709259
+          },
+          "dress": {
+            "num_gt_boxes": 529,
+            "num_matched_boxes": 529,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.856144,
+            "end_to_end_cat_consistency_at_10": 0.856144
+          },
+          "shoe": {
+            "num_gt_boxes": 1341,
+            "num_matched_boxes": 1341,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.33296,
+            "end_to_end_cat_consistency_at_10": 0.33296
+          },
+          "bag": {
+            "num_gt_boxes": 211,
+            "num_matched_boxes": 211,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.509479,
+            "end_to_end_cat_consistency_at_10": 0.509479
+          },
+          "hat": {
+            "num_gt_boxes": 138,
+            "num_matched_boxes": 138,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.65,
+            "end_to_end_cat_consistency_at_10": 0.65
+          },
+          "eyewear": {
+            "num_gt_boxes": 80,
+            "num_matched_boxes": 80,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.5475,
+            "end_to_end_cat_consistency_at_10": 0.5475
+          },
+          "scarf_tie": {
+            "num_gt_boxes": 49,
+            "num_matched_boxes": 49,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.506122,
+            "end_to_end_cat_consistency_at_10": 0.506122
+          },
+          "belt": {
+            "num_gt_boxes": 118,
+            "num_matched_boxes": 118,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 0.076271,
+            "end_to_end_cat_consistency_at_10": 0.076271
+          }
+        }
+      },
+      "filtered_stage35": {
+        "num_gt_boxes": 3967,
+        "num_matched_boxes": 3967,
+        "gt_box_recall_at_iou50": 1.0,
+        "miss_detection_rate": 0.0,
+        "conditional_cat_consistency_at_10": 1.0,
+        "end_to_end_cat_consistency_at_10": 1.0,
+        "per_class": {
+          "top": {
+            "num_gt_boxes": 627,
+            "num_matched_boxes": 627,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 1.0
+          },
+          "outerwear": {
+            "num_gt_boxes": 292,
+            "num_matched_boxes": 292,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 1.0
+          },
+          "pants": {
+            "num_gt_boxes": 314,
+            "num_matched_boxes": 314,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 1.0
+          },
+          "shorts": {
+            "num_gt_boxes": 106,
+            "num_matched_boxes": 106,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 1.0
+          },
+          "skirt": {
+            "num_gt_boxes": 162,
+            "num_matched_boxes": 162,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 1.0
+          },
+          "dress": {
+            "num_gt_boxes": 529,
+            "num_matched_boxes": 529,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 1.0
+          },
+          "shoe": {
+            "num_gt_boxes": 1341,
+            "num_matched_boxes": 1341,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 1.0
+          },
+          "bag": {
+            "num_gt_boxes": 211,
+            "num_matched_boxes": 211,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 1.0
+          },
+          "hat": {
+            "num_gt_boxes": 138,
+            "num_matched_boxes": 138,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 1.0
+          },
+          "eyewear": {
+            "num_gt_boxes": 80,
+            "num_matched_boxes": 80,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 1.0
+          },
+          "scarf_tie": {
+            "num_gt_boxes": 49,
+            "num_matched_boxes": 49,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 1.0
+          },
+          "belt": {
+            "num_gt_boxes": 118,
+            "num_matched_boxes": 118,
+            "gt_box_recall_at_iou50": 1.0,
+            "miss_detection_rate": 0.0,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 1.0
+          }
+        }
+      }
+    },
+    "yolo_world_zeroshot": {
+      "unfiltered_raw_siglip": {
+        "num_gt_boxes": 3967,
+        "num_matched_boxes": 1671,
+        "gt_box_recall_at_iou50": 0.421225,
+        "miss_detection_rate": 0.578775,
+        "conditional_cat_consistency_at_10": 0.572232,
+        "end_to_end_cat_consistency_at_10": 0.241039,
+        "per_class": {
+          "top": {
+            "num_gt_boxes": 627,
+            "num_matched_boxes": 111,
+            "gt_box_recall_at_iou50": 0.177033,
+            "miss_detection_rate": 0.822967,
+            "conditional_cat_consistency_at_10": 0.577477,
+            "end_to_end_cat_consistency_at_10": 0.102233
+          },
+          "outerwear": {
+            "num_gt_boxes": 292,
+            "num_matched_boxes": 166,
+            "gt_box_recall_at_iou50": 0.568493,
+            "miss_detection_rate": 0.431507,
+            "conditional_cat_consistency_at_10": 0.653012,
+            "end_to_end_cat_consistency_at_10": 0.371233
+          },
+          "pants": {
+            "num_gt_boxes": 314,
+            "num_matched_boxes": 227,
+            "gt_box_recall_at_iou50": 0.72293,
+            "miss_detection_rate": 0.27707,
+            "conditional_cat_consistency_at_10": 0.792511,
+            "end_to_end_cat_consistency_at_10": 0.57293
+          },
+          "shorts": {
+            "num_gt_boxes": 106,
+            "num_matched_boxes": 80,
+            "gt_box_recall_at_iou50": 0.754717,
+            "miss_detection_rate": 0.245283,
+            "conditional_cat_consistency_at_10": 0.5475,
+            "end_to_end_cat_consistency_at_10": 0.413208
+          },
+          "skirt": {
+            "num_gt_boxes": 162,
+            "num_matched_boxes": 136,
+            "gt_box_recall_at_iou50": 0.839506,
+            "miss_detection_rate": 0.160494,
+            "conditional_cat_consistency_at_10": 0.613971,
+            "end_to_end_cat_consistency_at_10": 0.515432
+          },
+          "dress": {
+            "num_gt_boxes": 529,
+            "num_matched_boxes": 455,
+            "gt_box_recall_at_iou50": 0.860113,
+            "miss_detection_rate": 0.139887,
+            "conditional_cat_consistency_at_10": 0.562418,
+            "end_to_end_cat_consistency_at_10": 0.483743
+          },
+          "shoe": {
+            "num_gt_boxes": 1341,
+            "num_matched_boxes": 250,
+            "gt_box_recall_at_iou50": 0.186428,
+            "miss_detection_rate": 0.813572,
+            "conditional_cat_consistency_at_10": 0.312,
+            "end_to_end_cat_consistency_at_10": 0.058166
+          },
+          "bag": {
+            "num_gt_boxes": 211,
+            "num_matched_boxes": 62,
+            "gt_box_recall_at_iou50": 0.293839,
+            "miss_detection_rate": 0.706161,
+            "conditional_cat_consistency_at_10": 0.712903,
+            "end_to_end_cat_consistency_at_10": 0.209479
+          },
+          "hat": {
+            "num_gt_boxes": 138,
+            "num_matched_boxes": 69,
+            "gt_box_recall_at_iou50": 0.5,
+            "miss_detection_rate": 0.5,
+            "conditional_cat_consistency_at_10": 0.817391,
+            "end_to_end_cat_consistency_at_10": 0.408696
+          },
+          "eyewear": {
+            "num_gt_boxes": 80,
+            "num_matched_boxes": 72,
+            "gt_box_recall_at_iou50": 0.9,
+            "miss_detection_rate": 0.1,
+            "conditional_cat_consistency_at_10": 0.430556,
+            "end_to_end_cat_consistency_at_10": 0.3875
+          },
+          "scarf_tie": {
+            "num_gt_boxes": 49,
+            "num_matched_boxes": 11,
+            "gt_box_recall_at_iou50": 0.22449,
+            "miss_detection_rate": 0.77551,
+            "conditional_cat_consistency_at_10": 0.554545,
+            "end_to_end_cat_consistency_at_10": 0.12449
+          },
+          "belt": {
+            "num_gt_boxes": 118,
+            "num_matched_boxes": 32,
+            "gt_box_recall_at_iou50": 0.271186,
+            "miss_detection_rate": 0.728814,
+            "conditional_cat_consistency_at_10": 0.153125,
+            "end_to_end_cat_consistency_at_10": 0.041525
+          }
+        },
+        "pred_class_accuracy_on_matched": 0.773788
+      },
+      "unfiltered_stage35": {
+        "num_gt_boxes": 3967,
+        "num_matched_boxes": 1671,
+        "gt_box_recall_at_iou50": 0.421225,
+        "miss_detection_rate": 0.578775,
+        "conditional_cat_consistency_at_10": 0.748235,
+        "end_to_end_cat_consistency_at_10": 0.315175,
+        "per_class": {
+          "top": {
+            "num_gt_boxes": 627,
+            "num_matched_boxes": 111,
+            "gt_box_recall_at_iou50": 0.177033,
+            "miss_detection_rate": 0.822967,
+            "conditional_cat_consistency_at_10": 0.67027,
+            "end_to_end_cat_consistency_at_10": 0.11866
+          },
+          "outerwear": {
+            "num_gt_boxes": 292,
+            "num_matched_boxes": 166,
+            "gt_box_recall_at_iou50": 0.568493,
+            "miss_detection_rate": 0.431507,
+            "conditional_cat_consistency_at_10": 0.731928,
+            "end_to_end_cat_consistency_at_10": 0.416096
+          },
+          "pants": {
+            "num_gt_boxes": 314,
+            "num_matched_boxes": 227,
+            "gt_box_recall_at_iou50": 0.72293,
+            "miss_detection_rate": 0.27707,
+            "conditional_cat_consistency_at_10": 0.954626,
+            "end_to_end_cat_consistency_at_10": 0.690127
+          },
+          "shorts": {
+            "num_gt_boxes": 106,
+            "num_matched_boxes": 80,
+            "gt_box_recall_at_iou50": 0.754717,
+            "miss_detection_rate": 0.245283,
+            "conditional_cat_consistency_at_10": 0.7925,
+            "end_to_end_cat_consistency_at_10": 0.598113
+          },
+          "skirt": {
+            "num_gt_boxes": 162,
+            "num_matched_boxes": 136,
+            "gt_box_recall_at_iou50": 0.839506,
+            "miss_detection_rate": 0.160494,
+            "conditional_cat_consistency_at_10": 0.7125,
+            "end_to_end_cat_consistency_at_10": 0.598148
+          },
+          "dress": {
+            "num_gt_boxes": 529,
+            "num_matched_boxes": 455,
+            "gt_box_recall_at_iou50": 0.860113,
+            "miss_detection_rate": 0.139887,
+            "conditional_cat_consistency_at_10": 0.807033,
+            "end_to_end_cat_consistency_at_10": 0.69414
+          },
+          "shoe": {
+            "num_gt_boxes": 1341,
+            "num_matched_boxes": 250,
+            "gt_box_recall_at_iou50": 0.186428,
+            "miss_detection_rate": 0.813572,
+            "conditional_cat_consistency_at_10": 0.5116,
+            "end_to_end_cat_consistency_at_10": 0.095377
+          },
+          "bag": {
+            "num_gt_boxes": 211,
+            "num_matched_boxes": 62,
+            "gt_box_recall_at_iou50": 0.293839,
+            "miss_detection_rate": 0.706161,
+            "conditional_cat_consistency_at_10": 0.859677,
+            "end_to_end_cat_consistency_at_10": 0.252607
+          },
+          "hat": {
+            "num_gt_boxes": 138,
+            "num_matched_boxes": 69,
+            "gt_box_recall_at_iou50": 0.5,
+            "miss_detection_rate": 0.5,
+            "conditional_cat_consistency_at_10": 0.953623,
+            "end_to_end_cat_consistency_at_10": 0.476812
+          },
+          "eyewear": {
+            "num_gt_boxes": 80,
+            "num_matched_boxes": 72,
+            "gt_box_recall_at_iou50": 0.9,
+            "miss_detection_rate": 0.1,
+            "conditional_cat_consistency_at_10": 0.669444,
+            "end_to_end_cat_consistency_at_10": 0.6025
+          },
+          "scarf_tie": {
+            "num_gt_boxes": 49,
+            "num_matched_boxes": 11,
+            "gt_box_recall_at_iou50": 0.22449,
+            "miss_detection_rate": 0.77551,
+            "conditional_cat_consistency_at_10": 0.636364,
+            "end_to_end_cat_consistency_at_10": 0.142857
+          },
+          "belt": {
+            "num_gt_boxes": 118,
+            "num_matched_boxes": 32,
+            "gt_box_recall_at_iou50": 0.271186,
+            "miss_detection_rate": 0.728814,
+            "conditional_cat_consistency_at_10": 0.25,
+            "end_to_end_cat_consistency_at_10": 0.067797
+          }
+        },
+        "pred_class_accuracy_on_matched": 0.773788
+      },
+      "filtered_stage35": {
+        "num_gt_boxes": 3967,
+        "num_matched_boxes": 1671,
+        "gt_box_recall_at_iou50": 0.421225,
+        "miss_detection_rate": 0.578775,
+        "conditional_cat_consistency_at_10": 0.773788,
+        "end_to_end_cat_consistency_at_10": 0.325939,
+        "per_class": {
+          "top": {
+            "num_gt_boxes": 627,
+            "num_matched_boxes": 111,
+            "gt_box_recall_at_iou50": 0.177033,
+            "miss_detection_rate": 0.822967,
+            "conditional_cat_consistency_at_10": 0.0,
+            "end_to_end_cat_consistency_at_10": 0.0
+          },
+          "outerwear": {
+            "num_gt_boxes": 292,
+            "num_matched_boxes": 166,
+            "gt_box_recall_at_iou50": 0.568493,
+            "miss_detection_rate": 0.431507,
+            "conditional_cat_consistency_at_10": 0.560241,
+            "end_to_end_cat_consistency_at_10": 0.318493
+          },
+          "pants": {
+            "num_gt_boxes": 314,
+            "num_matched_boxes": 227,
+            "gt_box_recall_at_iou50": 0.72293,
+            "miss_detection_rate": 0.27707,
+            "conditional_cat_consistency_at_10": 0.903084,
+            "end_to_end_cat_consistency_at_10": 0.652866
+          },
+          "shorts": {
+            "num_gt_boxes": 106,
+            "num_matched_boxes": 80,
+            "gt_box_recall_at_iou50": 0.754717,
+            "miss_detection_rate": 0.245283,
+            "conditional_cat_consistency_at_10": 0.5125,
+            "end_to_end_cat_consistency_at_10": 0.386792
+          },
+          "skirt": {
+            "num_gt_boxes": 162,
+            "num_matched_boxes": 136,
+            "gt_box_recall_at_iou50": 0.839506,
+            "miss_detection_rate": 0.160494,
+            "conditional_cat_consistency_at_10": 0.735294,
+            "end_to_end_cat_consistency_at_10": 0.617284
+          },
+          "dress": {
+            "num_gt_boxes": 529,
+            "num_matched_boxes": 455,
+            "gt_box_recall_at_iou50": 0.860113,
+            "miss_detection_rate": 0.139887,
+            "conditional_cat_consistency_at_10": 0.821978,
+            "end_to_end_cat_consistency_at_10": 0.706994
+          },
+          "shoe": {
+            "num_gt_boxes": 1341,
+            "num_matched_boxes": 250,
+            "gt_box_recall_at_iou50": 0.186428,
+            "miss_detection_rate": 0.813572,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 0.186428
+          },
+          "bag": {
+            "num_gt_boxes": 211,
+            "num_matched_boxes": 62,
+            "gt_box_recall_at_iou50": 0.293839,
+            "miss_detection_rate": 0.706161,
+            "conditional_cat_consistency_at_10": 0.903226,
+            "end_to_end_cat_consistency_at_10": 0.265403
+          },
+          "hat": {
+            "num_gt_boxes": 138,
+            "num_matched_boxes": 69,
+            "gt_box_recall_at_iou50": 0.5,
+            "miss_detection_rate": 0.5,
+            "conditional_cat_consistency_at_10": 0.971014,
+            "end_to_end_cat_consistency_at_10": 0.485507
+          },
+          "eyewear": {
+            "num_gt_boxes": 80,
+            "num_matched_boxes": 72,
+            "gt_box_recall_at_iou50": 0.9,
+            "miss_detection_rate": 0.1,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 0.9
+          },
+          "scarf_tie": {
+            "num_gt_boxes": 49,
+            "num_matched_boxes": 11,
+            "gt_box_recall_at_iou50": 0.22449,
+            "miss_detection_rate": 0.77551,
+            "conditional_cat_consistency_at_10": 0.818182,
+            "end_to_end_cat_consistency_at_10": 0.183673
+          },
+          "belt": {
+            "num_gt_boxes": 118,
+            "num_matched_boxes": 32,
+            "gt_box_recall_at_iou50": 0.271186,
+            "miss_detection_rate": 0.728814,
+            "conditional_cat_consistency_at_10": 0.8125,
+            "end_to_end_cat_consistency_at_10": 0.220339
+          }
+        },
+        "pred_class_accuracy_on_matched": 0.773788
+      },
+      "num_gt_boxes": 3967,
+      "num_matched_boxes": 1671,
+      "gt_box_recall_at_iou50": 0.421225,
+      "miss_detection_rate": 0.578775,
+      "pred_class_accuracy_on_matched": 0.773788
+    },
+    "yolo11m_onnx_fp16": {
+      "unfiltered_raw_siglip": {
+        "num_gt_boxes": 3967,
+        "num_matched_boxes": 3595,
+        "gt_box_recall_at_iou50": 0.906226,
+        "miss_detection_rate": 0.093774,
+        "conditional_cat_consistency_at_10": 0.454798,
+        "end_to_end_cat_consistency_at_10": 0.41215,
+        "per_class": {
+          "top": {
+            "num_gt_boxes": 627,
+            "num_matched_boxes": 522,
+            "gt_box_recall_at_iou50": 0.832536,
+            "miss_detection_rate": 0.167464,
+            "conditional_cat_consistency_at_10": 0.59387,
+            "end_to_end_cat_consistency_at_10": 0.494418
+          },
+          "outerwear": {
+            "num_gt_boxes": 292,
+            "num_matched_boxes": 280,
+            "gt_box_recall_at_iou50": 0.958904,
+            "miss_detection_rate": 0.041096,
+            "conditional_cat_consistency_at_10": 0.648571,
+            "end_to_end_cat_consistency_at_10": 0.621918
+          },
+          "pants": {
+            "num_gt_boxes": 314,
+            "num_matched_boxes": 301,
+            "gt_box_recall_at_iou50": 0.958599,
+            "miss_detection_rate": 0.041401,
+            "conditional_cat_consistency_at_10": 0.7299,
+            "end_to_end_cat_consistency_at_10": 0.699682
+          },
+          "shorts": {
+            "num_gt_boxes": 106,
+            "num_matched_boxes": 96,
+            "gt_box_recall_at_iou50": 0.90566,
+            "miss_detection_rate": 0.09434,
+            "conditional_cat_consistency_at_10": 0.497917,
+            "end_to_end_cat_consistency_at_10": 0.450943
+          },
+          "skirt": {
+            "num_gt_boxes": 162,
+            "num_matched_boxes": 149,
+            "gt_box_recall_at_iou50": 0.919753,
+            "miss_detection_rate": 0.080247,
+            "conditional_cat_consistency_at_10": 0.565772,
+            "end_to_end_cat_consistency_at_10": 0.52037
+          },
+          "dress": {
+            "num_gt_boxes": 529,
+            "num_matched_boxes": 515,
+            "gt_box_recall_at_iou50": 0.973535,
+            "miss_detection_rate": 0.026465,
+            "conditional_cat_consistency_at_10": 0.598641,
+            "end_to_end_cat_consistency_at_10": 0.582798
+          },
+          "shoe": {
+            "num_gt_boxes": 1341,
+            "num_matched_boxes": 1272,
+            "gt_box_recall_at_iou50": 0.948546,
+            "miss_detection_rate": 0.051454,
+            "conditional_cat_consistency_at_10": 0.230031,
+            "end_to_end_cat_consistency_at_10": 0.218195
+          },
+          "bag": {
+            "num_gt_boxes": 211,
+            "num_matched_boxes": 164,
+            "gt_box_recall_at_iou50": 0.777251,
+            "miss_detection_rate": 0.222749,
+            "conditional_cat_consistency_at_10": 0.451829,
+            "end_to_end_cat_consistency_at_10": 0.351185
+          },
+          "hat": {
+            "num_gt_boxes": 138,
+            "num_matched_boxes": 117,
+            "gt_box_recall_at_iou50": 0.847826,
+            "miss_detection_rate": 0.152174,
+            "conditional_cat_consistency_at_10": 0.594872,
+            "end_to_end_cat_consistency_at_10": 0.504348
+          },
+          "eyewear": {
+            "num_gt_boxes": 80,
+            "num_matched_boxes": 78,
+            "gt_box_recall_at_iou50": 0.975,
+            "miss_detection_rate": 0.025,
+            "conditional_cat_consistency_at_10": 0.325641,
+            "end_to_end_cat_consistency_at_10": 0.3175
+          },
+          "scarf_tie": {
+            "num_gt_boxes": 49,
+            "num_matched_boxes": 32,
+            "gt_box_recall_at_iou50": 0.653061,
+            "miss_detection_rate": 0.346939,
+            "conditional_cat_consistency_at_10": 0.4875,
+            "end_to_end_cat_consistency_at_10": 0.318367
+          },
+          "belt": {
+            "num_gt_boxes": 118,
+            "num_matched_boxes": 69,
+            "gt_box_recall_at_iou50": 0.584746,
+            "miss_detection_rate": 0.415254,
+            "conditional_cat_consistency_at_10": 0.086957,
+            "end_to_end_cat_consistency_at_10": 0.050847
+          }
+        },
+        "pred_class_accuracy_on_matched": 0.957997
+      },
+      "unfiltered_stage35": {
+        "num_gt_boxes": 3967,
+        "num_matched_boxes": 3595,
+        "gt_box_recall_at_iou50": 0.906226,
+        "miss_detection_rate": 0.093774,
+        "conditional_cat_consistency_at_10": 0.60114,
+        "end_to_end_cat_consistency_at_10": 0.544769,
+        "per_class": {
+          "top": {
+            "num_gt_boxes": 627,
+            "num_matched_boxes": 522,
+            "gt_box_recall_at_iou50": 0.832536,
+            "miss_detection_rate": 0.167464,
+            "conditional_cat_consistency_at_10": 0.687356,
+            "end_to_end_cat_consistency_at_10": 0.572249
+          },
+          "outerwear": {
+            "num_gt_boxes": 292,
+            "num_matched_boxes": 280,
+            "gt_box_recall_at_iou50": 0.958904,
+            "miss_detection_rate": 0.041096,
+            "conditional_cat_consistency_at_10": 0.758929,
+            "end_to_end_cat_consistency_at_10": 0.72774
+          },
+          "pants": {
+            "num_gt_boxes": 314,
+            "num_matched_boxes": 301,
+            "gt_box_recall_at_iou50": 0.958599,
+            "miss_detection_rate": 0.041401,
+            "conditional_cat_consistency_at_10": 0.915615,
+            "end_to_end_cat_consistency_at_10": 0.877707
+          },
+          "shorts": {
+            "num_gt_boxes": 106,
+            "num_matched_boxes": 96,
+            "gt_box_recall_at_iou50": 0.90566,
+            "miss_detection_rate": 0.09434,
+            "conditional_cat_consistency_at_10": 0.728125,
+            "end_to_end_cat_consistency_at_10": 0.659434
+          },
+          "skirt": {
+            "num_gt_boxes": 162,
+            "num_matched_boxes": 149,
+            "gt_box_recall_at_iou50": 0.919753,
+            "miss_detection_rate": 0.080247,
+            "conditional_cat_consistency_at_10": 0.706711,
+            "end_to_end_cat_consistency_at_10": 0.65
+          },
+          "dress": {
+            "num_gt_boxes": 529,
+            "num_matched_boxes": 515,
+            "gt_box_recall_at_iou50": 0.973535,
+            "miss_detection_rate": 0.026465,
+            "conditional_cat_consistency_at_10": 0.856893,
+            "end_to_end_cat_consistency_at_10": 0.834216
+          },
+          "shoe": {
+            "num_gt_boxes": 1341,
+            "num_matched_boxes": 1272,
+            "gt_box_recall_at_iou50": 0.948546,
+            "miss_detection_rate": 0.051454,
+            "conditional_cat_consistency_at_10": 0.347484,
+            "end_to_end_cat_consistency_at_10": 0.329605
+          },
+          "bag": {
+            "num_gt_boxes": 211,
+            "num_matched_boxes": 164,
+            "gt_box_recall_at_iou50": 0.777251,
+            "miss_detection_rate": 0.222749,
+            "conditional_cat_consistency_at_10": 0.588415,
+            "end_to_end_cat_consistency_at_10": 0.457346
+          },
+          "hat": {
+            "num_gt_boxes": 138,
+            "num_matched_boxes": 117,
+            "gt_box_recall_at_iou50": 0.847826,
+            "miss_detection_rate": 0.152174,
+            "conditional_cat_consistency_at_10": 0.732479,
+            "end_to_end_cat_consistency_at_10": 0.621014
+          },
+          "eyewear": {
+            "num_gt_boxes": 80,
+            "num_matched_boxes": 78,
+            "gt_box_recall_at_iou50": 0.975,
+            "miss_detection_rate": 0.025,
+            "conditional_cat_consistency_at_10": 0.565385,
+            "end_to_end_cat_consistency_at_10": 0.55125
+          },
+          "scarf_tie": {
+            "num_gt_boxes": 49,
+            "num_matched_boxes": 32,
+            "gt_box_recall_at_iou50": 0.653061,
+            "miss_detection_rate": 0.346939,
+            "conditional_cat_consistency_at_10": 0.625,
+            "end_to_end_cat_consistency_at_10": 0.408163
+          },
+          "belt": {
+            "num_gt_boxes": 118,
+            "num_matched_boxes": 69,
+            "gt_box_recall_at_iou50": 0.584746,
+            "miss_detection_rate": 0.415254,
+            "conditional_cat_consistency_at_10": 0.136232,
+            "end_to_end_cat_consistency_at_10": 0.079661
+          }
+        },
+        "pred_class_accuracy_on_matched": 0.957997
+      },
+      "filtered_stage35": {
+        "num_gt_boxes": 3967,
+        "num_matched_boxes": 3595,
+        "gt_box_recall_at_iou50": 0.906226,
+        "miss_detection_rate": 0.093774,
+        "conditional_cat_consistency_at_10": 0.957997,
+        "end_to_end_cat_consistency_at_10": 0.868162,
+        "per_class": {
+          "top": {
+            "num_gt_boxes": 627,
+            "num_matched_boxes": 522,
+            "gt_box_recall_at_iou50": 0.832536,
+            "miss_detection_rate": 0.167464,
+            "conditional_cat_consistency_at_10": 0.94636,
+            "end_to_end_cat_consistency_at_10": 0.787879
+          },
+          "outerwear": {
+            "num_gt_boxes": 292,
+            "num_matched_boxes": 280,
+            "gt_box_recall_at_iou50": 0.958904,
+            "miss_detection_rate": 0.041096,
+            "conditional_cat_consistency_at_10": 0.903571,
+            "end_to_end_cat_consistency_at_10": 0.866438
+          },
+          "pants": {
+            "num_gt_boxes": 314,
+            "num_matched_boxes": 301,
+            "gt_box_recall_at_iou50": 0.958599,
+            "miss_detection_rate": 0.041401,
+            "conditional_cat_consistency_at_10": 0.960133,
+            "end_to_end_cat_consistency_at_10": 0.920382
+          },
+          "shorts": {
+            "num_gt_boxes": 106,
+            "num_matched_boxes": 96,
+            "gt_box_recall_at_iou50": 0.90566,
+            "miss_detection_rate": 0.09434,
+            "conditional_cat_consistency_at_10": 0.916667,
+            "end_to_end_cat_consistency_at_10": 0.830189
+          },
+          "skirt": {
+            "num_gt_boxes": 162,
+            "num_matched_boxes": 149,
+            "gt_box_recall_at_iou50": 0.919753,
+            "miss_detection_rate": 0.080247,
+            "conditional_cat_consistency_at_10": 0.798658,
+            "end_to_end_cat_consistency_at_10": 0.734568
+          },
+          "dress": {
+            "num_gt_boxes": 529,
+            "num_matched_boxes": 515,
+            "gt_box_recall_at_iou50": 0.973535,
+            "miss_detection_rate": 0.026465,
+            "conditional_cat_consistency_at_10": 0.941748,
+            "end_to_end_cat_consistency_at_10": 0.916824
+          },
+          "shoe": {
+            "num_gt_boxes": 1341,
+            "num_matched_boxes": 1272,
+            "gt_box_recall_at_iou50": 0.948546,
+            "miss_detection_rate": 0.051454,
+            "conditional_cat_consistency_at_10": 0.998428,
+            "end_to_end_cat_consistency_at_10": 0.947054
+          },
+          "bag": {
+            "num_gt_boxes": 211,
+            "num_matched_boxes": 164,
+            "gt_box_recall_at_iou50": 0.777251,
+            "miss_detection_rate": 0.222749,
+            "conditional_cat_consistency_at_10": 0.987805,
+            "end_to_end_cat_consistency_at_10": 0.767773
+          },
+          "hat": {
+            "num_gt_boxes": 138,
+            "num_matched_boxes": 117,
+            "gt_box_recall_at_iou50": 0.847826,
+            "miss_detection_rate": 0.152174,
+            "conditional_cat_consistency_at_10": 0.974359,
+            "end_to_end_cat_consistency_at_10": 0.826087
+          },
+          "eyewear": {
+            "num_gt_boxes": 80,
+            "num_matched_boxes": 78,
+            "gt_box_recall_at_iou50": 0.975,
+            "miss_detection_rate": 0.025,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 0.975
+          },
+          "scarf_tie": {
+            "num_gt_boxes": 49,
+            "num_matched_boxes": 32,
+            "gt_box_recall_at_iou50": 0.653061,
+            "miss_detection_rate": 0.346939,
+            "conditional_cat_consistency_at_10": 0.71875,
+            "end_to_end_cat_consistency_at_10": 0.469388
+          },
+          "belt": {
+            "num_gt_boxes": 118,
+            "num_matched_boxes": 69,
+            "gt_box_recall_at_iou50": 0.584746,
+            "miss_detection_rate": 0.415254,
+            "conditional_cat_consistency_at_10": 1.0,
+            "end_to_end_cat_consistency_at_10": 0.584746
+          }
+        },
+        "pred_class_accuracy_on_matched": 0.957997
+      },
+      "num_gt_boxes": 3967,
+      "num_matched_boxes": 3595,
+      "gt_box_recall_at_iou50": 0.906226,
+      "miss_detection_rate": 0.093774,
+      "pred_class_accuracy_on_matched": 0.957997
+    },
+    "delta_vs_yolo_world": {
+      "delta_gt_box_recall_at_iou50": 0.485001,
+      "delta_miss_detection_rate": -0.485001,
+      "delta_pred_class_accuracy_on_matched": 0.184209,
+      "delta_e2e_catcons_unfiltered_raw": 0.171111,
+      "delta_e2e_catcons_unfiltered_stage35": 0.229594,
+      "delta_e2e_catcons_filtered_stage35": 0.542223
+    }
+  },
+  "tier_c_vn_streetwear": {
+    "status": "AWAITING_VN_PHOTOS",
+    "images_dir": "data/raw/vn_streetwear",
+    "num_images": 0,
+    "ndcg_at_10": null,
+    "cohens_kappa": null,
+    "ready_scripts": {
+      "generate_pool": ".\\.venv\\Scripts\\python.exe src/cv/vn_pooled_eval.py generate-pool --images-dir data/raw/vn_streetwear",
+      "score_ratings": ".\\.venv\\Scripts\\python.exe src/cv/vn_pooled_eval.py score --pool data/raw/vn_streetwear/pooled_eval/blind_pool.json --rater-a ... --rater-b ... --update-3tier-report"
+    }
+  },
+  "qualitative_cases": [
+    {
+      "img_stem": "10011",
+      "gt_class": "top",
+      "pred_class": "top",
+      "iou": 0.96706,
+      "conf": 0.9429,
+      "cat_cons_10": 1.0,
+      "is_failure": false,
+      "predicted_attributes": {
+        "product_type": {
+          "label": "Blouse",
+          "confidence": 0.3115
+        },
+        "colour": {
+          "label": "Dark Purple",
+          "confidence": 0.5645
+        },
+        "pattern": {
+          "label": "All over pattern",
+          "confidence": 0.9781
+        },
+        "index_group": {
+          "label": "Ladieswear",
+          "confidence": 0.7677
+        }
+      }
+    },
+    {
+      "img_stem": "10000",
+      "gt_class": "outerwear",
+      "pred_class": "outerwear",
+      "iou": 0.9763,
+      "conf": 0.9263,
+      "cat_cons_10": 1.0,
+      "is_failure": false,
+      "predicted_attributes": {
+        "product_type": {
+          "label": "Jacket",
+          "confidence": 0.7861
+        },
+        "colour": {
+          "label": "Dark Red",
+          "confidence": 0.9743
+        },
+        "pattern": {
+          "label": "Solid",
+          "confidence": 0.8894
+        },
+        "index_group": {
+          "label": "Divided",
+          "confidence": 0.7551
+        }
+      }
+    },
+    {
+      "img_stem": "10018",
+      "gt_class": "shoe",
+      "pred_class": "shoe",
+      "iou": 0.903513,
+      "conf": 0.5234,
+      "cat_cons_10": 1.0,
+      "is_failure": false,
+      "predicted_attributes": {
+        "product_type": {
+          "label": "Boots",
+          "confidence": 0.2596
+        },
+        "colour": {
+          "label": "Black",
+          "confidence": 0.9523
+        },
+        "pattern": {
+          "label": "Solid",
+          "confidence": 0.8694
+        },
+        "index_group": {
+          "label": "Ladieswear",
+          "confidence": 0.8281
+        }
+      }
+    },
+    {
+      "img_stem": "12215",
+      "gt_class": "scarf_tie",
+      "pred_class": "top",
+      "iou": 0.873054,
+      "conf": 0.3311,
+      "cat_cons_10": 0.0,
+      "is_failure": true,
+      "predicted_attributes": {
+        "product_type": {
+          "label": "Dress",
+          "confidence": 0.9176
+        },
+        "colour": {
+          "label": "Black",
+          "confidence": 0.774
+        },
+        "pattern": {
+          "label": "Solid",
+          "confidence": 0.4036
+        },
+        "index_group": {
+          "label": "Divided",
+          "confidence": 0.8165
+        }
+      }
+    }
+  ],
+  "figures": {
+    "summary": "reports/figures/cv_3tier_evaluation.png",
+    "qualitative": "reports/figures/cv_street_to_shop_qualitative.png"
+  }
+}

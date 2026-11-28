@@ -10,6 +10,8 @@ Operates on frozen 768-d L2-normalized embeddings from `Marqo/marqo-fashionSigLI
 from __future__ import annotations
 
 from collections import defaultdict
+import gc
+import json
 import math
 from pathlib import Path
 import time
@@ -20,6 +22,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import Sampler
+
+from src.contracts.schemas import AttributePrediction, PredictedAttributes
 
 
 class ResidualMLPBlock(nn.Module):
@@ -540,3 +544,132 @@ def verify_attr_metric_head_onnx(
         "latency_batch51_p50_ms": round(float(np.percentile(arr, 50)), 4),
         "latency_batch51_p95_ms": round(float(np.percentile(arr, 95)), 4),
     }
+
+
+def _softmax_np(logits: np.ndarray) -> np.ndarray:
+    arr = np.asarray(logits, dtype=np.float32)
+    shifted = arr - np.max(arr, axis=-1, keepdims=True)
+    exp_arr = np.exp(shifted)
+    return (exp_arr / np.maximum(np.sum(exp_arr, axis=-1, keepdims=True), 1e-12)).astype(np.float32)
+
+
+class AttrMetricHeadONNXRunner:
+    """CPU ONNX Runtime wrapper for Stage 2.5 Attribute Prediction & Stage 3.5 Metric Refinement."""
+
+    def __init__(
+        self,
+        onnx_path: str | Path = "models/fashion_attr_metric_head.onnx",
+        meta_path: str | Path = "models/fashion_attr_metric_head.meta.json",
+    ) -> None:
+        self.onnx_path = Path(onnx_path)
+        self.meta_path = Path(meta_path)
+        if not self.meta_path.exists():
+            raise FileNotFoundError(f"AttrMetricHead sidecar metadata not found: {self.meta_path}")
+        self.meta: dict[str, Any] = json.loads(self.meta_path.read_text(encoding="utf-8"))
+        self.selected_alpha: float = float(self.meta.get("selected_alpha", 0.7))
+        self.selected_rerank_weights: dict[str, float] = {
+            str(k): float(v) for k, v in dict(self.meta.get("selected_rerank_weights", {})).items()
+        }
+        self.vocabs: dict[str, list[str]] = {
+            str(k): [str(v) for v in vals] for k, vals in dict(self.meta.get("vocabs", {})).items()
+        }
+        self.label_to_idx: dict[str, dict[str, int]] = {
+            attr_k: {lbl: i for i, lbl in enumerate(lbls)} for attr_k, lbls in self.vocabs.items()
+        }
+        onnx_io = dict(self.meta.get("onnx_io", {}))
+        self.input_name: str = str(onnx_io.get("input_name", "visual_emb"))
+        self.output_names: list[str] = [
+            str(x)
+            for x in onnx_io.get(
+                "output_names",
+                [
+                    "logits_product_type",
+                    "logits_colour",
+                    "logits_pattern",
+                    "logits_index_group",
+                    "refined_emb",
+                ],
+            )
+        ]
+        self.input_dim: int = int(self.meta.get("config", {}).get("input_dim", 768))
+        self._session: Any = None
+
+    def load(self) -> None:
+        """Lazily initialize ONNX Runtime CPU session (imports torch first for Windows DLL hygiene)."""
+        if self._session is not None:
+            return
+        if not self.onnx_path.exists():
+            raise FileNotFoundError(f"AttrMetricHead ONNX model not found: {self.onnx_path}")
+        import torch as _torch  # noqa: F401
+        import onnxruntime as ort
+
+        self._session = ort.InferenceSession(str(self.onnx_path), providers=["CPUExecutionProvider"])
+
+    def unload(self) -> None:
+        """Release ONNX Runtime session from memory."""
+        self._session = None
+        gc.collect()
+
+    def predict_batch(self, visual_embs: np.ndarray, batch_size: int = 2048) -> dict[str, np.ndarray]:
+        """Run batched Stage 2.5/3.5 inference on `(N, 768)` embeddings using CPUExecutionProvider."""
+        if self._session is None:
+            self.load()
+
+        embs = np.asarray(visual_embs, dtype=np.float32)
+        if embs.ndim == 1:
+            embs = embs.reshape(1, -1)
+        n = int(embs.shape[0])
+        if n == 0:
+            return {
+                "probs_product_type": np.empty((0, len(self.vocabs.get("product_type", []))), dtype=np.float32),
+                "probs_colour": np.empty((0, len(self.vocabs.get("colour", []))), dtype=np.float32),
+                "probs_pattern": np.empty((0, len(self.vocabs.get("pattern", []))), dtype=np.float32),
+                "probs_index_group": np.empty((0, len(self.vocabs.get("index_group", []))), dtype=np.float32),
+                "refined_emb": np.empty((0, self.input_dim), dtype=np.float32),
+            }
+
+        p_type: list[np.ndarray] = []
+        p_col: list[np.ndarray] = []
+        p_pat: list[np.ndarray] = []
+        p_idx: list[np.ndarray] = []
+        ref_list: list[np.ndarray] = []
+
+        for start in range(0, n, int(batch_size)):
+            xb = np.ascontiguousarray(_l2_normalize_np(embs[start : start + int(batch_size)]), dtype=np.float32)
+            outs = self._session.run(self.output_names, {self.input_name: xb})
+            out_map = dict(zip(self.output_names, outs))
+            p_type.append(_softmax_np(out_map["logits_product_type"]))
+            p_col.append(_softmax_np(out_map["logits_colour"]))
+            p_pat.append(_softmax_np(out_map["logits_pattern"]))
+            p_idx.append(_softmax_np(out_map["logits_index_group"]))
+            ref_list.append(_l2_normalize_np(out_map["refined_emb"]))
+
+        return {
+            "probs_product_type": np.vstack(p_type).astype(np.float32),
+            "probs_colour": np.vstack(p_col).astype(np.float32),
+            "probs_pattern": np.vstack(p_pat).astype(np.float32),
+            "probs_index_group": np.vstack(p_idx).astype(np.float32),
+            "refined_emb": np.vstack(ref_list).astype(np.float32),
+        }
+
+    def predict_top1_attributes(self, single_probs: dict[str, np.ndarray]) -> PredictedAttributes:
+        """Convert single-query probability vectors into `PredictedAttributes` dataclass."""
+        preds: dict[str, AttributePrediction] = {}
+        for attr_key, prob_key in (
+            ("product_type", "probs_product_type"),
+            ("colour", "probs_colour"),
+            ("pattern", "probs_pattern"),
+            ("index_group", "probs_index_group"),
+        ):
+            arr = np.asarray(single_probs[prob_key], dtype=np.float32).reshape(-1)
+            vocab = self.vocabs[attr_key]
+            top_i = int(np.argmax(arr))
+            conf = min(1.0, max(0.0, float(arr[top_i])))
+            preds[attr_key] = AttributePrediction(label=str(vocab[top_i]), confidence=round(conf, 4))
+
+        return PredictedAttributes(
+            product_type=preds["product_type"],
+            colour=preds["colour"],
+            pattern=preds["pattern"],
+            index_group=preds["index_group"],
+        )

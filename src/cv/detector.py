@@ -97,12 +97,30 @@ class GarmentDetector:
         self.weights_path = str(weights_path or self.model_cfg["zeroshot_model"])
         self.device = device
         self._model: Any = None
+        self._is_onnx: bool = Path(self.weights_path).suffix.lower() == ".onnx"
+        self._predict_device: str = str(device)
+        self._use_half: bool = False
 
     def load(self) -> None:
         """Lazily load Ultralytics YOLO/YOLO-World or ONNX Runtime session and configure classes."""
+        import torch  # Ensure CUDA/cuDNN DLLs are loaded before ONNX/Ultralytics on Windows.
         from ultralytics import YOLO
 
-        self._model = YOLO(self.weights_path)
+        self._model = YOLO(self.weights_path, task="detect")
+        self._is_onnx = Path(self.weights_path).suffix.lower() == ".onnx"
+        cuda_ok = bool(torch.cuda.is_available())
+        want_cuda = str(self.device).lower() != "cpu"
+        if self._is_onnx:
+            if cuda_ok and want_cuda:
+                self._predict_device = "0"
+                self._use_half = True
+            else:
+                self._predict_device = "cpu"
+                self._use_half = False
+        else:
+            self._predict_device = "0" if (want_cuda and cuda_ok) else "cpu"
+            self._use_half = self._predict_device != "cpu"
+
         if "world" in Path(self.weights_path).name.lower() and hasattr(self._model, "set_classes"):
             ordered_classes = (
                 list(self.custom_prompts)
@@ -129,7 +147,8 @@ class GarmentDetector:
             conf=conf,
             iou=iou,
             imgsz=self.model_cfg["imgsz"],
-            device=self.device,
+            device=self._predict_device,
+            half=self._use_half,
             verbose=False,
         )
         detections: list[BoundingBoxDetection] = []
