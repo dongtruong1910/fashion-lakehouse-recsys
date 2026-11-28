@@ -1,0 +1,415 @@
+{
+  "seed": 42,
+  "timestamp_utc": "2026-11-28T08:40:22.496046+00:00",
+  "mode": "full",
+  "elapsed_sec": 110.165,
+  "dataset_yaml": "data/splits/fashionpedia_yolo_val/dataset.yaml",
+  "zeroshot_report": "reports/tables/detector_zeroshot_eval.json",
+  "num_val_images": 1158,
+  "finetuned_pt_eval": {
+    "weights_path": "models/yolo11m_fashion_best.pt",
+    "format": "pytorch",
+    "eval_imgsz": 640,
+    "dtype": "float16",
+    "provider": "PyTorch (CUDA)",
+    "model_size_mb": 38.631,
+    "val_elapsed_sec": 36.955,
+    "map50": 0.852203,
+    "map50_95": 0.712173,
+    "precision": 0.849769,
+    "recall": 0.79316,
+    "per_class_ap50": {
+      "top": 0.855613,
+      "outerwear": 0.932156,
+      "pants": 0.960175,
+      "shorts": 0.891616,
+      "skirt": 0.794555,
+      "dress": 0.947727,
+      "shoe": 0.946563,
+      "bag": 0.857812,
+      "hat": 0.806442,
+      "eyewear": 0.958882,
+      "scarf_tie": 0.637691,
+      "belt": 0.637205
+    },
+    "single_image_latency": {
+      "num_images": 200,
+      "warmup_images": 10,
+      "batch_size": 1,
+      "conf_threshold": 0.28,
+      "iou_threshold": 0.45,
+      "mean_ms": 42.054,
+      "p50_ms": 36.585,
+      "p95_ms": 60.461,
+      "p99_ms": 169.845,
+      "fps": 23.78,
+      "avg_detections_per_image": 3.72,
+      "zero_detection_image_ratio": 0.0,
+      "peak_vram_mb": 151.07,
+      "device_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "dtype": "float16",
+      "provider": "PyTorch (CUDA)"
+    },
+    "confidence_sweep": [
+      {
+        "conf_threshold": 0.15,
+        "avg_detections_per_image": 3.965,
+        "zero_detection_image_ratio": 0.0
+      },
+      {
+        "conf_threshold": 0.2,
+        "avg_detections_per_image": 3.83,
+        "zero_detection_image_ratio": 0.0
+      },
+      {
+        "conf_threshold": 0.25,
+        "avg_detections_per_image": 3.765,
+        "zero_detection_image_ratio": 0.0
+      },
+      {
+        "conf_threshold": 0.28,
+        "avg_detections_per_image": 3.72,
+        "zero_detection_image_ratio": 0.0
+      },
+      {
+        "conf_threshold": 0.35,
+        "avg_detections_per_image": 3.57,
+        "zero_detection_image_ratio": 0.0
+      },
+      {
+        "conf_threshold": 0.45,
+        "avg_detections_per_image": 3.44,
+        "zero_detection_image_ratio": 0.0
+      }
+    ],
+    "onnx_verification": null,
+    "saved_plots": [
+      "reports/figures/yolo11m_eval/finetuned_primary/BoxF1_curve.png",
+      "reports/figures/yolo11m_eval/finetuned_primary/BoxP_curve.png",
+      "reports/figures/yolo11m_eval/finetuned_primary/BoxPR_curve.png",
+      "reports/figures/yolo11m_eval/finetuned_primary/BoxR_curve.png",
+      "reports/figures/yolo11m_eval/finetuned_primary/confusion_matrix.png",
+      "reports/figures/yolo11m_eval/finetuned_primary/confusion_matrix_normalized.png",
+      "reports/figures/yolo11m_eval/finetuned_primary/val_batch0_labels.jpg",
+      "reports/figures/yolo11m_eval/finetuned_primary/val_batch0_pred.jpg",
+      "reports/figures/yolo11m_eval/finetuned_primary/val_batch1_labels.jpg",
+      "reports/figures/yolo11m_eval/finetuned_primary/val_batch1_pred.jpg",
+      "reports/figures/yolo11m_eval/finetuned_primary/val_batch2_labels.jpg",
+      "reports/figures/yolo11m_eval/finetuned_primary/val_batch2_pred.jpg"
+    ]
+  },
+  "finetuned_onnx_eval": {
+    "weights_path": "models/yolo11m_fashion_fp16.onnx",
+    "format": "onnx",
+    "eval_imgsz": 640,
+    "dtype": "float16",
+    "provider": "CUDAExecutionProvider",
+    "model_size_mb": 38.433,
+    "val_elapsed_sec": 44.977,
+    "map50": 0.848145,
+    "map50_95": 0.707623,
+    "precision": 0.850103,
+    "recall": 0.792437,
+    "per_class_ap50": {
+      "top": 0.854161,
+      "outerwear": 0.929127,
+      "pants": 0.955184,
+      "shorts": 0.885938,
+      "skirt": 0.792543,
+      "dress": 0.944401,
+      "shoe": 0.944254,
+      "bag": 0.855068,
+      "hat": 0.802046,
+      "eyewear": 0.9578,
+      "scarf_tie": 0.61831,
+      "belt": 0.638905
+    },
+    "single_image_latency": {
+      "num_images": 200,
+      "warmup_images": 10,
+      "batch_size": 1,
+      "conf_threshold": 0.28,
+      "iou_threshold": 0.45,
+      "mean_ms": 22.706,
+      "p50_ms": 21.913,
+      "p95_ms": 30.916,
+      "p99_ms": 33.189,
+      "fps": 44.04,
+      "avg_detections_per_image": 3.73,
+      "zero_detection_image_ratio": 0.0,
+      "peak_vram_mb": 35.77,
+      "device_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "dtype": "float16",
+      "provider": "CUDAExecutionProvider"
+    },
+    "confidence_sweep": [
+      {
+        "conf_threshold": 0.15,
+        "avg_detections_per_image": 3.99,
+        "zero_detection_image_ratio": 0.0
+      },
+      {
+        "conf_threshold": 0.2,
+        "avg_detections_per_image": 3.855,
+        "zero_detection_image_ratio": 0.0
+      },
+      {
+        "conf_threshold": 0.25,
+        "avg_detections_per_image": 3.785,
+        "zero_detection_image_ratio": 0.0
+      },
+      {
+        "conf_threshold": 0.28,
+        "avg_detections_per_image": 3.73,
+        "zero_detection_image_ratio": 0.0
+      },
+      {
+        "conf_threshold": 0.35,
+        "avg_detections_per_image": 3.58,
+        "zero_detection_image_ratio": 0.0
+      },
+      {
+        "conf_threshold": 0.45,
+        "avg_detections_per_image": 3.455,
+        "zero_detection_image_ratio": 0.0
+      }
+    ],
+    "onnx_verification": {
+      "onnx_path": "models/yolo11m_fashion_fp16.onnx",
+      "model_size_mb": 38.433,
+      "onnx_checker_passed": true,
+      "available_providers": [
+        "TensorrtExecutionProvider",
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "active_providers": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "primary_provider": "CUDAExecutionProvider",
+      "session_fallback_error": null,
+      "input_name": "images",
+      "input_type": "tensor(float16)",
+      "input_dtype": "float16",
+      "input_shape": [
+        1,
+        3,
+        640,
+        640
+      ],
+      "static_batch_size": 1,
+      "output_shapes": [
+        [
+          1,
+          16,
+          8400
+        ]
+      ],
+      "forward_pass_ok": true,
+      "has_nan_or_inf": false,
+      "forward_error": null,
+      "num_classes": 12,
+      "embedded_names": {
+        "0": "top",
+        "1": "outerwear",
+        "2": "pants",
+        "3": "shorts",
+        "4": "skirt",
+        "5": "dress",
+        "6": "shoe",
+        "7": "bag",
+        "8": "hat",
+        "9": "eyewear",
+        "10": "scarf_tie",
+        "11": "belt"
+      },
+      "names_valid_fashion12": true
+    },
+    "saved_plots": [
+      "reports/figures/yolo11m_eval/finetuned_onnx/BoxF1_curve.png",
+      "reports/figures/yolo11m_eval/finetuned_onnx/BoxP_curve.png",
+      "reports/figures/yolo11m_eval/finetuned_onnx/BoxPR_curve.png",
+      "reports/figures/yolo11m_eval/finetuned_onnx/BoxR_curve.png",
+      "reports/figures/yolo11m_eval/finetuned_onnx/confusion_matrix.png",
+      "reports/figures/yolo11m_eval/finetuned_onnx/confusion_matrix_normalized.png",
+      "reports/figures/yolo11m_eval/finetuned_onnx/val_batch0_labels.jpg",
+      "reports/figures/yolo11m_eval/finetuned_onnx/val_batch0_pred.jpg",
+      "reports/figures/yolo11m_eval/finetuned_onnx/val_batch1_labels.jpg",
+      "reports/figures/yolo11m_eval/finetuned_onnx/val_batch1_pred.jpg",
+      "reports/figures/yolo11m_eval/finetuned_onnx/val_batch2_labels.jpg",
+      "reports/figures/yolo11m_eval/finetuned_onnx/val_batch2_pred.jpg"
+    ],
+    "fp16_cpu_fallback_applied": false
+  },
+  "comparison_summary": {
+    "best_zeroshot_config": "canonical_12",
+    "best_zeroshot_map50": 0.485178,
+    "best_zeroshot_map50_95": 0.331402,
+    "finetuned_pt_map50": 0.852203,
+    "finetuned_pt_map50_95": 0.712173,
+    "delta_map50": 0.367025,
+    "delta_map50_95": 0.380771,
+    "models": {
+      "zeroshot_canonical_12": {
+        "map50": 0.485178,
+        "map50_95": 0.331402,
+        "precision": 0.579052,
+        "recall": 0.496418,
+        "p50_ms": 12.304,
+        "p95_ms": 19.075,
+        "fps": 69.21,
+        "peak_vram_mb": 80.11,
+        "model_size_mb": null
+      },
+      "zeroshot_descriptive_12": {
+        "map50": 0.484176,
+        "map50_95": 0.327296,
+        "precision": 0.509999,
+        "recall": 0.534569,
+        "p50_ms": null,
+        "p95_ms": null,
+        "fps": null,
+        "peak_vram_mb": null,
+        "model_size_mb": null
+      },
+      "yolo11m_finetuned_pt": {
+        "map50": 0.852203,
+        "map50_95": 0.712173,
+        "precision": 0.849769,
+        "recall": 0.79316,
+        "p50_ms": 36.585,
+        "p95_ms": 60.461,
+        "fps": 23.78,
+        "peak_vram_mb": 151.07,
+        "model_size_mb": 38.631,
+        "delta_vs_best_zeroshot_map50": 0.367025,
+        "delta_vs_best_zeroshot_map50_95": 0.380771
+      },
+      "yolo11m_finetuned_onnx_fp16": {
+        "map50": 0.848145,
+        "map50_95": 0.707623,
+        "precision": 0.850103,
+        "recall": 0.792437,
+        "p50_ms": 21.913,
+        "p95_ms": 30.916,
+        "fps": 44.04,
+        "peak_vram_mb": 35.77,
+        "model_size_mb": 38.433,
+        "dtype": "float16",
+        "provider": "CUDAExecutionProvider",
+        "delta_vs_pt_map50": -0.004058,
+        "delta_vs_pt_map50_95": -0.00455
+      }
+    },
+    "per_class_delta_ap50": {
+      "bag": 0.476716,
+      "belt": 0.374003,
+      "dress": 0.274877,
+      "eyewear": 0.12868,
+      "hat": 0.347777,
+      "outerwear": 0.334649,
+      "pants": 0.236387,
+      "scarf_tie": 0.560157,
+      "shoe": 0.276415,
+      "shorts": 0.299345,
+      "skirt": 0.433771,
+      "top": 0.661525
+    },
+    "top_improved_classes": [
+      {
+        "class_name": "top",
+        "zeroshot_ap50": 0.194088,
+        "finetuned_pt_ap50": 0.855613,
+        "delta_ap50": 0.661525,
+        "finetuned_onnx_ap50": 0.854161
+      },
+      {
+        "class_name": "scarf_tie",
+        "zeroshot_ap50": 0.077534,
+        "finetuned_pt_ap50": 0.637691,
+        "delta_ap50": 0.560157,
+        "finetuned_onnx_ap50": 0.61831
+      },
+      {
+        "class_name": "bag",
+        "zeroshot_ap50": 0.381096,
+        "finetuned_pt_ap50": 0.857812,
+        "delta_ap50": 0.476716,
+        "finetuned_onnx_ap50": 0.855068
+      },
+      {
+        "class_name": "skirt",
+        "zeroshot_ap50": 0.360784,
+        "finetuned_pt_ap50": 0.794555,
+        "delta_ap50": 0.433771,
+        "finetuned_onnx_ap50": 0.792543
+      },
+      {
+        "class_name": "belt",
+        "zeroshot_ap50": 0.263202,
+        "finetuned_pt_ap50": 0.637205,
+        "delta_ap50": 0.374003,
+        "finetuned_onnx_ap50": 0.638905
+      },
+      {
+        "class_name": "hat",
+        "zeroshot_ap50": 0.458665,
+        "finetuned_pt_ap50": 0.806442,
+        "delta_ap50": 0.347777,
+        "finetuned_onnx_ap50": 0.802046
+      },
+      {
+        "class_name": "outerwear",
+        "zeroshot_ap50": 0.597507,
+        "finetuned_pt_ap50": 0.932156,
+        "delta_ap50": 0.334649,
+        "finetuned_onnx_ap50": 0.929127
+      },
+      {
+        "class_name": "shorts",
+        "zeroshot_ap50": 0.592271,
+        "finetuned_pt_ap50": 0.891616,
+        "delta_ap50": 0.299345,
+        "finetuned_onnx_ap50": 0.885938
+      },
+      {
+        "class_name": "shoe",
+        "zeroshot_ap50": 0.670148,
+        "finetuned_pt_ap50": 0.946563,
+        "delta_ap50": 0.276415,
+        "finetuned_onnx_ap50": 0.944254
+      },
+      {
+        "class_name": "dress",
+        "zeroshot_ap50": 0.67285,
+        "finetuned_pt_ap50": 0.947727,
+        "delta_ap50": 0.274877,
+        "finetuned_onnx_ap50": 0.944401
+      },
+      {
+        "class_name": "pants",
+        "zeroshot_ap50": 0.723788,
+        "finetuned_pt_ap50": 0.960175,
+        "delta_ap50": 0.236387,
+        "finetuned_onnx_ap50": 0.955184
+      },
+      {
+        "class_name": "eyewear",
+        "zeroshot_ap50": 0.830202,
+        "finetuned_pt_ap50": 0.958882,
+        "delta_ap50": 0.12868,
+        "finetuned_onnx_ap50": 0.9578
+      }
+    ],
+    "gate_cv2_acceptance": {
+      "map50_threshold": 0.5,
+      "p95_latency_threshold_ms": 30.0,
+      "achieved_map50": 0.848145,
+      "achieved_p95_ms": 30.916,
+      "provider": "CUDAExecutionProvider",
+      "dtype": "float16",
+      "passed": false
+    }
+  }
+}
