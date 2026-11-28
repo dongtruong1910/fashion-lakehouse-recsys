@@ -10,7 +10,7 @@ Strictly enforces:
 - Protects `gold/candidate_features` (`WP-3`) by writing L4 tables to `gold/candidate_features_l4/`, backs up
   `models/lgbm_ranker.txt` -> `models/lgbm_ranker_l3_backup.txt`, selects between `L4_feature_fusion` (100) and
   `L4_expanded_120` (<=120) on Dev `103`, and evaluates Final Test `104` ONCE on full `silver/transactions` ground truth.
-- Tunes `beta` in `[0.0, 0.05, 0.10, 0.15, 0.20, 0.30]` for Visual Search Personalization on Dev `103` (2,000 queries).
+- Tunes `beta` in `[0.0, 0.01, 0.02, 0.03, 0.05, 0.10, 0.15, 0.20, 0.30]` for Visual Search Personalization on Dev `103` (2,000 queries), strictly excluding the query self-row (`P0-1`).
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ from src.utils.id_utils import (
 )
 from src.utils.seed import seed_everything
 
-BETA_GRID: tuple[float, ...] = (0.0, 0.05, 0.10, 0.15, 0.20, 0.30)
+BETA_GRID: tuple[float, ...] = (0.0, 0.01, 0.02, 0.03, 0.05, 0.10, 0.15, 0.20, 0.30)
 
 
 def resolve_l4_integration_paths(
@@ -256,6 +256,40 @@ def rerank_visual_with_beta(
         key=lambda idx: (-float(blended[idx]), -float(vis_arr[idx]), str(article_ids[idx])),
     )
     return order
+
+
+def select_visual_candidates_excluding_query(
+    pool_rows: np.ndarray | Sequence[int],
+    sim_scores: torch.Tensor | np.ndarray | Sequence[float],
+    q_row: int,
+    k_top: int = 50,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Retrieve Top-K visual candidate rows and cosine similarities strictly excluding `q_row` (P0-1 fix)."""
+    pool_arr = np.asarray(pool_rows, dtype=np.int64)
+    if pool_arr.size == 0:
+        return np.empty(0, dtype=np.int64), np.empty(0, dtype=np.float64)
+
+    if isinstance(sim_scores, torch.Tensor):
+        sims_t = sim_scores.detach().clone().to(dtype=torch.float32)
+        pool_t = torch.from_numpy(pool_arr).to(device=sims_t.device, dtype=torch.long)
+        q_self_mask = pool_t == int(q_row)
+        sims_t = sims_t.masked_fill(q_self_mask, -2.0)
+        eff_k = min(int(k_top), max(1, len(pool_arr) - int(bool(q_self_mask.any().item()))))
+        top_vals, top_pos = torch.topk(sims_t, k=eff_k)
+        sel_rows = pool_arr[top_pos.cpu().numpy()]
+        sel_sims = top_vals.cpu().numpy().astype(np.float64)
+    else:
+        sims_np = np.asarray(sim_scores, dtype=np.float64).copy()
+        q_self_mask = pool_arr == int(q_row)
+        sims_np[q_self_mask] = -2.0
+        eff_k = min(int(k_top), max(1, len(pool_arr) - int(bool(q_self_mask.any()))))
+        top_pos = np.argsort(-sims_np, kind="mergesort")[:eff_k]
+        sel_rows = pool_arr[top_pos]
+        sel_sims = sims_np[top_pos].astype(np.float64)
+
+    if int(q_row) in sel_rows.tolist():
+        raise RuntimeError(f"P0-1 guard failed: query self-row {q_row} leaked into Top-{eff_k}.")
+    return sel_rows, sel_sims
 
 
 def merge_wp3_and_twotower_candidates(
@@ -1451,12 +1485,14 @@ def tune_visual_search_beta(
             q_pos = int(torch.argmax(sim_to_t).item())
             q_row = int(pool_rows[q_pos])
 
-            # Retrieve Top-50 items of same detector_class closest to q
+            # Retrieve Top-50 items of same detector_class closest to q (STRICTLY excluding q_row itself — Fix P0-1)
             q_sims = vis_gpu[q_row] @ vis_gpu[pool_t].T
-            k_top = min(50, len(pool_rows))
-            top_vals, top_pos = torch.topk(q_sims, k=k_top)
-            sel_rows = pool_rows[top_pos.cpu().numpy()]
-            sel_sims = top_vals.cpu().numpy().astype(np.float64)
+            sel_rows, sel_sims = select_visual_candidates_excluding_query(
+                pool_rows=pool_rows,
+                sim_scores=q_sims,
+                q_row=q_row,
+                k_top=50,
+            )
 
             tt_raw = (vis_tt_mat[sel_rows] @ u_vecs_cpu[qi]).astype(np.float64)
             cand_vis_rows.append(sel_rows)
@@ -1512,15 +1548,38 @@ def tune_visual_search_beta(
             }
         )
 
-    baseline_cos = beta_results[0]["mean_visual_cosine_at_12"]
-    eligible = [r for r in beta_results if r["mean_visual_cosine_at_12"] >= baseline_cos - 0.02]
-    best_beta_row = max(eligible or beta_results, key=lambda r: (r["mrr_at_12"], r["hit_rate_at_12"], -r["beta"]))
+    baseline_row = beta_results[0]
+    baseline_hit = float(baseline_row["hit_rate_at_12"])
+    baseline_mrr = float(baseline_row["mrr_at_12"])
+    baseline_cos = float(baseline_row["mean_visual_cosine_at_12"])
+    baseline_tc = float(baseline_row["type_colour_consistency_at_12"])
+
+    # Strict guardrails: do not sacrifice HitRate@12, Visual Cosine@12, or Type+Colour@12 > 1.0 pp
+    eligible = [
+        r
+        for r in beta_results
+        if r["hit_rate_at_12"] >= baseline_hit - 0.01
+        and r["mean_visual_cosine_at_12"] >= baseline_cos - 0.01
+        and r["type_colour_consistency_at_12"] >= baseline_tc - 0.01
+    ]
+    best_beta_row = max(
+        eligible or [baseline_row],
+        key=lambda r: (r["mrr_at_12"], r["hit_rate_at_12"], -r["beta"]),
+    )
+    sel_mrr = float(best_beta_row["mrr_at_12"])
     return {
         "num_queries": len(valid_query_idx),
+        "query_self_excluded": True,
+        "baseline_hit_rate_at_12": baseline_hit,
+        "baseline_mrr_at_12": baseline_mrr,
         "baseline_visual_cosine_at_12": baseline_cos,
-        "visual_cosine_floor": round(baseline_cos - 0.02, 6),
+        "baseline_type_colour_at_12": baseline_tc,
+        "visual_cosine_floor": round(baseline_cos - 0.01, 6),
+        "selection_constraints": {"max_hit_drop": 0.01, "max_cos_drop": 0.01, "max_tc_drop": 0.01},
         "selected_beta": float(best_beta_row["beta"]),
         "selected_metrics": best_beta_row,
+        "mrr_delta_vs_zero": round(sel_mrr - baseline_mrr, 6),
+        "mrr_rel_delta_pct": round(((sel_mrr - baseline_mrr) / max(1e-9, baseline_mrr)) * 100.0, 2),
         "sweep_results": beta_results,
         "elapsed_sec": round(time.perf_counter() - t0, 3),
     }
@@ -1704,6 +1763,13 @@ def run_l4_integration_pipeline(
     print(f"[TASK-REC-06] Verified UserTower ONNX: {onnx_report}")
     if not onnx_report["parity_passed"]:
         raise RuntimeError(f"UserTower ONNX parity failed: {onnx_report}")
+    from scripts.export_onnx_sidecars import export_twotower_user_sidecar
+
+    export_twotower_user_sidecar(
+        pt_path=io_paths["two_tower_best_pt"],
+        onnx_path=onnx_path,
+        meta_path=onnx_path.with_suffix(".meta.json"),
+    )
 
     # Step B: Qdrant non-destructive `update_vectors` & benchmark
     qdrant_report = _run_qdrant_step(
@@ -1953,10 +2019,19 @@ def run_l4_integration_pipeline(
     l3_v_103 = lgbm_rep["dev_model_selection"]["L3_binary_logloss"]
     l3_v_104 = lgbm_rep["final_test_holdout"]["L3_binary_logloss"]
 
+    def _extract_cand_recall(row: dict[str, Any] | None) -> Any:
+        if not row:
+            return None
+        return row.get(
+            "candidate_recall_at_pool",
+            row.get("candidate_recall_at_120", row.get("candidate_recall_at_100")),
+        )
+
     progression = [
         {
             "stage": "L0_age_pop",
             "short_label": "L0 AgePop",
+            "candidate_pool_k": 100,
             "dev_map_at_12": b103["L0_age_pop"]["map_at_12"],
             "test_map_at_12": b104["L0_age_pop"]["map_at_12"],
             "dev_recall_at_12": b103["L0_age_pop"]["recall_at_12"],
@@ -1969,6 +2044,7 @@ def run_l4_integration_pipeline(
         {
             "stage": "L1_hybrid_heuristic",
             "short_label": "L1 Hybrid",
+            "candidate_pool_k": 100,
             "dev_map_at_12": b103["L1_hybrid_heuristic"]["map_at_12"],
             "test_map_at_12": b104["L1_hybrid_heuristic"]["map_at_12"],
             "dev_recall_at_12": b103["L1_hybrid_heuristic"]["recall_at_12"],
@@ -1981,6 +2057,7 @@ def run_l4_integration_pipeline(
         {
             "stage": "L2_als_with_age_pop_fallback",
             "short_label": "L2 ALS+Pop",
+            "candidate_pool_k": 100,
             "dev_map_at_12": a103["map_at_12"],
             "test_map_at_12": a104["map_at_12"],
             "dev_recall_at_12": a103["recall_at_12"],
@@ -1993,6 +2070,7 @@ def run_l4_integration_pipeline(
         {
             "stage": "L3_without_visual",
             "short_label": "L3 NoVis",
+            "candidate_pool_k": 100,
             "dev_map_at_12": l3_nv_103["map_at_12"],
             "test_map_at_12": l3_nv_104["map_at_12"],
             "dev_recall_at_12": l3_nv_103["recall_at_12"],
@@ -2005,6 +2083,7 @@ def run_l4_integration_pipeline(
         {
             "stage": "L3_binary_logloss",
             "short_label": "L3 LGBM",
+            "candidate_pool_k": 100,
             "dev_map_at_12": l3_v_103["map_at_12"],
             "test_map_at_12": l3_v_104["map_at_12"],
             "dev_recall_at_12": l3_v_103["recall_at_12"],
@@ -2019,12 +2098,13 @@ def run_l4_integration_pipeline(
         {
             "stage": "L4_feature_fusion",
             "short_label": "L4 Fusion(100)",
+            "candidate_pool_k": 100,
             "dev_map_at_12": l4_dev_results["L4_feature_fusion"]["map_at_12"],
             "test_map_at_12": l4_test_eval["map_at_12"] if best_l4_name == "L4_feature_fusion" else None,
             "dev_recall_at_12": l4_dev_results["L4_feature_fusion"]["recall_at_12"],
             "test_recall_at_12": l4_test_eval["recall_at_12"] if best_l4_name == "L4_feature_fusion" else None,
-            "dev_cand_recall": l4_dev_results["L4_feature_fusion"]["candidate_recall_at_100"],
-            "test_cand_recall": l4_test_eval["candidate_recall_at_100"] if best_l4_name == "L4_feature_fusion" else None,
+            "dev_cand_recall": _extract_cand_recall(l4_dev_results["L4_feature_fusion"]),
+            "test_cand_recall": _extract_cand_recall(l4_test_eval) if best_l4_name == "L4_feature_fusion" else None,
             "dev_cold_item_recall_12": l4_dev_results["L4_feature_fusion"]["cold_start_item_recall_at_12"],
             "test_cold_item_recall_12": l4_test_eval["cold_start_item_recall_at_12"] if best_l4_name == "L4_feature_fusion" else None,
             "dev_cold_item_recall_pool": l4_dev_results["L4_feature_fusion"]["cold_start_item_recall_at_pool"],
@@ -2033,12 +2113,13 @@ def run_l4_integration_pipeline(
         {
             "stage": "L4_expanded_120",
             "short_label": "L4 Exp(120)",
+            "candidate_pool_k": 120,
             "dev_map_at_12": l4_dev_results["L4_expanded_120"]["map_at_12"],
             "test_map_at_12": l4_test_eval["map_at_12"] if best_l4_name == "L4_expanded_120" else None,
             "dev_recall_at_12": l4_dev_results["L4_expanded_120"]["recall_at_12"],
             "test_recall_at_12": l4_test_eval["recall_at_12"] if best_l4_name == "L4_expanded_120" else None,
-            "dev_cand_recall": l4_dev_results["L4_expanded_120"]["candidate_recall_at_100"],
-            "test_cand_recall": l4_test_eval["candidate_recall_at_100"] if best_l4_name == "L4_expanded_120" else None,
+            "dev_cand_recall": _extract_cand_recall(l4_dev_results["L4_expanded_120"]),
+            "test_cand_recall": _extract_cand_recall(l4_test_eval) if best_l4_name == "L4_expanded_120" else None,
             "dev_cold_item_recall_12": l4_dev_results["L4_expanded_120"]["cold_start_item_recall_at_12"],
             "test_cold_item_recall_12": l4_test_eval["cold_start_item_recall_at_12"] if best_l4_name == "L4_expanded_120" else None,
             "dev_cold_item_recall_pool": l4_dev_results["L4_expanded_120"]["cold_start_item_recall_at_pool"],
@@ -2102,6 +2183,113 @@ def run_l4_integration_pipeline(
     return final_report
 
 
+def _patch_pool_k_block(block: dict[str, Any], pool_k: int) -> None:
+    """Fix P0-3 schema on a single evaluation metric dict."""
+    val = block.pop("candidate_recall_at_100", None) if pool_k != 100 else block.get("candidate_recall_at_100")
+    if val is None:
+        val = block.get("candidate_recall_at_pool", block.get(f"candidate_recall_at_{pool_k}"))
+    block["candidate_pool_k"] = int(pool_k)
+    if val is not None:
+        block["candidate_recall_at_pool"] = val
+        block[f"candidate_recall_at_{int(pool_k)}"] = val
+
+
+def _patch_l4_report_pool_k_schema(report: dict[str, Any]) -> dict[str, Any]:
+    """Patch `L4_expanded_120` and `progression_l0_to_l4` pool-K keys in `recsys_final_comparison.json` (P0-3)."""
+    dev_sel = report.get("l4_model_selection_dev103")
+    if isinstance(dev_sel, dict):
+        if isinstance(dev_sel.get("L4_feature_fusion"), dict):
+            _patch_pool_k_block(dev_sel["L4_feature_fusion"], 100)
+        if isinstance(dev_sel.get("L4_expanded_120"), dict):
+            _patch_pool_k_block(dev_sel["L4_expanded_120"], 120)
+
+    test_holdout = report.get("l4_final_test_holdout_104")
+    if isinstance(test_holdout, dict) and isinstance(test_holdout.get("L4_expanded_120"), dict):
+        _patch_pool_k_block(test_holdout["L4_expanded_120"], 120)
+
+    prog = report.get("progression_l0_to_l4")
+    if isinstance(prog, list):
+        for row in prog:
+            if isinstance(row, dict):
+                row["candidate_pool_k"] = 120 if row.get("stage") == "L4_expanded_120" else 100
+    return report
+
+
+def run_beta_sweep_only(
+    smoke_test: bool = False,
+    output_override: str | None = None,
+    fig_override: str | None = None,
+) -> dict[str, Any]:
+    """Run ONLY P0-1 beta sweep + P0-3 schema patch on existing report without re-training or touching Qdrant."""
+    paths = get_paths_config()
+    model_cfg = get_model_config()
+    seed = int(model_cfg.get("seed", 42))
+    seed_everything(seed)
+
+    prod_report_path = Path(paths["reports"]["tables_dir"]) / "recsys_final_comparison.json"
+    if not prod_report_path.exists():
+        raise FileNotFoundError(
+            f"Existing report '{prod_report_path}' not found; cannot run --beta-sweep-only."
+        )
+    final_report = json.loads(prod_report_path.read_text(encoding="utf-8"))
+
+    io_paths = resolve_l4_integration_paths(
+        paths=paths,
+        smoke_test=smoke_test,
+        output_override=output_override,
+        fig_override=fig_override,
+    )
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"[TASK-REC-06 --beta-sweep-only] Device={device}, mode={'smoke' if smoke_test else 'full'}")
+
+    best_model, vocab, _ = load_two_tower_checkpoint(io_paths["two_tower_best_pt"], device=device)
+    age_idx_arr = _load_customer_age_idx(io_paths["silver_customers"], vocab["age_to_idx"])
+    item_vecs_best_gpu = _encode_catalog_vectors(best_model, vocab, device=device)
+
+    beta_report = tune_visual_search_beta(
+        best_model=best_model,
+        vocab=vocab,
+        item_vecs_gpu=item_vecs_best_gpu,
+        io_paths=io_paths,
+        age_idx_arr=age_idx_arr,
+        device=device,
+        seed=seed,
+        smoke_test=smoke_test,
+    )
+    del best_model, item_vecs_best_gpu
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+    gc.collect()
+
+    _patch_l4_report_pool_k_schema(final_report)
+    yaml_updated = False
+    if not smoke_test:
+        yaml_updated = _update_yaml_beta_if_changed(
+            Path("configs/model_config.yaml"), beta_report["selected_beta"]
+        )
+
+    final_report["visual_search_beta_tuning"] = {
+        **beta_report,
+        "model_config_yaml_updated": yaml_updated,
+    }
+    final_report["beta_sweep_only_updated_utc"] = datetime.now(timezone.utc).isoformat()
+    if smoke_test:
+        final_report["mode"] = "smoke_beta_sweep_only"
+
+    _plot_final_progression(
+        final_report["progression_l0_to_l4"], beta_report, io_paths["figure"]
+    )
+    io_paths["report"].parent.mkdir(parents=True, exist_ok=True)
+    io_paths["report"].write_text(
+        json.dumps(final_report, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print(
+        f"[TASK-REC-06 --beta-sweep-only] Saved {io_paths['report']} "
+        f"(selected_beta={beta_report['selected_beta']}, MRR@12={beta_report['selected_metrics']['mrr_at_12']:.6f})"
+    )
+    return final_report
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="TASK-REC-06: Export Two-Tower ONNX/Parquet, Update Qdrant, Integrate L4 & Tune Beta."
@@ -2109,9 +2297,18 @@ def main() -> None:
     parser.add_argument("--smoke-test", action="store_true")
     parser.add_argument("--n-jobs", type=int, default=6)
     parser.add_argument("--skip-qdrant", action="store_true")
+    parser.add_argument("--beta-sweep-only", action="store_true")
     parser.add_argument("--output", type=str, default=None)
     parser.add_argument("--fig-out", type=str, default=None)
     args = parser.parse_args()
+
+    if args.beta_sweep_only:
+        run_beta_sweep_only(
+            smoke_test=args.smoke_test,
+            output_override=args.output,
+            fig_override=args.fig_out,
+        )
+        return
 
     run_l4_integration_pipeline(
         smoke_test=args.smoke_test,

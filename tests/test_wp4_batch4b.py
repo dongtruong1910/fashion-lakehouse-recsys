@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -30,11 +31,10 @@ class TestWP4Batch4B(unittest.TestCase):
     def test_user_tower_onnx_export_parity_normal_and_empty_history(self) -> None:
         torch.manual_seed(42)
         tower = UserTower(embed_dim=16, num_age_buckets=4, num_heads=2, max_seq_len=6, decay_lambda=0.03)
-        tmp_dir = repo_root / "data" / "lakehouse_smoke" / "test_artifacts_b4b"
-        tmp_dir.mkdir(parents=True, exist_ok=True)
-        onnx_path = tmp_dir / "user_tower_unit.onnx"
-        export_user_tower_to_onnx(tower, onnx_path, max_seq_len=6, embed_dim=16, opset_version=17)
-        res = verify_user_tower_onnx(tower, onnx_path, max_seq_len=6, embed_dim=16, num_runs=5, seed=42)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            onnx_path = Path(tmp_dir) / "user_tower_unit.onnx"
+            export_user_tower_to_onnx(tower, onnx_path, max_seq_len=6, embed_dim=16, opset_version=17)
+            res = verify_user_tower_onnx(tower, onnx_path, max_seq_len=6, embed_dim=16, num_runs=5, seed=42)
         self.assertLessEqual(res["ir_version"], 11)
         self.assertEqual(res["normal_nan_count"], 0)
         self.assertEqual(res["empty_history_nan_count"], 0)

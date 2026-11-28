@@ -235,15 +235,18 @@ def _export_item_features_latest(
     out_df = pd.DataFrame(
         {
             "article_id": art_ids,
-            "prod_name": articles_df["prod_name"].astype(str).tolist(),
+            "prod_name": articles_df["prod_name"].fillna("").astype(str).tolist(),
             "product_type_no": articles_df["product_type_no"].to_numpy(dtype=np.int32),
-            "product_type_name": articles_df["product_type_name"].astype(str).tolist(),
+            "product_type_name": articles_df["product_type_name"].fillna("").astype(str).tolist(),
             "colour_group_code": articles_df["colour_group_code"].to_numpy(dtype=np.int32),
-            "colour_group_name": articles_df["colour_group_name"].astype(str).tolist(),
+            "colour_group_name": articles_df["colour_group_name"].fillna("").astype(str).tolist(),
+            "graphical_appearance_name": articles_df["graphical_appearance_name"].fillna("").astype(str).tolist(),
             "index_group_no": articles_df["index_group_no"].to_numpy(dtype=np.int32),
+            "index_group_name": articles_df["index_group_name"].fillna("").astype(str).tolist(),
             "garment_group_no": articles_df["garment_group_no"].to_numpy(dtype=np.int32),
-            "detector_class": articles_df["detector_class"].astype(str).tolist(),
-            "image_rel_path": articles_df["image_rel_path"].astype(str).tolist(),
+            "detector_class": articles_df["detector_class"].fillna("").astype(str).tolist(),
+            "detail_desc": articles_df["detail_desc"].fillna("").astype(str).tolist(),
+            "image_rel_path": articles_df["image_rel_path"].fillna("").astype(str).tolist(),
             "item_price": prices,
             "item_sales_1w": s1w,
             "item_sales_4w": s4w,
@@ -255,6 +258,7 @@ def _export_item_features_latest(
     return {
         "path": str(out_path).replace("\\", "/"),
         "num_items": len(out_df),
+        "num_columns": len(out_df.columns),
         "latest_week": int(latest_week),
         "size_mb": round(out_path.stat().st_size / (1024.0 * 1024.0), 3),
     }
@@ -739,7 +743,7 @@ def build_candidate_features_pipeline(
     rec_cfg = model_cfg["recsys"]
     decay_lambda = float(rec_cfg["popularity_decay_lambda"])
     rep_max_items = int(rec_cfg["repurchase_max_items"])
-    cand_pool_size = int(rec_cfg["candidate_pool_size"])
+    cand_pool_size = int(rec_cfg.get("wp3_candidate_pool_size", rec_cfg["candidate_pool_size"]))
     lookback_weeks = int(rec_cfg["als"]["lookback_weeks"])
 
     weeks = target_weeks or ([103] if smoke_test else [100, 101, 102, 103, 104])
@@ -756,9 +760,12 @@ def build_candidate_features_pipeline(
             "product_type_name",
             "colour_group_code",
             "colour_group_name",
+            "graphical_appearance_name",
             "index_group_no",
+            "index_group_name",
             "garment_group_no",
             "detector_class",
+            "detail_desc",
             "image_rel_path",
         ],
     ).sort_values("article_id", kind="mergesort").reset_index(drop=True)
@@ -861,12 +868,60 @@ def build_candidate_features_pipeline(
     return report
 
 
+def refresh_item_features_latest_only(
+    smoke_test: bool = False,
+    output_override: str | None = None,
+) -> dict[str, Any]:
+    """Refresh only `gold/item_features_latest.parquet` without touching `gold/candidate_features/` or summary JSON."""
+    paths = get_paths_config()
+    io_paths = resolve_candidate_features_paths(
+        paths, smoke_test=smoke_test, output_override=output_override
+    )
+    articles_df = read_delta_active_parquet(
+        io_paths["silver_articles"],
+        columns=[
+            "article_id",
+            "prod_name",
+            "product_type_no",
+            "product_type_name",
+            "colour_group_code",
+            "colour_group_name",
+            "graphical_appearance_name",
+            "index_group_no",
+            "index_group_name",
+            "garment_group_no",
+            "detector_class",
+            "detail_desc",
+            "image_rel_path",
+        ],
+    ).sort_values("article_id", kind="mergesort").reset_index(drop=True)
+    articles_df["article_id"] = articles_df["article_id"].astype(str)
+
+    out_path = Path(output_override) if (output_override and not smoke_test) else Path(io_paths["gold_item_features_latest"])
+    info = _export_item_features_latest(
+        articles_df=articles_df,
+        tx_dir=io_paths["silver_transactions"],
+        out_path=out_path,
+        latest_week=104,
+    )
+    print(f"[TASK-REC-03] Refreshed item_features_latest: {info}")
+    return info
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build Gold candidate_features and item_features_latest.")
     parser.add_argument("--target-weeks", nargs="+", type=int, default=None)
     parser.add_argument("--smoke-test", action="store_true")
     parser.add_argument("--output", type=str, default=None)
+    parser.add_argument("--refresh-item-features-only", action="store_true")
     args = parser.parse_args()
+
+    if args.refresh_item_features_only:
+        refresh_item_features_latest_only(
+            smoke_test=args.smoke_test,
+            output_override=args.output,
+        )
+        return
 
     build_candidate_features_pipeline(
         target_weeks=args.target_weeks,

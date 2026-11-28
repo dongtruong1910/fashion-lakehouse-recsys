@@ -13,7 +13,12 @@ def get_all_markdown_files():
             continue
         for f in files:
             if f.endswith(".md"):
-                md_files.append(os.path.join(root, f))
+                full_path = os.path.join(root, f)
+                rel_path = os.path.relpath(full_path, REPO_ROOT).replace("\\", "/")
+                # Skip docs/AGENTS.md hardlink mirror of root AGENTS.md (root AGENTS.md is already checked)
+                if rel_path == "docs/AGENTS.md":
+                    continue
+                md_files.append(full_path)
     return sorted(md_files)
 
 

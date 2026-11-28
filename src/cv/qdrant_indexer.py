@@ -6,6 +6,8 @@ import os
 import time
 from typing import Any, Sequence
 
+import numpy as np
+
 from src.contracts.schemas import QdrantProductPayload, ScoredProductItem
 from src.utils.id_utils import (
     article_id_to_qdrant_point_id,
@@ -294,6 +296,8 @@ class QdrantCatalogStore:
                         if is_visual
                         else f"Two-Tower dot={score:.4f} ({det_cls})"
                     ),
+                    graphical_appearance_name=str(payload.get("graphical_appearance_name") or ""),
+                    index_group_name=str(payload.get("index_group_name") or ""),
                 )
             )
         return items
@@ -390,6 +394,65 @@ class QdrantCatalogStore:
         return self._points_to_scored_items(
             response.points, source_tag="qdrant_visual_search", is_visual=True
         )
+
+    def search_visual_with_vectors(
+        self,
+        query_vector: Sequence[float] | Any,
+        top_k: int = 50,
+        detector_class: str | None = None,
+        colour_group_name: str | None = None,
+        product_type_name: str | None = None,
+        index_group_name: str | None = None,
+        max_price: float | None = None,
+        search_params: Any | None = None,
+        exact: bool = False,
+        use_quantization: bool = True,
+        rescore: bool = True,
+        oversampling: float = 2.0,
+        score_threshold: float | None = None,
+    ) -> tuple[list[ScoredProductItem], np.ndarray]:
+        """Search `visual_emb` returning both ScoredProductItems (with 4 attributes) and `(N, D)` float32 vectors."""
+        vec_list = self._to_float_list(query_vector)
+        query_filter = build_payload_filter(
+            detector_class=detector_class,
+            colour_group_name=colour_group_name,
+            product_type_name=product_type_name,
+            index_group_name=index_group_name,
+            max_price=max_price,
+        )
+        resolved_params = self._resolve_search_params(
+            search_params=search_params,
+            exact=exact,
+            use_quantization=use_quantization,
+            rescore=rescore,
+            oversampling=oversampling,
+        )
+        response = self.client.query_points(
+            collection_name=self.collection_name,
+            query=vec_list,
+            using="visual_emb",
+            query_filter=query_filter,
+            search_params=resolved_params,
+            limit=int(top_k),
+            with_payload=True,
+            with_vectors=["visual_emb"],
+            score_threshold=score_threshold,
+        )
+        items = self._points_to_scored_items(
+            response.points, source_tag="qdrant_visual_search", is_visual=True
+        )
+        if not response.points:
+            return items, np.empty((0, 0), dtype=np.float32)
+
+        vec_rows: list[np.ndarray] = []
+        for pt in response.points:
+            raw_vec = getattr(pt, "vector", None)
+            if isinstance(raw_vec, dict):
+                raw_vec = raw_vec.get("visual_emb")
+            if raw_vec is None:
+                raise ValueError(f"Qdrant point {pt.id} missing 'visual_emb' vector in response.")
+            vec_rows.append(np.asarray(raw_vec, dtype=np.float32))
+        return items, np.stack(vec_rows, axis=0).astype(np.float32)
 
     def search_two_tower(
         self,

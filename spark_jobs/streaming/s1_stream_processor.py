@@ -24,6 +24,7 @@ def get_kafka_event_spark_schema() -> Any:
             StructField("price", FloatType(), True),
             StructField("sales_channel_id", IntegerType(), True),
             StructField("original_t_dat", StringType(), True),
+            StructField("dwell_time_ms", IntegerType(), True),
         ]
     )
 

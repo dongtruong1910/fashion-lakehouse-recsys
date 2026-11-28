@@ -43,18 +43,23 @@ lakehouse:
     als_user_factors: "data/lakehouse/gold/als_user_factors"
     als_item_factors: "data/lakehouse/gold/als_item_factors"
     candidate_features: "data/lakehouse/gold/candidate_features"
+    candidate_features_l4: "data/lakehouse/gold/candidate_features_l4"
     item_features_latest: "data/lakehouse/gold/item_features_latest.parquet"
     visual_embeddings: "data/lakehouse/gold/visual_embeddings.parquet"
     twotower_item_embeddings: "data/lakehouse/gold/twotower_item_embeddings.parquet"
 
 models:
   yolo_onnx: "models/yolo11m_fashion_fp16.onnx"
-  visual_encoder_onnx: "models/visual_encoder_fp16.onnx"
-  text_encoder_onnx: "models/text_encoder_fp16.onnx"
+  visual_encoder_onnx: "models/visual_encoder_fp16.onnx"  # Optional ONNX export (Serving hien dung FashionSigLIP PyTorch FP16 GPU <= 553 MB VRAM)
+  text_encoder_onnx: "models/text_encoder_fp16.onnx"  # Optional ONNX export (Serving hien dung FashionSigLIP PyTorch FP16 GPU <= 553 MB VRAM)
   attr_metric_head_pt: "models/fashion_attr_metric_head.pt"
   attr_metric_head_onnx: "models/fashion_attr_metric_head.onnx"
+  attr_metric_head_meta: "models/fashion_attr_metric_head.meta.json"
+  twotower_best_pt: "models/two_tower_best.pt"
   twotower_user_onnx: "models/two_tower_user.onnx"
+  twotower_user_meta: "models/two_tower_user.meta.json"
   lgbm_ranker: "models/lgbm_ranker.txt"
+  lgbm_ranker_l3_backup: "models/lgbm_ranker_l3_backup.txt"
 
 reports:
   tables_dir: "reports/tables"

@@ -979,6 +979,13 @@ def train_and_evaluate_attr_metric_head(
     onnx_verify = verify_attr_metric_head_onnx(
         head=head, onnx_path=onnx_path, fixed_alpha=chosen_alpha, batch_size=51, seed=seed
     )
+    from scripts.export_onnx_sidecars import export_attr_metric_head_sidecar
+
+    export_attr_metric_head_sidecar(
+        pt_path=out_paths["pt_model"],
+        onnx_path=onnx_path,
+        meta_path=onnx_path.with_suffix(".meta.json"),
+    )
 
     del head
     gc.collect()

@@ -58,7 +58,13 @@ class TestBatch3BLGBMRanker(unittest.TestCase):
                 train_df,
                 val_df,
                 drop_all_zero_train_groups=True,
-                params_override={"n_estimators": 15, "early_stopping_rounds": 5, "min_child_samples": 5},
+                params_override={
+                    "objective": "lambdarank",
+                    "metric": "ndcg",
+                    "n_estimators": 15,
+                    "early_stopping_rounds": 5,
+                    "min_child_samples": 5,
+                },
             )
             self.assertTrue(m_path.exists())
             self.assertGreater(ranker.best_iteration, 0)

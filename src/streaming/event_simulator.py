@@ -25,6 +25,7 @@ def build_fashion_event(
     event_type: EventType = "purchase",
     source: EventSource = "replay",
     use_historical_event_time: bool = False,
+    dwell_time_ms: int | None = None,
 ) -> FashionEvent:
     """Create a validated FashionEvent instance with unified streaming clock (Finding A08).
 
@@ -52,6 +53,7 @@ def build_fashion_event(
         price=price,
         sales_channel_id=1 if sales_channel_id == 1 else 2,
         original_t_dat=date_str if source == "replay" else None,
+        dwell_time_ms=dwell_time_ms if source == "ui" else None,
     )
 
 

@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "onnx_path": "models/two_tower_user.onnx",
+  "model_variant": "id_meta_visual",
+  "embed_dim": 64,
+  "max_seq_len": 15,
+  "decay_lambda_days": 0.03,
+  "age_bucket_labels": [
+    "16-22",
+    "23-30",
+    "31-45",
+    "46+"
+  ],
+  "age_bucket_to_idx": {
+    "16-22": 1,
+    "23-30": 2,
+    "31-45": 3,
+    "46+": 4
+  },
+  "unk_age_idx": 0,
+  "onnx_inputs": [
+    {
+      "name": "history_item_vecs",
+      "dtype": "float32",
+      "shape": [
+        "B",
+        15,
+        64
+      ]
+    },
+    {
+      "name": "history_padding_mask",
+      "dtype": "bool",
+      "shape": [
+        "B",
+        15
+      ]
+    },
+    {
+      "name": "age_bucket_idx",
+      "dtype": "int64",
+      "shape": [
+        "B"
+      ]
+    },
+    {
+      "name": "history_decay_days",
+      "dtype": "float32",
+      "shape": [
+        "B",
+        15
+      ]
+    }
+  ],
+  "onnx_outputs": [
+    {
+      "name": "user_emb",
+      "dtype": "float32",
+      "shape": [
+        "B",
+        64
+      ]
+    }
+  ]
+}

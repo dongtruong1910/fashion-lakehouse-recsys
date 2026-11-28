@@ -262,6 +262,8 @@ class ScoredProductItem:
     candidate_sources: list[str] = field(default_factory=list)
     explanation: str = ""
     metric_similarity: float | None = None
+    graphical_appearance_name: str = ""
+    index_group_name: str = ""
 
     def __post_init__(self) -> None:
         self.article_id = normalize_article_id(self.article_id)

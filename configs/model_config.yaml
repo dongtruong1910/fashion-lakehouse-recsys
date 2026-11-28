@@ -90,7 +90,8 @@ cv:
 
 recsys:
   eval_k: 12
-  candidate_pool_size: 100
+  candidate_pool_size: 120  # WP-3=100, Production L4_expanded_120=120
+  wp3_candidate_pool_size: 100
 
   # L0 & L1 Baselines
   popularity_decay_lambda: 0.08
@@ -106,10 +107,10 @@ recsys:
     reg_param: 0.08
     alpha: 20.0
 
-  # L3: Unified LightGBM LambdaRank (Chỉ train trên Active Users trong tuần nhãn)
+  # L3/L4: Unified LightGBM Ranker (Chỉ train trên Active Users trong tuần nhãn)
   lightgbm:
-    objective: "lambdarank"
-    metric: "ndcg"
+    objective: "binary"  # Locked GATE-REC-1 winner (L3/L4 binary_logloss > lambdarank)
+    metric: "auc"
     ndcg_eval_at: [12]
     lambdarank_truncation_level: 12
     boosting_type: "gbdt"
@@ -144,4 +145,4 @@ recsys:
     num_random_negatives: 512
 
   # Hệ số cá nhân hóa khi tìm kiếm bằng ảnh: score = sim_visual + beta * z_score(tt_score)
-  visual_search_personalization_beta: 0.05
+  visual_search_personalization_beta: 0.01

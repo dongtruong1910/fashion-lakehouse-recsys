@@ -174,13 +174,13 @@ def evaluate_ranked_predictions(
     r12 = sum(recall_at_k(ground_truth[u], preds_top_k.get(u, []), k=k) for u in all_users) / float(
         max(1, len(all_users))
     )
-    cr100 = sum(recall_at_k(ground_truth[u], cands_all.get(u, []), k=cand_k) for u in all_users) / float(
+    cr_pool = sum(recall_at_k(ground_truth[u], cands_all.get(u, []), k=cand_k) for u in all_users) / float(
         max(1, len(all_users))
     )
 
-    if r12 > cr100 + 1e-6 or m12 > cr100 + 1e-6:
+    if r12 > cr_pool + 1e-6 or m12 > cr_pool + 1e-6:
         raise RuntimeError(
-            f"Metric integrity failure: MAP@12={m12:.6f}, Recall@12={r12:.6f} exceeded CandRecall@100={cr100:.6f}."
+            f"Metric integrity failure: MAP@12={m12:.6f}, Recall@12={r12:.6f} exceeded CandRecall@{cand_k}={cr_pool:.6f}."
         )
 
     # Warm (has >=1 16w history signal) vs Cold/Dormant (no 16w history) segmentation
@@ -216,7 +216,9 @@ def evaluate_ranked_predictions(
         "num_eval_users": len(all_users),
         "map_at_12": round(float(m12), 6),
         "recall_at_12": round(float(r12), 6),
-        "candidate_recall_at_100": round(float(cr100), 6),
+        "candidate_pool_k": int(cand_k),
+        "candidate_recall_at_pool": round(float(cr_pool), 6),
+        f"candidate_recall_at_{int(cand_k)}": round(float(cr_pool), 6),
         "segments": seg_metrics,
     }
 
