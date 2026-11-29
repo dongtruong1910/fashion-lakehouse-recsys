@@ -248,6 +248,29 @@ class EventStreamingService:
             "trending_15m": trending_15m,
         }
 
+    def sync_user_profile(
+        self,
+        customer_id: str,
+        age: int | None = None,
+        age_bucket: str | None = None,
+    ) -> bool:
+        """Best-effort sync of registered/logged-in user's age & age_bucket into Redis `user:{cid}:profile`."""
+        r_client = self.get_redis()
+        if r_client is None:
+            return False
+        mapping: dict[str, str] = {}
+        if age is not None:
+            mapping["age"] = str(int(age))
+        if age_bucket:
+            mapping["age_bucket"] = str(age_bucket)
+        if not mapping:
+            return False
+        try:
+            r_client.hset(f"user:{customer_id}:profile", mapping=mapping)
+            return True
+        except Exception:
+            return False
+
     def check_redis_ready(self) -> dict[str, Any]:
         r_client = self.get_redis()
         if r_client is None:
@@ -268,6 +291,11 @@ class EventStreamingService:
             }
         try:
             connected = bool(producer.bootstrap_connected()) if hasattr(producer, "bootstrap_connected") else True
+            if not connected and not getattr(producer, "_closed", False):
+                meta = getattr(producer, "_metadata", None)
+                brokers = meta.brokers() if meta is not None and hasattr(meta, "brokers") else None
+                if brokers:
+                    connected = len(brokers) > 0
             return {
                 "status": "ok" if connected else "degraded",
                 "bootstrap_servers": self.kafka_bootstrap_servers,

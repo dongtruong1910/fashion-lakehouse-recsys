@@ -64,7 +64,6 @@ def register_endpoint(payload: RegisterRequest, request: Request) -> AuthRespons
             password=payload.password,
             age=payload.age,
         )
-        return AuthResponse(**res)
     except DuplicateUsernameError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
@@ -72,17 +71,40 @@ def register_endpoint(payload: RegisterRequest, request: Request) -> AuthRespons
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"PostgreSQL error during register: {exc}") from exc
 
+    event_svc = _get_event_service(request)
+    if event_svc is not None and hasattr(event_svc, "sync_user_profile"):
+        try:
+            event_svc.sync_user_profile(
+                customer_id=res["customer_id"],
+                age=res.get("age"),
+                age_bucket=res.get("age_bucket"),
+            )
+        except Exception:
+            pass
+    return AuthResponse(**res)
+
 
 @router.post("/auth/login", response_model=AuthResponse, status_code=200)
 def login_endpoint(payload: LoginRequest, request: Request) -> AuthResponse:
     db = _get_pg_db(request)
     try:
         res = db.authenticate_user(username=payload.username, password=payload.password)
-        return AuthResponse(**res)
     except InvalidCredentialsError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"PostgreSQL error during login: {exc}") from exc
+
+    event_svc = _get_event_service(request)
+    if event_svc is not None and hasattr(event_svc, "sync_user_profile"):
+        try:
+            event_svc.sync_user_profile(
+                customer_id=res["customer_id"],
+                age=res.get("age"),
+                age_bucket=res.get("age_bucket"),
+            )
+        except Exception:
+            pass
+    return AuthResponse(**res)
 
 
 @router.get("/products")

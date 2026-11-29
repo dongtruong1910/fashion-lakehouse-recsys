@@ -307,6 +307,14 @@ class _FakeRedis:
     def hgetall(self, key: str) -> dict[str, str]:
         return dict(self.hashes.get(key, {}))
 
+    def hset(self, key: str, mapping: dict[str, str] | None = None, **kwargs: str) -> int:
+        target = self.hashes.setdefault(key, {})
+        items = dict(mapping or {})
+        items.update(kwargs)
+        for k, v in items.items():
+            target[str(k)] = str(v)
+        return len(items)
+
     def zrevrange(self, key: str, start: int, end: int, withscores: bool = False) -> list:
         z = self.zsets.get(key, {})
         ordered = sorted(z.items(), key=lambda kv: (-kv[1], kv[0]))
@@ -501,8 +509,17 @@ class TestWP6Batch6AFastAPIServing(unittest.TestCase):
             client = _FakeQdrantClient()
 
         class _FakeKafka:
+            _closed = False
+
+            class _Meta:
+                def brokers(self):
+                    return {object()}
+
+            _metadata = _Meta()
+
             def bootstrap_connected(self) -> bool:
-                return True
+                # Simulates idle kafka-python-ng producer whose bootstrap socket closed after metadata fetch
+                return False
 
         app.state.catalog_store = self.catalog
         app.state.pg_db = self.fake_pg
@@ -539,6 +556,7 @@ class TestWP6Batch6AFastAPIServing(unittest.TestCase):
             self.assertEqual(deps["redis"]["status"], "ok")
             self.assertEqual(deps["kafka"]["status"], "ok")
             self.assertEqual(deps["models"]["catalog_items_count"], self.catalog.num_items)
+            self.assertTrue(deps["models"]["yolo"]["weights"].startswith("models/"))
 
     # 2. Full 3-Stage Visual Search + Stage 3.5 + Beta Personalization
     def test_visual_search_full_3stage_and_beta_personalization(self) -> None:
@@ -908,8 +926,10 @@ class TestWP6Batch6AFastAPIServing(unittest.TestCase):
 
             uid = auth["user_id"]
             cid = auth["customer_id"]
+            # Profile synced to Redis for cold-start age_bucket personalization
+            self.assertEqual(self.fake_redis.hashes.get(f"user:{cid}:profile", {}).get("age_bucket"), "16-22")
 
-            # Add to cart -> upserts quantity & emits add_to_cart event into Redis
+            # Add two items, delete one via DELETE /api/v1/cart/items/{article_id}
             r_c1 = client.post(
                 "/api/v1/cart/items",
                 json={"user_id": uid, "article_id": "0108775015", "quantity": 2},
@@ -917,6 +937,18 @@ class TestWP6Batch6AFastAPIServing(unittest.TestCase):
             self.assertEqual(r_c1.status_code, 200)
             self.assertEqual(r_c1.json()["total_items"], 2)
             self.assertIn("0108775015", self.fake_redis.lists.get(f"user:{cid}:recent", []))
+
+            r_c2 = client.post(
+                "/api/v1/cart/items",
+                json={"user_id": uid, "article_id": "0706016001", "quantity": 1},
+            )
+            self.assertEqual(r_c2.status_code, 200)
+            self.assertEqual(r_c2.json()["total_items"], 3)
+
+            r_del = client.delete("/api/v1/cart/items/0706016001", params={"user_id": uid})
+            self.assertEqual(r_del.status_code, 200)
+            self.assertEqual(r_del.json()["total_items"], 2)
+            self.assertEqual([i["article_id"] for i in r_del.json()["items"]], ["0108775015"])
 
             # Trigger mid-transaction failure -> ACID rollback preserves cart intact
             def _boom() -> None:
@@ -1007,9 +1039,25 @@ class TestWP6Batch6AFastAPIServing(unittest.TestCase):
             self.assertEqual(mb["trending_15m"][0]["article_id"], "0706016001")
             self.assertEqual(mb["trending_15m"][0]["prod_name"], "Jade Skinny Jeans")
 
-            # Path traversal attempt blocked
-            r_trav = client.get("/api/v1/images/..%2F..%2Fpyproject.toml")
-            self.assertIn(r_trav.status_code, (400, 404))
+            # Valid image serving -> 200 image/jpeg, path traversal -> blocked
+            with tempfile.TemporaryDirectory() as img_root:
+                sub = Path(img_root) / "010"
+                sub.mkdir(parents=True, exist_ok=True)
+                img_file = sub / "0108775015.jpg"
+                Image.new("RGB", (32, 32), color=(20, 30, 40)).save(img_file, format="JPEG")
+                with patch(
+                    "src.backend.main.get_paths_config",
+                    return_value={"raw": {"images_dir": str(img_root)}},
+                ):
+                    r_ok_img = client.get("/api/v1/images/010/0108775015.jpg")
+                    self.assertEqual(r_ok_img.status_code, 200)
+                    self.assertEqual(r_ok_img.headers["content-type"], "image/jpeg")
+
+                    r_miss_img = client.get("/api/v1/images/010/9999999999.jpg")
+                    self.assertEqual(r_miss_img.status_code, 404)
+
+                    r_trav = client.get("/api/v1/images/..%2F..%2Fpyproject.toml")
+                    self.assertIn(r_trav.status_code, (400, 404))
 
 
 if __name__ == "__main__":

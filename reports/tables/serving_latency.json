@@ -53,7 +53,7 @@
       "models": {
         "yolo": {
           "loaded": true,
-          "weights": "C:/Users/ASUS/VSCode/bigdata+cv/fashion-lakehouse-recsys/models/yolo11m_fashion_fp16.onnx",
+          "weights": "models/yolo11m_fashion_fp16.onnx",
           "device": "cuda"
         },
         "visual_encoder": {

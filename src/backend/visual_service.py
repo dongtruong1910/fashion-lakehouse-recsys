@@ -239,12 +239,16 @@ class VisualSearchRuntime:
         }
 
     def get_models_status(self) -> dict[str, Any]:
-        det_weights = getattr(self._detector, "weights_path", str(self.detector_weights_path))
+        det_weights = Path(getattr(self._detector, "weights_path", str(self.detector_weights_path)))
+        try:
+            weights_display = det_weights.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+        except ValueError:
+            weights_display = str(det_weights).replace("\\", "/")
         det_device = getattr(self._detector, "device", self.detector_device)
         return {
             "yolo": {
                 "loaded": self.is_detector_loaded(),
-                "weights": str(det_weights).replace("\\", "/"),
+                "weights": weights_display,
                 "device": str(det_device),
             },
             "visual_encoder": self.get_encoder_status(),
