@@ -1,0 +1,134 @@
+{
+  "task": "TASK-SRV-01",
+  "smoke_test": false,
+  "seed": 42,
+  "timestamp_utc": "2026-11-29T16:30:42Z",
+  "hardware_profile": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "device": "cuda",
+  "hardware": {
+    "hardware_profile": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "device": "cuda",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "cpu_cores": 16,
+    "platform": "Windows-10-10.0.26300-SP0",
+    "nvidia_smi_initial_vram_mb": 1105.0
+  },
+  "memory": {
+    "peak_torch_vram_mb": 439.32,
+    "nvidia_smi_vram_mb": 1259.0,
+    "process_rss_mb": 2072.3
+  },
+  "readiness_snapshot": {
+    "ready": true,
+    "version": "1.0.0",
+    "dependencies": {
+      "postgres": {
+        "status": "ok",
+        "host": "localhost",
+        "port": 5432,
+        "db": "fashion_app"
+      },
+      "qdrant": {
+        "status": "ok",
+        "collection": "hm_products",
+        "points_count": 105099,
+        "collection_status": "green"
+      },
+      "redis": {
+        "status": "ok",
+        "host": "localhost",
+        "port": 6379
+      },
+      "kafka": {
+        "status": "degraded",
+        "bootstrap_servers": "localhost:9092",
+        "topic": "fashion-events"
+      },
+      "visual_encoder": {
+        "model_id": "Marqo/marqo-fashionSigLIP",
+        "loaded": true,
+        "device": "cuda"
+      },
+      "models": {
+        "yolo": {
+          "loaded": true,
+          "weights": "C:/Users/ASUS/VSCode/bigdata+cv/fashion-lakehouse-recsys/models/yolo11m_fashion_fp16.onnx",
+          "device": "cuda"
+        },
+        "visual_encoder": {
+          "model_id": "Marqo/marqo-fashionSigLIP",
+          "loaded": true,
+          "device": "cuda"
+        },
+        "attr_metric_head": {
+          "loaded": true,
+          "device": "cpu"
+        },
+        "two_tower_user": {
+          "loaded": true,
+          "device": "cpu"
+        },
+        "lgbm_ranker": {
+          "loaded": true,
+          "device": "cpu"
+        },
+        "catalog_items_count": 105542
+      }
+    }
+  },
+  "endpoints": {
+    "visual_search": {
+      "endpoint": "POST /api/v1/visual-search",
+      "num_requests": 30,
+      "warmup_requests": 3,
+      "status_codes": {
+        "200": 30
+      },
+      "mean_ms": 73.704,
+      "p50_ms": 73.775,
+      "p95_ms": 93.33,
+      "min_ms": 58.881,
+      "max_ms": 116.113
+    },
+    "recommend": {
+      "endpoint": "GET /api/v1/recommend/{customer_id}",
+      "num_requests": 30,
+      "warmup_requests": 3,
+      "status_codes": {
+        "200": 30
+      },
+      "mean_ms": 20.464,
+      "p50_ms": 20.103,
+      "p95_ms": 22.606,
+      "min_ms": 18.777,
+      "max_ms": 23.451
+    },
+    "outfit": {
+      "endpoint": "GET /api/v1/outfit/{article_id}",
+      "num_requests": 30,
+      "warmup_requests": 3,
+      "status_codes": {
+        "200": 30
+      },
+      "mean_ms": 20.354,
+      "p50_ms": 20.7,
+      "p95_ms": 22.128,
+      "min_ms": 16.387,
+      "max_ms": 23.542
+    },
+    "events": {
+      "endpoint": "POST /api/v1/events",
+      "num_requests": 30,
+      "warmup_requests": 3,
+      "status_codes": {
+        "200": 30
+      },
+      "mean_ms": 9.166,
+      "p50_ms": 9.005,
+      "p95_ms": 10.759,
+      "min_ms": 7.074,
+      "max_ms": 10.881
+    }
+  }
+}
