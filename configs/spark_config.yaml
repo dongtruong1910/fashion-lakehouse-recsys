@@ -7,10 +7,11 @@ driver_memory: "8g"
 executor_memory: "8g"
 max_result_size: "2g"
 
-# Các gói Maven bắt buộc cho Delta Lake 3.2.1 và Kafka Structured Streaming (Spark 3.5.3)
+# Các gói Maven bắt buộc cho Delta Lake 3.2.1, Kafka Structured Streaming và PostgreSQL JDBC (Spark 3.5.3)
 jars_packages:
   - "io.delta:delta-spark_2.12:3.2.1"
   - "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3"
+jdbc_package: "org.postgresql:postgresql:42.7.4"
 
 spark_conf:
   "spark.sql.extensions": "io.delta.sql.DeltaSparkSessionExtension"
@@ -33,3 +34,6 @@ streaming:
   slide_duration: "1 minute"
   trigger_processing_time: "10 seconds"
   checkpoint_dir: "data/lakehouse/checkpoints/streaming"
+  driver_memory: "2g"
+  executor_memory: "2g"
+  shuffle_partitions: 16

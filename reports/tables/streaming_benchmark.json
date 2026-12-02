@@ -1,0 +1,125 @@
+{
+  "gold_to_redis_sync": {
+    "timestamp_utc": "2026-12-02T10:21:40.560507+00:00",
+    "run_mode": "full",
+    "target_week": 104,
+    "key_prefix": "",
+    "pop_age_buckets": {
+      "16-22": 100,
+      "23-30": 100,
+      "31-45": 100,
+      "46+": 100
+    },
+    "pop_age_keys_synced": 4,
+    "cooc_all_keys_synced": 18994,
+    "cooc_outfit_keys_synced": 9557,
+    "user_profile_keys_synced": 5000,
+    "total_keys_synced": 33555,
+    "redis_dbsize": 33555,
+    "redis_used_memory_mb": 15.62,
+    "redis_used_memory_human": "15.62M",
+    "timings_sec": {
+      "pop_age": 0.029,
+      "cooc_all": 5.757,
+      "cooc_outfit": 3.204,
+      "user_profiles": 0.975,
+      "total": 10.118
+    },
+    "sample_verification": {
+      "pop_age_23_30_top3": [
+        "0909370001",
+        "0918292001",
+        "0915526001"
+      ],
+      "sample_cooc_outfit_article": "0123173001",
+      "sample_cooc_outfit_top3": [
+        {
+          "article_id": "0892906002",
+          "score": 0.038962
+        },
+        {
+          "article_id": "0759465016",
+          "score": 0.025088
+        },
+        {
+          "article_id": "0534164034",
+          "score": 0.022066
+        }
+      ]
+    }
+  },
+  "spark_jdbc_postgres_to_bronze": {
+    "timestamp_utc": "2026-12-02T10:22:23.698949+00:00",
+    "run_mode": "full",
+    "seeded_demo_row": true,
+    "jdbc_url": "jdbc:postgresql://localhost:5432/fashion_app",
+    "driver": "org.postgresql.Driver",
+    "tables": {
+      "app_users": {
+        "rows": 1,
+        "elapsed_sec": 23.2113,
+        "target_path": "data/lakehouse/bronze/oltp_app_users"
+      },
+      "app_cart_items": {
+        "rows": 1,
+        "elapsed_sec": 4.807,
+        "target_path": "data/lakehouse/bronze/oltp_app_cart_items"
+      },
+      "app_orders": {
+        "rows": 1,
+        "elapsed_sec": 3.6903,
+        "target_path": "data/lakehouse/bronze/oltp_app_orders"
+      },
+      "app_order_items": {
+        "rows": 1,
+        "elapsed_sec": 3.4165,
+        "target_path": "data/lakehouse/bronze/oltp_app_order_items"
+      }
+    },
+    "total_rows": 4,
+    "total_elapsed_sec": 42.2772
+  },
+  "report_id": "streaming_benchmark",
+  "seed": 42,
+  "timestamp_utc": "2026-12-02T10:30:11.468468+00:00",
+  "run_mode": "full",
+  "total_events": 2250,
+  "duration_sec": 48.508,
+  "throughput_eps": 46.3845,
+  "online_share": 0.7498,
+  "dedup_applied": 2250,
+  "dedup_skipped": 0,
+  "micro_batches_processed": 6,
+  "trending_window_publishes": 6,
+  "latency_samples": 2250,
+  "latency_p50_ms": 5555.85,
+  "latency_p95_ms": 10268.2,
+  "latency_mean_ms": 5662.85,
+  "latency_max_ms": 10952.76,
+  "bronze_rows_written": 2250,
+  "redis_keys_verified": {
+    "trend_15m_key": "trend:15m",
+    "trend_15m_cardinality": 25,
+    "trend_15m_version": "2026-12-02T10:44:00Z",
+    "metrics_kpi_key": "metrics:streaming:kpi",
+    "metrics_kpi": {
+      "events_per_sec": "46.38",
+      "online_share": "0.7498",
+      "total_events": "2250",
+      "last_updated": "2026-12-02T10:30:00Z"
+    },
+    "sample_session_key": "user:66f236e077b63d58ad35d018cf011e111aa631840d0556ccea006e6004d83f64:recent",
+    "sample_session_len": 1,
+    "redis_dbsize": 37993
+  },
+  "hardware": {
+    "cpu_count": 16,
+    "ram_total_gb": 15.71,
+    "ram_available_gb": 1.1,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.16",
+    "spark_version": "3.5.3",
+    "driver_memory": "2g"
+  },
+  "wall_clock_sec": 75.165
+}
