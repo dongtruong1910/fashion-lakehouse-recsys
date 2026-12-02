@@ -1,0 +1,218 @@
+{
+  "report_id": "spark_optimization_experiments",
+  "seed": 42,
+  "timestamp_utc": "2026-12-02T10:18:39.348699+00:00",
+  "run_mode": "full",
+  "max_weeks_param": 105,
+  "tx_rows_evaluated": 31788324,
+  "articles_rows": 105542,
+  "total_elapsed_sec": 435.166,
+  "hardware": {
+    "cpu_count": 16,
+    "ram_total_gb": 15.71,
+    "ram_available_gb": 5.71,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.16",
+    "spark_version": "3.5.3",
+    "driver_memory": "4g"
+  },
+  "exp1_aqe": {
+    "shuffle_partitions": 200,
+    "aqe_off": {
+      "aqe_enabled": false,
+      "configured_shuffle_partitions": 200,
+      "num_runs": 2,
+      "runs_sec": [
+        33.176,
+        39.5472
+      ],
+      "elapsed_sec": 36.3616,
+      "post_shuffle_partitions": 200,
+      "result_rows": 31,
+      "total_tx_checksum": 31788324
+    },
+    "aqe_on": {
+      "aqe_enabled": true,
+      "configured_shuffle_partitions": 200,
+      "num_runs": 2,
+      "runs_sec": [
+        28.8652,
+        27.9179
+      ],
+      "elapsed_sec": 28.3916,
+      "post_shuffle_partitions": 1,
+      "result_rows": 31,
+      "total_tx_checksum": 31788324
+    },
+    "results_match": true,
+    "partition_reduction_ratio": 200.0,
+    "speedup_x": 1.2807
+  },
+  "exp2_join_strategy": {
+    "sort_merge_join": {
+      "expected_operator": "SortMergeJoin",
+      "verified_plan_operator": "SortMergeJoin",
+      "plan_verified": true,
+      "num_runs": 2,
+      "runs_sec": [
+        18.4288,
+        18.6497
+      ],
+      "elapsed_sec": 18.5392,
+      "result_rows": 13,
+      "total_tx_checksum": 31788324
+    },
+    "broadcast_hash_join": {
+      "expected_operator": "BroadcastHashJoin",
+      "verified_plan_operator": "BroadcastHashJoin",
+      "plan_verified": true,
+      "num_runs": 2,
+      "runs_sec": [
+        4.7014,
+        5.1402
+      ],
+      "elapsed_sec": 4.9208,
+      "result_rows": 13,
+      "total_tx_checksum": 31788324
+    },
+    "results_match": true,
+    "speedup_x": 3.7675
+  },
+  "exp3_skew_basket_cap": {
+    "window_weeks": 16,
+    "week_range": [
+      87,
+      102
+    ],
+    "narrowed_for_low_ram": false,
+    "skew_statistics": {
+      "total_baskets": 1536586,
+      "baskets_ge_2": 1073266,
+      "baskets_gt_30": 534,
+      "cap_threshold": 30,
+      "max_basket_size": 86,
+      "p99_basket_size": 14,
+      "theoretical_pairs_uncapped": 11460072,
+      "theoretical_pairs_capped_30": 11100945,
+      "theoretical_pair_reduction_pct": 3.1337
+    },
+    "uncapped": {
+      "elapsed_sec": 12.0077,
+      "distinct_pair_rows": 7383057,
+      "total_pair_instances": 11460072
+    },
+    "capped_30": {
+      "elapsed_sec": 11.1651,
+      "distinct_pair_rows": 7157579,
+      "total_pair_instances": 11100945
+    },
+    "pair_reduction_pct": 3.1337,
+    "speedup_x": 1.0755
+  },
+  "exp4_storage_zorder": {
+    "medallion_storage_summary": {
+      "source_report": "reports/tables/storage_benchmark.json",
+      "total_raw_csv_mb": 3558.41,
+      "total_delta_bronze_mb": 910.62,
+      "total_delta_silver_mb": 444.5,
+      "ratio_csv_to_bronze": 3.91,
+      "ratio_csv_to_silver": 8.01,
+      "transactions_raw_mb": 3326.42,
+      "transactions_silver_mb": 264.63,
+      "transactions_compression_ratio": 12.57
+    },
+    "zorder_point_lookup_benchmark": {
+      "slice_rows": 1043390,
+      "week_range": [
+        101,
+        104
+      ],
+      "sample_customer_ids": [
+        2104,
+        402,
+        90,
+        2374,
+        1040
+      ],
+      "sample_article_ids": [
+        "0228257005",
+        "0220094021",
+        "0189616015",
+        "0351484041",
+        "0179950002"
+      ],
+      "plain_parquet": {
+        "write_and_optimize_sec": 2.6061,
+        "disk_size_mb": 8.7705,
+        "parquet_file_count": 8,
+        "avg_customer_lookup_ms": 366.85,
+        "avg_article_lookup_ms": 196.22,
+        "avg_point_lookup_ms": 281.53,
+        "avg_point_lookup_sec": 0.2815,
+        "customer_counts_checksum": [
+          8,
+          6,
+          4,
+          2,
+          9
+        ],
+        "article_counts_checksum": [
+          1,
+          9,
+          1,
+          26,
+          50
+        ]
+      },
+      "delta_unoptimized": {
+        "write_and_optimize_sec": 2.8736,
+        "disk_size_mb": 8.7705,
+        "parquet_file_count": 8,
+        "avg_customer_lookup_ms": 251.19,
+        "avg_article_lookup_ms": 217.84,
+        "avg_point_lookup_ms": 234.51,
+        "avg_point_lookup_sec": 0.2345,
+        "customer_counts_checksum": [
+          8,
+          6,
+          4,
+          2,
+          9
+        ],
+        "article_counts_checksum": [
+          1,
+          9,
+          1,
+          26,
+          50
+        ]
+      },
+      "delta_zordered": {
+        "write_and_optimize_sec": 40.5715,
+        "disk_size_mb": 8.2616,
+        "parquet_file_count": 1,
+        "avg_customer_lookup_ms": 182.23,
+        "avg_article_lookup_ms": 197.33,
+        "avg_point_lookup_ms": 189.78,
+        "avg_point_lookup_sec": 0.1898,
+        "customer_counts_checksum": [
+          8,
+          6,
+          4,
+          2,
+          9
+        ],
+        "article_counts_checksum": [
+          1,
+          9,
+          1,
+          26,
+          50
+        ]
+      },
+      "counts_match": true,
+      "zorder_speedup_vs_parquet_x": 1.4835,
+      "zorder_speedup_vs_delta_unoptimized_x": 1.2357
+    }
+  }
+}
