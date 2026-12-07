@@ -117,7 +117,7 @@ def render_tab1(client, user: dict | None) -> None:
     left, right = st.columns([1, 1])
     with left:
         upload = st.file_uploader("Tải ảnh trang phục đời thực (JPG/PNG/WEBP)", type=["jpg", "jpeg", "png", "webp"], key="wp6_query_image")
-        samples = sorted(p for p in SAMPLE_DIR.glob("*") if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}) if SAMPLE_DIR.exists() else []
+        samples = sorted(p for p in SAMPLE_DIR.rglob("*") if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})[:24] if SAMPLE_DIR.exists() else []
         selected_sample = st.selectbox("Hoặc chọn ảnh mẫu", ["Không dùng ảnh mẫu"] + [p.name for p in samples], key="wp6_sample_image")
         image_bytes = upload.getvalue() if upload else None
         filename = upload.name if upload else "query.jpg"

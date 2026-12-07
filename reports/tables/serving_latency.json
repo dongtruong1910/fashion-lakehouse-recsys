@@ -2,22 +2,22 @@
   "task": "TASK-SRV-01",
   "smoke_test": false,
   "seed": 42,
-  "timestamp_utc": "2026-11-29T16:30:42Z",
-  "hardware_profile": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "timestamp_utc": "2026-12-07T14:54:11Z",
+  "hardware_profile": "NVIDIA GeForce RTX 4060 Laptop GPU",
   "device": "cuda",
   "hardware": {
-    "hardware_profile": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "hardware_profile": "NVIDIA GeForce RTX 4060 Laptop GPU",
     "device": "cuda",
     "cuda_available": true,
-    "gpu_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
-    "cpu_cores": 16,
-    "platform": "Windows-10-10.0.26300-SP0",
-    "nvidia_smi_initial_vram_mb": 1105.0
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "cpu_cores": 20,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "nvidia_smi_initial_vram_mb": 0.0
   },
   "memory": {
     "peak_torch_vram_mb": 439.32,
-    "nvidia_smi_vram_mb": 1259.0,
-    "process_rss_mb": 2072.3
+    "nvidia_smi_vram_mb": 839.0,
+    "process_rss_mb": 2912.53
   },
   "readiness_snapshot": {
     "ready": true,
@@ -41,7 +41,7 @@
         "port": 6379
       },
       "kafka": {
-        "status": "degraded",
+        "status": "ok",
         "bootstrap_servers": "localhost:9092",
         "topic": "fashion-events"
       },
@@ -85,11 +85,11 @@
       "status_codes": {
         "200": 30
       },
-      "mean_ms": 73.704,
-      "p50_ms": 73.775,
-      "p95_ms": 93.33,
-      "min_ms": 58.881,
-      "max_ms": 116.113
+      "mean_ms": 61.437,
+      "p50_ms": 52.805,
+      "p95_ms": 90.333,
+      "min_ms": 48.875,
+      "max_ms": 131.726
     },
     "recommend": {
       "endpoint": "GET /api/v1/recommend/{customer_id}",
@@ -98,11 +98,11 @@
       "status_codes": {
         "200": 30
       },
-      "mean_ms": 20.464,
-      "p50_ms": 20.103,
-      "p95_ms": 22.606,
-      "min_ms": 18.777,
-      "max_ms": 23.451
+      "mean_ms": 14.028,
+      "p50_ms": 14.585,
+      "p95_ms": 17.439,
+      "min_ms": 11.211,
+      "max_ms": 17.911
     },
     "outfit": {
       "endpoint": "GET /api/v1/outfit/{article_id}",
@@ -111,11 +111,11 @@
       "status_codes": {
         "200": 30
       },
-      "mean_ms": 20.354,
-      "p50_ms": 20.7,
-      "p95_ms": 22.128,
-      "min_ms": 16.387,
-      "max_ms": 23.542
+      "mean_ms": 8.154,
+      "p50_ms": 8.165,
+      "p95_ms": 8.539,
+      "min_ms": 7.758,
+      "max_ms": 8.64
     },
     "events": {
       "endpoint": "POST /api/v1/events",
@@ -124,11 +124,11 @@
       "status_codes": {
         "200": 30
       },
-      "mean_ms": 9.166,
-      "p50_ms": 9.005,
-      "p95_ms": 10.759,
-      "min_ms": 7.074,
-      "max_ms": 10.881
+      "mean_ms": 4.358,
+      "p50_ms": 4.35,
+      "p95_ms": 4.717,
+      "min_ms": 3.8,
+      "max_ms": 5.387
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "gold_to_redis_sync": {
-    "timestamp_utc": "2026-12-02T10:21:40.560507+00:00",
+    "timestamp_utc": "2026-12-07T14:48:07.535047+00:00",
     "run_mode": "full",
     "target_week": 104,
     "key_prefix": "",
@@ -16,14 +16,14 @@
     "user_profile_keys_synced": 5000,
     "total_keys_synced": 33555,
     "redis_dbsize": 33555,
-    "redis_used_memory_mb": 15.62,
-    "redis_used_memory_human": "15.62M",
+    "redis_used_memory_mb": 15.75,
+    "redis_used_memory_human": "15.75M",
     "timings_sec": {
-      "pop_age": 0.029,
-      "cooc_all": 5.757,
-      "cooc_outfit": 3.204,
-      "user_profiles": 0.975,
-      "total": 10.118
+      "pop_age": 0.053,
+      "cooc_all": 6.486,
+      "cooc_outfit": 4.591,
+      "user_profiles": 2.076,
+      "total": 13.389
     },
     "sample_verification": {
       "pop_age_23_30_top3": [
@@ -49,7 +49,7 @@
     }
   },
   "spark_jdbc_postgres_to_bronze": {
-    "timestamp_utc": "2026-12-02T10:22:23.698949+00:00",
+    "timestamp_utc": "2026-12-07T14:49:21.479261+00:00",
     "run_mode": "full",
     "seeded_demo_row": true,
     "jdbc_url": "jdbc:postgresql://localhost:5432/fashion_app",
@@ -57,69 +57,72 @@
     "tables": {
       "app_users": {
         "rows": 1,
-        "elapsed_sec": 23.2113,
+        "elapsed_sec": 11.2794,
         "target_path": "data/lakehouse/bronze/oltp_app_users"
       },
       "app_cart_items": {
         "rows": 1,
-        "elapsed_sec": 4.807,
+        "elapsed_sec": 2.216,
         "target_path": "data/lakehouse/bronze/oltp_app_cart_items"
       },
       "app_orders": {
         "rows": 1,
-        "elapsed_sec": 3.6903,
+        "elapsed_sec": 1.6239,
         "target_path": "data/lakehouse/bronze/oltp_app_orders"
       },
       "app_order_items": {
         "rows": 1,
-        "elapsed_sec": 3.4165,
+        "elapsed_sec": 1.3092,
         "target_path": "data/lakehouse/bronze/oltp_app_order_items"
       }
     },
     "total_rows": 4,
-    "total_elapsed_sec": 42.2772
+    "total_elapsed_sec": 31.4373
   },
   "report_id": "streaming_benchmark",
   "seed": 42,
-  "timestamp_utc": "2026-12-02T10:30:11.468468+00:00",
+  "timestamp_utc": "2026-12-07T14:52:56.924980+00:00",
   "run_mode": "full",
   "total_events": 2250,
-  "duration_sec": 48.508,
-  "throughput_eps": 46.3845,
+  "duration_sec": 49.256,
+  "throughput_eps": 45.6798,
   "online_share": 0.7498,
   "dedup_applied": 2250,
   "dedup_skipped": 0,
   "micro_batches_processed": 6,
   "trending_window_publishes": 6,
   "latency_samples": 2250,
-  "latency_p50_ms": 5555.85,
-  "latency_p95_ms": 10268.2,
-  "latency_mean_ms": 5662.85,
-  "latency_max_ms": 10952.76,
+  "latency_p50_ms": 5372.46,
+  "latency_p95_ms": 10107.97,
+  "latency_mean_ms": 5526.11,
+  "latency_max_ms": 10841.58,
   "bronze_rows_written": 2250,
   "redis_keys_verified": {
     "trend_15m_key": "trend:15m",
-    "trend_15m_cardinality": 25,
-    "trend_15m_version": "2026-12-02T10:44:00Z",
+    "trend_15m_cardinality": 1244,
+    "trend_15m_version": "2026-12-07T15:07:00Z",
     "metrics_kpi_key": "metrics:streaming:kpi",
     "metrics_kpi": {
-      "events_per_sec": "46.38",
+      "events_per_sec": "45.68",
       "online_share": "0.7498",
+      "total_events_processed": "2250",
       "total_events": "2250",
-      "last_updated": "2026-12-02T10:30:00Z"
+      "p50_latency_ms": "5372.46",
+      "p95_latency_ms": "10107.97",
+      "last_updated": "2026-12-07T14:52:40Z"
     },
-    "sample_session_key": "user:66f236e077b63d58ad35d018cf011e111aa631840d0556ccea006e6004d83f64:recent",
+    "sample_session_key": "user:7619e20d17298e76522d8edfcdd95dd433cee5bb7cdbfa10987defbcefae6ac5:recent",
     "sample_session_len": 1,
     "redis_dbsize": 37993
   },
   "hardware": {
-    "cpu_count": 16,
-    "ram_total_gb": 15.71,
-    "ram_available_gb": 1.1,
+    "cpu_count": 20,
+    "ram_total_gb": 23.73,
+    "ram_available_gb": 6.64,
     "os": "Windows-11-10.0.26300-SP0",
-    "python_version": "3.12.16",
+    "python_version": "3.12.3",
     "spark_version": "3.5.3",
     "driver_memory": "2g"
   },
-  "wall_clock_sec": 75.165
+  "wall_clock_sec": 75.132
 }

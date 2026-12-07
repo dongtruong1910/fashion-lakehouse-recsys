@@ -108,23 +108,34 @@ def resolve_jdbc_bronze_paths(
     }
 
 
+def _connect_postgres(pg_cfg: dict[str, str]) -> Any:
+    """Connect to PostgreSQL supporting both psycopg (v3) and psycopg2 drivers."""
+    conn_kwargs = {
+        "host": pg_cfg["host"],
+        "port": int(pg_cfg["port"]),
+        "dbname": pg_cfg["db"],
+        "user": pg_cfg["user"],
+        "password": pg_cfg["password"],
+    }
+    try:
+        import psycopg
+
+        return psycopg.connect(**conn_kwargs)
+    except ImportError:
+        import psycopg2
+
+        return psycopg2.connect(**conn_kwargs)
+
+
 def _seed_demo_oltp_rows(pg_cfg: dict[str, str]) -> dict[str, str]:
     """Insert 1 deterministic demo user, cart item, order, and order item for JDBC verification."""
-    import psycopg2
-
     demo_user_id = str(uuid.uuid4())
     demo_order_id = str(uuid.uuid4())
     demo_suffix = demo_user_id.split("-")[0]
     demo_username = f"jdbc_verify_{demo_suffix}"
     demo_customer_id = f"demo_jdbc_{demo_suffix}"
 
-    conn = psycopg2.connect(
-        host=pg_cfg["host"],
-        port=int(pg_cfg["port"]),
-        dbname=pg_cfg["db"],
-        user=pg_cfg["user"],
-        password=pg_cfg["password"],
-    )
+    conn = _connect_postgres(pg_cfg)
     try:
         with conn:
             with conn.cursor() as cur:
@@ -163,15 +174,7 @@ def _seed_demo_oltp_rows(pg_cfg: dict[str, str]) -> dict[str, str]:
 
 def _cleanup_demo_oltp_rows(pg_cfg: dict[str, str], ids: dict[str, str]) -> None:
     """Clean up demo verification rows from PostgreSQL in FK-safe order."""
-    import psycopg2
-
-    conn = psycopg2.connect(
-        host=pg_cfg["host"],
-        port=int(pg_cfg["port"]),
-        dbname=pg_cfg["db"],
-        user=pg_cfg["user"],
-        password=pg_cfg["password"],
-    )
+    conn = _connect_postgres(pg_cfg)
     try:
         with conn:
             with conn.cursor() as cur:
