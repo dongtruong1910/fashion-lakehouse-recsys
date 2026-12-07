@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from io import BytesIO
+import inspect
 from pathlib import Path
-from typing import Mapping
+from typing import Any, Mapping
 from urllib.parse import quote
 
 from PIL import Image, ImageDraw, ImageFont
@@ -73,4 +74,28 @@ def load_product_image(
             # A missing image must never interrupt browsing the catalog.
             pass
     return make_placeholder(info, size=size)
+
+
+def render_image_compat(
+    image: Any,
+    *,
+    caption: str | None = None,
+    full_width: bool = True,
+) -> None:
+    """Render an image cleanly across Streamlit 1.35..1.68+ without deprecated width kwargs."""
+    import streamlit as st
+
+    params = inspect.signature(st.image).parameters
+    kwargs: dict[str, Any] = {}
+    if caption is not None:
+        kwargs["caption"] = caption
+    if "use_container_width" in params:
+        kwargs["use_container_width"] = bool(full_width)
+    elif "width" in params:
+        if full_width:
+            kwargs["width"] = "stretch"
+    elif "use_column_width" in params:
+        kwargs["use_column_width"] = bool(full_width)
+    st.image(image, **kwargs)
+
 

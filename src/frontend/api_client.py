@@ -246,12 +246,23 @@ def _read_catalog(path: str) -> tuple[dict[str, Any], ...]:
     return tuple(_synthetic_catalog())
 
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _resolve_repo_path(path_str: str) -> Path:
+    p = Path(path_str)
+    if p.is_absolute() or p.exists():
+        return p
+    return REPO_ROOT / p
+
+
 def _catalog(path: str) -> tuple[dict[str, Any], ...]:
+    resolved = str(_resolve_repo_path(path))
     try:
         import streamlit as st
-        return st.cache_resource(show_spinner=False)(_read_catalog)(path)
+        return st.cache_resource(show_spinner=False)(_read_catalog)(resolved)
     except ImportError:
-        return _read_catalog(path)
+        return _read_catalog(resolved)
 
 
 class MockBackendClient:
@@ -269,7 +280,7 @@ class MockBackendClient:
     @staticmethod
     @lru_cache(maxsize=1)
     def _load_complementary() -> dict[str, list[str]]:
-        mapping = Path("configs/class_mapping.yaml")
+        mapping = _resolve_repo_path("configs/class_mapping.yaml")
         try:
             import yaml
             config = yaml.safe_load(mapping.read_text(encoding="utf-8"))

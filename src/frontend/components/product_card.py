@@ -6,7 +6,7 @@ from typing import Callable, Mapping
 
 import streamlit as st
 
-from src.frontend.components.image_helper import load_product_image
+from src.frontend.components.image_helper import load_product_image, render_image_compat
 
 
 def _score(value: object) -> str:
@@ -29,7 +29,7 @@ def render_product_card(
     article_id = str(product.get("article_id", ""))
     with st.container(border=True):
         base_url = getattr(client, "base_url", None) if client.__class__.__name__ == "HttpBackendClient" else None
-        st.image(load_product_image(product, api_base_url=base_url), use_column_width=True)
+        render_image_compat(load_product_image(product, api_base_url=base_url), full_width=True)
         st.markdown(f"**{product.get('prod_name') or article_id}**")
         st.caption(f"{product.get('product_type_name', '')} · {product.get('colour_group_name', '')}")
         price = product.get("price", product.get("item_price", 0))

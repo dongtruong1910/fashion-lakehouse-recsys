@@ -7,7 +7,7 @@ from typing import Mapping
 
 import streamlit as st
 
-from src.frontend.components.image_helper import load_product_image
+from src.frontend.components.image_helper import load_product_image, render_image_compat
 from src.frontend.components.product_card import render_product_card
 
 
@@ -23,11 +23,13 @@ def _record_dwell(client, user: Mapping | None) -> int | None:
     dwell_ms = max(0, int((time.time() - float(started)) * 1000))
     st.session_state.pop("active_detail_article_id", None)
     st.session_state.pop("detail_opened_ts", None)
-    if user and user.get("customer_id"):
-        try:
-            client.record_event(str(user["customer_id"]), str(active), "view", dwell_time_ms=dwell_ms)
-        except Exception as exc:
-            st.session_state[f"{STATE_PREFIX}notice"] = f"Không ghi nhận được thời gian xem: {exc}"
+    if not (user and user.get("customer_id")):
+        return None
+    try:
+        client.record_event(str(user["customer_id"]), str(active), "view", dwell_time_ms=dwell_ms)
+    except Exception as exc:
+        st.session_state[f"{STATE_PREFIX}notice"] = f"Không ghi nhận được thời gian xem: {exc}"
+        return None
     return dwell_ms
 
 
@@ -62,7 +64,7 @@ def _show_detail(client, user: Mapping | None) -> None:
         photo, description = st.columns([1, 2])
         with photo:
             base_url = getattr(client, "base_url", None) if client.__class__.__name__ == "HttpBackendClient" else None
-            st.image(load_product_image(product, api_base_url=base_url), use_column_width=True)
+            render_image_compat(load_product_image(product, api_base_url=base_url), full_width=True)
         with description:
             st.markdown(f"### {product.get('prod_name', article_id)}")
             st.write(product.get("detail_desc") or "Chưa có mô tả chi tiết.")
@@ -111,7 +113,14 @@ def _show_outfit(client, user: Mapping | None) -> None:
     for offset in range(0, min(6, len(companions)), 3):
         for col, product in zip(st.columns(3), companions[offset:offset + 3]):
             with col:
-                render_product_card(product, client=client, user=user, key=f"wp6_store_outfit_{offset}_{product.get('article_id')}")
+                render_product_card(
+                    product,
+                    client=client,
+                    user=user,
+                    key=f"wp6_store_outfit_{offset}_{product.get('article_id')}",
+                    on_detail=lambda p: _open_detail(client, user, p),
+                    on_outfit=lambda p: st.session_state.__setitem__(f"{STATE_PREFIX}outfit", dict(p)),
+                )
 
 
 def _show_feed(client, user: Mapping | None) -> None:

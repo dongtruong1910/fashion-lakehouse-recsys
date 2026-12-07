@@ -8,6 +8,8 @@ from typing import Any
 
 import streamlit as st
 
+from src.frontend.components.image_helper import render_image_compat
+
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 TABLES = REPO_ROOT / "reports" / "tables"
@@ -167,7 +169,7 @@ def _render_experiments() -> None:
                         st.caption("Chưa có hình trong nhóm này.")
                     else:
                         chosen = st.selectbox("Chọn biểu đồ", paths, format_func=lambda p: p.stem.replace("_", " "), key=f"wp6_figure_{label}")
-                        st.image(str(chosen), caption=f"Nguồn: reports/figures/{chosen.name}", use_container_width=True)
+                        render_image_compat(str(chosen), caption=f"Nguồn: reports/figures/{chosen.name}", full_width=True)
 
 
 def render_tab3(client: Any) -> None:

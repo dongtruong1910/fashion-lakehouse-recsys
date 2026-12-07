@@ -8,7 +8,7 @@ from typing import Mapping
 import streamlit as st
 
 from src.frontend.components.bbox_drawer import draw_bounding_boxes
-from src.frontend.components.image_helper import load_product_image
+from src.frontend.components.image_helper import load_product_image, render_image_compat
 from src.frontend.components.product_card import render_product_card
 
 
@@ -71,7 +71,7 @@ def _show_outfit(client, user: Mapping | None) -> None:
     with st.container(border=True):
         left, right = st.columns([1, 5])
         with left:
-            st.image(load_product_image(source, api_base_url=base_url), use_column_width=True)
+            render_image_compat(load_product_image(source, api_base_url=base_url), full_width=True)
             st.write(source.get("prod_name", source.get("article_id")))
             st.caption(f"Món gốc · {source_class}")
         with right:
@@ -79,7 +79,7 @@ def _show_outfit(client, user: Mapping | None) -> None:
                 st.info("Chưa có sản phẩm phối đồ phù hợp.")
             for col, companion in zip(st.columns(min(3, max(1, len(companions)))), companions[:3]):
                 with col:
-                    st.image(load_product_image(companion, api_base_url=base_url), use_column_width=True)
+                    render_image_compat(load_product_image(companion, api_base_url=base_url), full_width=True)
                     st.write(companion.get("prod_name", companion.get("article_id")))
                     st.caption(f"{companion.get('detector_class', '')} · {companion.get('explanation', '')}")
                     if st.button("+ Giỏ hàng", key=f"wp6_visual_outfit_cart_{companion.get('article_id')}"):
@@ -95,7 +95,7 @@ def _show_outfit(client, user: Mapping | None) -> None:
             if len(companions) > 3:
                 for col, companion in zip(st.columns(3), companions[3:6]):
                     with col:
-                        st.image(load_product_image(companion, api_base_url=base_url), use_column_width=True)
+                        render_image_compat(load_product_image(companion, api_base_url=base_url), full_width=True)
                         st.write(companion.get("prod_name", companion.get("article_id")))
                         st.caption(f"{companion.get('detector_class', '')} · {companion.get('explanation', '')}")
                         if st.button("+ Giỏ hàng", key=f"wp6_visual_outfit_cart_{companion.get('article_id')}"):
@@ -139,6 +139,7 @@ def render_tab1(client, user: dict | None) -> None:
         if not image_bytes and not text_query.strip():
             st.warning("Hãy tải ảnh hoặc nhập mô tả để tìm kiếm.")
         else:
+            st.session_state.pop("wp6_selected_box", None)
             _search(client, {
                 "image_bytes": image_bytes,
                 "filename": filename,
@@ -181,7 +182,11 @@ def render_tab1(client, user: dict | None) -> None:
 
     if request and request.get("image_bytes"):
         try:
-            st.image(draw_bounding_boxes(request["image_bytes"], detections, selected_box_id), caption="YOLO11m · khung xanh là món được chọn", use_column_width=False)
+            render_image_compat(
+                draw_bounding_boxes(request["image_bytes"], detections, selected_box_id),
+                caption="YOLO11m · khung xanh là món được chọn",
+                full_width=False,
+            )
         except Exception as exc:
             st.info(f"Không hiển thị được ảnh truy vấn: {exc}")
     _show_attributes(response.get("predicted_attributes"))
@@ -213,5 +218,6 @@ def render_tab1(client, user: dict | None) -> None:
             st.caption(f"Loại: {full.get('product_type_name', '—')} · Màu: {full.get('colour_group_name', '—')} · Họa tiết: {full.get('graphical_appearance_name', '—')}")
             if st.button("Đóng chi tiết", key="wp6_visual_close_detail"):
                 st.session_state.pop(f"{STATE_PREFIX}detail", None)
+                st.rerun()
     _show_outfit(client, user)
 

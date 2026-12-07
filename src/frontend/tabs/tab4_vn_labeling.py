@@ -11,7 +11,7 @@ from typing import Any, Mapping
 
 from PIL import Image, ImageDraw
 
-from src.frontend.components.image_helper import load_product_image
+from src.frontend.components.image_helper import load_product_image, render_image_compat
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -236,6 +236,11 @@ def render_tab4(client: Any = None) -> None:
 
     csv_path = pool_path.parent / f"{rater}.csv"
     stored = _ratings_from_csv(csv_path)
+    buf_key = f"wp6_ratings_buf_{pool_path}_{rater}"
+    ratings_buf: dict[tuple[str, str], int | None] = st.session_state.setdefault(buf_key, {})
+    for pair_key, score_val in stored.items():
+        ratings_buf.setdefault(pair_key, score_val)
+
     key_prefix = f"wp6_rating_{pool_path}_{rater}"
     index_key = f"wp6_query_index_{pool_path}"
     index = min(max(int(st.session_state.get(index_key, 0)), 0), len(queries) - 1)
@@ -243,29 +248,42 @@ def render_tab4(client: Any = None) -> None:
     query = queries[index]
     total = sum(len(item.get("blind_candidates", [])) for item in queries)
     rated = sum(
-        (st.session_state.get(f"{key_prefix}_{q['query_id']}_{candidate['article_id']}", stored.get((str(q['query_id']), str(candidate['article_id'])))) in (0, 1, 2, 3))
+        (ratings_buf.get((str(q["query_id"]), str(candidate["article_id"]))) in (0, 1, 2, 3))
         for q in queries for candidate in q.get("blind_candidates", [])
     )
     st.progress(rated / max(total, 1), text=f"{rater}: {rated}/{total} cặp đã chấm")
     st.caption(f"Ảnh {index + 1}/{len(queries)} · {query.get('query_id')} · nhóm {query.get('detector_class')}")
     left, right = st.columns([1, 2])
     with left:
-        st.image(_query_image(query), caption="Ảnh đường phố cần tìm", use_container_width=True)
+        render_image_compat(_query_image(query), caption="Ảnh đường phố cần tìm", full_width=True)
     with right:
         st.markdown("#### Ứng viên ẩn danh")
         for candidate in query.get("blind_candidates", []):
+            qid = str(query["query_id"])
             aid = str(candidate["article_id"])
-            label_key = f"{key_prefix}_{query['query_id']}_{aid}"
-            if label_key not in st.session_state and (str(query["query_id"]), aid) in stored:
-                st.session_state[label_key] = stored[(str(query["query_id"]), aid)]
+            pair_key = (qid, aid)
+            label_key = f"{key_prefix}_{qid}_{aid}"
+            if label_key not in st.session_state and pair_key in ratings_buf:
+                st.session_state[label_key] = ratings_buf[pair_key]
+
+            def _sync_rating(pk: tuple[str, str] = pair_key, lk: str = label_key) -> None:
+                ratings_buf[pk] = st.session_state.get(lk)
+
             with st.container(border=True):
                 pic_col, info_col = st.columns([1, 2])
                 with pic_col:
-                    st.image(_candidate_image(candidate, pool_path), use_container_width=True)
+                    render_image_compat(_candidate_image(candidate, pool_path), full_width=True)
                 with info_col:
                     st.write(candidate.get("prod_name") or aid)
                     st.caption(f"{candidate.get('product_type_name', '—')} · {candidate.get('colour_group_name', '—')}")
-                    st.radio("Độ liên quan (0–3)", (0, 1, 2, 3), index=None, horizontal=True, key=label_key)
+                    st.radio(
+                        "Độ liên quan (0–3)",
+                        (0, 1, 2, 3),
+                        index=None,
+                        horizontal=True,
+                        key=label_key,
+                        on_change=_sync_rating,
+                    )
 
     nav_left, nav_right = st.columns(2)
     if nav_left.button("Ảnh trước", disabled=index == 0, key="wp6_prev_query"):
@@ -277,8 +295,8 @@ def render_tab4(client: Any = None) -> None:
 
     if st.button("Lưu tiến độ CSV", key="wp6_save_ratings"):
         ratings = {
-            (str(q["query_id"]), str(candidate["article_id"])): st.session_state.get(
-                f"{key_prefix}_{q['query_id']}_{candidate['article_id']}", stored.get((str(q["query_id"]), str(candidate["article_id"])))
+            (str(q["query_id"]), str(candidate["article_id"])): ratings_buf.get(
+                (str(q["query_id"]), str(candidate["article_id"]))
             )
             for q in queries for candidate in q.get("blind_candidates", [])
         }
