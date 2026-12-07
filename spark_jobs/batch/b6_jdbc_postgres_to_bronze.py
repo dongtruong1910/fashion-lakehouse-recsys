@@ -202,21 +202,21 @@ def run_jdbc_postgres_to_bronze(
 
     do_seed = seed_demo_row or smoke_test
     seeded_ids: dict[str, str] | None = None
-    if do_seed:
-        seeded_ids = _seed_demo_oltp_rows(pg_cfg)
-        print(f"[B6-JDBC] Inserted temporary verification rows into PostgreSQL: {seeded_ids}")
-
     own_spark = spark is None
-    if own_spark:
-        spark = build_spark_session(
-            app_name="B6_JDBC_Postgres_To_Bronze",
-            include_kafka=False,
-            include_jdbc=True,
-            driver_memory=driver_memory,
-        )
-
     table_stats: dict[str, dict[str, Any]] = {}
     try:
+        if do_seed:
+            seeded_ids = _seed_demo_oltp_rows(pg_cfg)
+            print(f"[B6-JDBC] Inserted temporary verification rows into PostgreSQL: {seeded_ids}")
+
+        if own_spark:
+            spark = build_spark_session(
+                app_name="B6_JDBC_Postgres_To_Bronze",
+                include_kafka=False,
+                include_jdbc=True,
+                driver_memory=driver_memory,
+            )
+
         for table in POSTGRES_OLTP_TABLES:
             t0 = time.perf_counter()
             df = (
@@ -262,7 +262,7 @@ def run_jdbc_postgres_to_bronze(
         print(f"[B6-JDBC] Recorded summary -> {io_paths['output_json']}")
         return result
     finally:
-        if own_spark:
+        if own_spark and spark is not None:
             spark.stop()
         if seeded_ids is not None:
             try:

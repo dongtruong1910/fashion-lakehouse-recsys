@@ -23,6 +23,8 @@ import threading
 import time
 from typing import Any
 
+import numpy as np
+
 repo_root = Path(__file__).resolve().parent.parent.parent
 if str(repo_root) not in sys.path:
     sys.path.insert(0, str(repo_root))
@@ -167,16 +169,52 @@ def build_parsed_events_df(kafka_df: Any) -> Any:
     from pyspark.sql import functions as F
 
     schema = get_kafka_event_spark_schema()
+    trimmed_aid = F.trim(F.col("article_id"))
     return (
         kafka_df.select(F.from_json(F.col("value").cast("string"), schema).alias("ev"))
         .select("ev.*")
-        .filter(F.col("event_id").isNotNull() & F.col("article_id").isNotNull())
-        .withColumn("article_id", F.lpad(F.trim(F.col("article_id")), 10, "0"))
+        .filter(
+            F.col("event_id").isNotNull()
+            & F.col("customer_id").isNotNull()
+            & (F.length(F.trim(F.col("customer_id"))) > F.lit(0))
+            & F.col("article_id").isNotNull()
+            & trimmed_aid.rlike("^[0-9]{1,10}$")
+            & (trimmed_aid.cast("long") > F.lit(0))
+        )
+        .withColumn("article_id", F.lpad(trimmed_aid, 10, "0"))
         .withColumn("event_ts", F.to_timestamp(F.col("event_time")))
         .withColumn("ingest_ts", F.to_timestamp(F.col("ingest_time")))
         .withColumn("event_weight", compute_event_weight_expr())
         .filter(F.col("event_ts").isNotNull())
     )
+
+
+def build_streaming_kpi_mapping(
+    *,
+    events_per_sec: float,
+    online_share: float,
+    total_events_processed: int,
+    latencies_ms: list[float],
+    last_updated: str,
+) -> dict[str, str]:
+    """Build Redis HASH mapping for `metrics:streaming:kpi` aligned with Backend & Tab 3."""
+    clean_lat = [float(x) for x in latencies_ms if math.isfinite(float(x)) and float(x) >= 0.0]
+    if clean_lat:
+        arr = np.asarray(clean_lat, dtype=np.float64)
+        p50_ms = round(float(np.percentile(arr, 50)), 2)
+        p95_ms = round(float(np.percentile(arr, 95)), 2)
+    else:
+        p50_ms = 0.0
+        p95_ms = 0.0
+    return {
+        "events_per_sec": str(round(float(events_per_sec), 2)),
+        "online_share": str(round(float(online_share), 4)),
+        "total_events_processed": str(int(total_events_processed)),
+        "total_events": str(int(total_events_processed)),
+        "p50_latency_ms": str(p50_ms),
+        "p95_latency_ms": str(p95_ms),
+        "last_updated": str(last_updated),
+    }
 
 
 def resolve_streaming_paths(
@@ -406,6 +444,15 @@ def run_streaming_pipeline(
                 .load()
             )
 
+        bronze_rows_before = 0
+        if io_paths["bronze_events_stream"].exists():
+            try:
+                bronze_rows_before = int(
+                    spark.read.format("delta").load(str(io_paths["bronze_events_stream"])).count()
+                )
+            except Exception:
+                bronze_rows_before = 0
+
         # Query A: Bronze Delta Lake Sink (append)
         parsed_bronze = build_parsed_events_df(_make_kafka_source())
         q_bronze = (
@@ -441,15 +488,22 @@ def run_streaming_pipeline(
             rows = batch_df.collect()
             if not rows:
                 return
-            payload_rows = [
-                {
-                    "window_end": str(r["window_end"]),
-                    "article_id": str(r["article_id"]),
-                    "detector_class": str(r["detector_class"]),
-                    "score": float(r["score"]),
-                }
-                for r in rows
-            ]
+            payload_rows: list[dict[str, Any]] = []
+            for r in rows:
+                try:
+                    aid_norm = normalize_article_id(str(r["article_id"]))
+                except ValueError:
+                    continue
+                payload_rows.append(
+                    {
+                        "window_end": str(r["window_end"]),
+                        "article_id": aid_norm,
+                        "detector_class": str(r["detector_class"]),
+                        "score": float(r["score"]),
+                    }
+                )
+            if not payload_rows:
+                return
             pub = publish_trending_window_snapshot(
                 redis_client=redis_client,
                 window_rows=payload_rows,
@@ -464,7 +518,7 @@ def run_streaming_pipeline(
             )
 
         q_trending = (
-            windowed_trend.writeStream.outputMode("update")
+            windowed_trend.writeStream.outputMode("complete")
             .option("checkpointLocation", str(io_paths["checkpoint_trending"]))
             .trigger(processingTime=trigger_interval)
             .foreachBatch(_foreach_trending_batch)
@@ -504,20 +558,24 @@ def run_streaming_pipeline(
                     sample_cust = cust_id
 
                 # In smoke test, isolate session keys via demo prefix if needed, else use contract key
-                if smoke_test:
-                    is_new = record_session_event_idempotent(
-                        redis_client,
-                        event_id=f"smoke:{ev_id}",
-                        customer_id="demo_smoke_stream",
-                        article_id=art_id,
-                    )
-                else:
-                    is_new = record_session_event_idempotent(
-                        redis_client,
-                        event_id=ev_id,
-                        customer_id=cust_id,
-                        article_id=art_id,
-                    )
+                try:
+                    if smoke_test:
+                        is_new = record_session_event_idempotent(
+                            redis_client,
+                            event_id=f"smoke:{ev_id}",
+                            customer_id="demo_smoke_stream",
+                            article_id=art_id,
+                        )
+                    else:
+                        is_new = record_session_event_idempotent(
+                            redis_client,
+                            event_id=ev_id,
+                            customer_id=cust_id,
+                            article_id=art_id,
+                        )
+                except ValueError:
+                    skipped += 1
+                    continue
                 if is_new:
                     applied += 1
                 else:
@@ -557,16 +615,15 @@ def run_streaming_pipeline(
                 )
                 eps_now = round(tot / active_span, 2)
                 online_share_now = round(onl / max(tot, 1), 4)
+                kpi_mapping = build_streaming_kpi_mapping(
+                    events_per_sec=eps_now,
+                    online_share=online_share_now,
+                    total_events_processed=tot,
+                    latencies_ms=metrics_state["latencies_ms"],
+                    last_updated=now_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                )
 
-            redis_client.hset(
-                kpi_key,
-                mapping={
-                    "events_per_sec": str(eps_now),
-                    "online_share": str(online_share_now),
-                    "total_events": str(tot),
-                    "last_updated": now_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                },
-            )
+            redis_client.hset(kpi_key, mapping=kpi_mapping)
             print(
                 f"[S1][Session/KPI batch={batch_id}] events={len(rows)} total={tot} "
                 f"applied={applied} skipped={skipped} eps={eps_now}"
@@ -599,14 +656,15 @@ def run_streaming_pipeline(
                 print(f"[S1] Warning stopping query: {exc}")
 
         total_wall_sec = time.perf_counter() - t_stream_start
-        bronze_rows = 0
+        bronze_rows_after = 0
         if io_paths["bronze_events_stream"].exists():
             try:
-                bronze_rows = int(
+                bronze_rows_after = int(
                     spark.read.format("delta").load(str(io_paths["bronze_events_stream"])).count()
                 )
             except Exception:
-                bronze_rows = 0
+                bronze_rows_after = 0
+        bronze_rows = max(0, bronze_rows_after - bronze_rows_before)
 
         # Verify Redis keys written by streaming
         trend_count = int(redis_client.zcard(trend_prefix))
@@ -667,6 +725,10 @@ def run_streaming_pipeline(
         return summary
     finally:
         spark.stop()
+        try:
+            redis_client.close()
+        except Exception:
+            pass
 
 
 def main() -> None:
@@ -680,8 +742,8 @@ def main() -> None:
     parser.add_argument("--shuffle-partitions", type=int, default=None)
     parser.add_argument("--bootstrap-servers", type=str, default=None)
     parser.add_argument("--topic", type=str, default=None)
-    parser.add_argument("--redis-host", type=str, default="localhost")
-    parser.add_argument("--redis-port", type=int, default=6379)
+    parser.add_argument("--redis-host", type=str, default=os.getenv("REDIS_HOST", "localhost"))
+    parser.add_argument("--redis-port", type=int, default=int(os.getenv("REDIS_PORT", "6379")))
     parser.add_argument("--reset-checkpoints", action="store_true")
     parser.add_argument("--output", type=str, default=None)
     args = parser.parse_args()

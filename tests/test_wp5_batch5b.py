@@ -26,6 +26,8 @@ from spark_jobs.batch.b7_sync_gold_to_redis import (
 )
 from spark_jobs.spark_session import build_spark_session
 from spark_jobs.streaming.s1_stream_processor import (
+    build_parsed_events_df,
+    build_streaming_kpi_mapping,
     compute_event_weight_expr,
     get_kafka_event_spark_schema,
     publish_trending_window_snapshot,
@@ -272,6 +274,26 @@ class TestWP5Batch5BNonSpark(unittest.TestCase):
         for k in ("throughput_eps", "latency_p50_ms", "latency_p95_ms", "latency_mean_ms", "latency_max_ms"):
             self.assertTrue(math.isfinite(float(s_valid[k])))
 
+        kpi_map = build_streaming_kpi_mapping(
+            events_per_sec=48.25,
+            online_share=0.72,
+            total_events_processed=2400,
+            latencies_ms=[100.0, 200.0, 500.0, float("nan")],
+            last_updated="2026-12-07T14:00:00Z",
+        )
+        for required_field in (
+            "events_per_sec",
+            "online_share",
+            "total_events_processed",
+            "total_events",
+            "p50_latency_ms",
+            "p95_latency_ms",
+            "last_updated",
+        ):
+            self.assertIn(required_field, kpi_map)
+        self.assertEqual(kpi_map["total_events_processed"], "2400")
+        self.assertEqual(kpi_map["p50_latency_ms"], "200.0")
+
 
 class TestWP5Batch5BSparkMini(unittest.TestCase):
     spark = None
@@ -308,6 +330,77 @@ class TestWP5Batch5BSparkMini(unittest.TestCase):
         expected = [1.0, 1.0, 3.0, 4.0, 4.0, 6.0]
         for got, exp in zip(weights, expected):
             self.assertAlmostEqual(got, exp, places=5)
+
+    def test_build_parsed_events_df_filters_poison_pills_and_pads_article_id(self) -> None:
+        valid_ev = json.dumps(
+            {
+                "event_id": "ev-1",
+                "event_time": "2026-12-07T10:00:00Z",
+                "ingest_time": "2026-12-07T10:00:01Z",
+                "customer_id": "demo_user_01",
+                "article_id": "108775015",
+                "event_type": "click",
+                "source": "ui",
+                "price": 0.02,
+                "sales_channel_id": 2,
+                "original_t_dat": None,
+                "dwell_time_ms": 15000,
+            }
+        )
+        bad_article_ev = json.dumps(
+            {
+                "event_id": "ev-2",
+                "event_time": "2026-12-07T10:00:00Z",
+                "ingest_time": "2026-12-07T10:00:01Z",
+                "customer_id": "demo_user_01",
+                "article_id": "abc_invalid",
+                "event_type": "view",
+                "source": "ui",
+                "price": 0.02,
+                "sales_channel_id": 2,
+                "original_t_dat": None,
+                "dwell_time_ms": None,
+            }
+        )
+        null_cust_ev = json.dumps(
+            {
+                "event_id": "ev-3",
+                "event_time": "2026-12-07T10:00:00Z",
+                "ingest_time": "2026-12-07T10:00:01Z",
+                "customer_id": None,
+                "article_id": "0108775015",
+                "event_type": "view",
+                "source": "ui",
+                "price": 0.02,
+                "sales_channel_id": 2,
+                "original_t_dat": None,
+                "dwell_time_ms": None,
+            }
+        )
+        zero_article_ev = json.dumps(
+            {
+                "event_id": "ev-4",
+                "event_time": "2026-12-07T10:00:00Z",
+                "ingest_time": "2026-12-07T10:00:01Z",
+                "customer_id": "demo_user_01",
+                "article_id": "0000000000",
+                "event_type": "view",
+                "source": "ui",
+                "price": 0.02,
+                "sales_channel_id": 2,
+                "original_t_dat": None,
+                "dwell_time_ms": None,
+            }
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            p = str(Path(tmpdir) / "kafka_raw.parquet")
+            pd.DataFrame(
+                [{"value": valid_ev}, {"value": bad_article_ev}, {"value": null_cust_ev}, {"value": zero_article_ev}]
+            ).to_parquet(p, index=False)
+            parsed = build_parsed_events_df(self.spark.read.parquet(p)).collect()
+        self.assertEqual(len(parsed), 1)
+        self.assertEqual(parsed[0]["article_id"], "0108775015")
+        self.assertAlmostEqual(float(parsed[0]["event_weight"]), 3.0, places=5)
 
 
 if __name__ == "__main__":
