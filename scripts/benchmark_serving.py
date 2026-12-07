@@ -330,6 +330,7 @@ def run_benchmark(
 
     from src.backend.main import app
 
+    prev_skip_model_load = os.environ.get("SKIP_MODEL_LOAD")
     if smoke_test:
         os.environ["SKIP_MODEL_LOAD"] = "1"
         _configure_smoke_mocks(app)
@@ -348,93 +349,102 @@ def run_benchmark(
     sample_article_id = "0108775015"
 
     endpoints_report: dict[str, Any] = {}
-
-    with TestClient(app) as client:
-        # Pick a valid article_id from loaded catalog if available
-        cat = getattr(app.state, "catalog_store", None)
-        if cat is not None and cat.is_loaded:
-            pop = cat.get_top_popular(1)
-            if pop:
-                sample_article_id = pop[0]
-
-        def _call_visual() -> int:
-            r = client.post(
-                "/api/v1/visual-search",
-                data={"top_k": "12", "customer_id": sample_customer_id},
-                files={"image": ("query.jpg", sample_jpg, "image/jpeg")},
-            )
-            return int(r.status_code)
-
-        def _call_recommend() -> int:
-            r = client.get(f"/api/v1/recommend/{sample_customer_id}", params={"top_k": 12})
-            return int(r.status_code)
-
-        def _call_outfit() -> int:
-            r = client.get(f"/api/v1/outfit/{sample_article_id}", params={"top_k": 6})
-            return int(r.status_code)
-
-        def _call_events() -> int:
-            now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            r = client.post(
-                "/api/v1/events",
-                json={
-                    "event_id": str(uuid.uuid4()),
-                    "event_time": now_iso,
-                    "ingest_time": now_iso,
-                    "customer_id": sample_customer_id,
-                    "article_id": sample_article_id,
-                    "event_type": "click",
-                    "source": "ui",
-                    "price": 0.0169,
-                    "sales_channel_id": 2,
-                    "original_t_dat": None,
-                    "dwell_time_ms": 3200,
-                },
-            )
-            return int(r.status_code)
-
-        benchmark_targets = [
-            ("visual_search", "POST /api/v1/visual-search", _call_visual),
-            ("recommend", f"GET /api/v1/recommend/{{customer_id}}", _call_recommend),
-            ("outfit", f"GET /api/v1/outfit/{{article_id}}", _call_outfit),
-            ("events", "POST /api/v1/events", _call_events),
-        ]
-
-        for key, label, fn in benchmark_targets:
-            for _ in range(eff_warmup):
-                fn()
-
-            latencies: list[float] = []
-            statuses: dict[str, int] = {}
-            for _ in range(eff_requests):
-                t0 = time.perf_counter()
-                code = fn()
-                elapsed_ms = (time.perf_counter() - t0) * 1000.0
-                latencies.append(elapsed_ms)
-                k_code = str(code)
-                statuses[k_code] = statuses.get(k_code, 0) + 1
-
-            endpoints_report[key] = {
-                "endpoint": label,
-                "num_requests": eff_requests,
-                "warmup_requests": eff_warmup,
-                "status_codes": statuses,
-                **compute_latency_stats(latencies),
-            }
-
-        ready_snapshot = client.get("/ready").json()
-
     peak_torch_vram_mb = 0.0
+    smi_peak_vram_mb: float | None = None
+    process_rss_mb = 0.0
+
     try:
-        import torch
+        with TestClient(app) as client:
+            # Pick a valid article_id from loaded catalog if available
+            cat = getattr(app.state, "catalog_store", None)
+            if cat is not None and cat.is_loaded:
+                pop = cat.get_top_popular(1)
+                if pop:
+                    sample_article_id = pop[0]
 
-        if torch.cuda.is_available():
-            peak_torch_vram_mb = round(float(torch.cuda.max_memory_allocated()) / (1024.0 * 1024.0), 2)
-    except Exception:
-        pass
+            def _call_visual() -> int:
+                r = client.post(
+                    "/api/v1/visual-search",
+                    data={"top_k": "12", "customer_id": sample_customer_id},
+                    files={"image": ("query.jpg", sample_jpg, "image/jpeg")},
+                )
+                return int(r.status_code)
 
-    _, smi_peak_vram_mb = _query_nvidia_smi_vram_mb()
-    process_rss_mb = _get_process_rss_mb()
+            def _call_recommend() -> int:
+                r = client.get(f"/api/v1/recommend/{sample_customer_id}", params={"top_k": 12})
+                return int(r.status_code)
+
+            def _call_outfit() -> int:
+                r = client.get(f"/api/v1/outfit/{sample_article_id}", params={"top_k": 6})
+                return int(r.status_code)
+
+            def _call_events() -> int:
+                now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                r = client.post(
+                    "/api/v1/events",
+                    json={
+                        "event_id": str(uuid.uuid4()),
+                        "event_time": now_iso,
+                        "ingest_time": now_iso,
+                        "customer_id": sample_customer_id,
+                        "article_id": sample_article_id,
+                        "event_type": "click",
+                        "source": "ui",
+                        "price": 0.0169,
+                        "sales_channel_id": 2,
+                        "original_t_dat": None,
+                        "dwell_time_ms": 3200,
+                    },
+                )
+                return int(r.status_code)
+
+            benchmark_targets = [
+                ("visual_search", "POST /api/v1/visual-search", _call_visual),
+                ("recommend", f"GET /api/v1/recommend/{{customer_id}}", _call_recommend),
+                ("outfit", f"GET /api/v1/outfit/{{article_id}}", _call_outfit),
+                ("events", "POST /api/v1/events", _call_events),
+            ]
+
+            for key, label, fn in benchmark_targets:
+                for _ in range(eff_warmup):
+                    fn()
+
+                latencies: list[float] = []
+                statuses: dict[str, int] = {}
+                for _ in range(eff_requests):
+                    t0 = time.perf_counter()
+                    code = fn()
+                    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+                    latencies.append(elapsed_ms)
+                    k_code = str(code)
+                    statuses[k_code] = statuses.get(k_code, 0) + 1
+
+                endpoints_report[key] = {
+                    "endpoint": label,
+                    "num_requests": eff_requests,
+                    "warmup_requests": eff_warmup,
+                    "status_codes": statuses,
+                    **compute_latency_stats(latencies),
+                }
+
+            ready_snapshot = client.get("/ready").json()
+
+            # Measure live VRAM and RSS while all models are still loaded in-process
+            try:
+                import torch
+
+                if torch.cuda.is_available():
+                    peak_torch_vram_mb = round(float(torch.cuda.max_memory_allocated()) / (1024.0 * 1024.0), 2)
+            except Exception:
+                pass
+            _, smi_peak_vram_mb = _query_nvidia_smi_vram_mb()
+            process_rss_mb = _get_process_rss_mb()
+    finally:
+        if smoke_test:
+            if prev_skip_model_load is None:
+                os.environ.pop("SKIP_MODEL_LOAD", None)
+            else:
+                os.environ["SKIP_MODEL_LOAD"] = prev_skip_model_load
 
     result = {
         "task": "TASK-SRV-01",

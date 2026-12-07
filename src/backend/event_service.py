@@ -216,6 +216,10 @@ class EventStreamingService:
                 ival = _to_int_or_none(raw_kpi.get("total_events_processed"))
                 if ival is not None:
                     kpi["total_events_processed"] = ival
+            elif "total_events" in raw_kpi:
+                ival = _to_int_or_none(raw_kpi.get("total_events"))
+                if ival is not None:
+                    kpi["total_events_processed"] = ival
             if "last_updated" in raw_kpi:
                 kpi["last_updated"] = raw_kpi["last_updated"]
             for k, v in raw_kpi.items():

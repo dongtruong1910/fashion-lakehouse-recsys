@@ -69,11 +69,14 @@ def resolve_detector_weights_and_device(
     pt_p = _resolve_repo_path(pt_weights_path or "models/yolo11m_fashion_best.pt")
 
     use_cuda = _has_cuda_enabled(device_override=device_override)
-    if use_cuda and onnx_p.exists():
+    if not use_cuda:
+        # Never fall back to FP16 ONNX on CPU even when .pt weights are absent on disk
+        return pt_p, "cpu", False
+    if onnx_p.exists():
         return onnx_p, "cuda", True
     if pt_p.exists():
-        return pt_p, ("cuda" if use_cuda else "cpu"), False
-    return onnx_p, ("cuda" if use_cuda else "cpu"), use_cuda
+        return pt_p, "cuda", False
+    return onnx_p, "cuda", True
 
 
 def _default_embedder_device() -> str:
