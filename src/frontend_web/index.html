@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATELIER — Cửa hàng Thời trang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- =========================================================
+       DEDICATED AUTH SCREEN (Shown first until user signs in)
+       ========================================================= -->
+  <section id="auth-screen" class="auth-screen" aria-label="Đăng nhập và đăng ký">
+    <div class="auth-editorial">
+      <div class="auth-editorial-top">
+        <span class="brand-wordmark brand-wordmark--lg">ATELIER</span>
+      </div>
+      <div class="auth-editorial-body">
+        <p class="eyebrow">BỘ SƯU TẬP MỚI</p>
+        <h1 class="auth-headline">Thời trang tối giản,<br />chọn lọc theo phong cách riêng.</h1>
+        <p class="auth-lead">
+          Khám phá hàng trăm nghìn thiết kế, tìm nhanh món đồ từ hình ảnh và nhận gợi ý phối đồ phù hợp với gu của bạn.
+        </p>
+      </div>
+      <div class="auth-editorial-footer">
+        <span>Tìm kiếm bằng hình ảnh</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>Gợi ý cá nhân hóa</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>Phối đồ đồng bộ</span>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-brand-mobile">
+          <span class="brand-wordmark">ATELIER</span>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Chọn đăng nhập hoặc đăng ký">
+          <button
+            type="button"
+            class="auth-tab is-active"
+            id="tab-btn-login"
+            role="tab"
+            aria-selected="true"
+            data-auth-tab="login"
+          >
+            Đăng nhập
+          </button>
+          <button
+            type="button"
+            class="auth-tab"
+            id="tab-btn-register"
+            role="tab"
+            aria-selected="false"
+            data-auth-tab="register"
+          >
+            Đăng ký
+          </button>
+        </div>
+
+        <div id="auth-error" class="form-alert form-alert--error hidden" role="alert"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" novalidate>
+          <div class="field">
+            <label for="login-username">Tên đăng nhập</label>
+            <input
+              id="login-username"
+              name="username"
+              type="text"
+              autocomplete="username"
+              placeholder="Nhập tên đăng nhập"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="login-password">Mật khẩu</label>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Nhập mật khẩu"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn--primary btn--full" id="login-submit">
+            Đăng nhập
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form hidden" novalidate>
+          <div class="field">
+            <label for="register-username">Tên đăng nhập</label>
+            <input
+              id="register-username"
+              name="username"
+              type="text"
+              autocomplete="username"
+              placeholder="Tối thiểu 2 ký tự"
+              minlength="2"
+              maxlength="64"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="register-password">Mật khẩu</label>
+            <input
+              id="register-password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Tối thiểu 4 ký tự"
+              minlength="4"
+              maxlength="128"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="register-age">Độ tuổi</label>
+            <input
+              id="register-age"
+              name="age"
+              type="number"
+              min="13"
+              max="100"
+              value="24"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn--primary btn--full" id="register-submit">
+            Tạo tài khoản
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN STOREFRONT APPLICATION (Shown after authentication)
+       ========================================================= -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="header-left">
+          <a href="#/home" class="brand-wordmark" id="nav-brand">ATELIER</a>
+          <nav class="main-nav" aria-label="Điều hướng chính">
+            <a href="#/home" class="nav-link" data-nav="home">Trang chủ</a>
+            <a href="#/for-you" class="nav-link" data-nav="for-you">Dành riêng cho bạn</a>
+            <a href="#/visual-search" class="nav-link" data-nav="visual-search">Tìm bằng ảnh</a>
+            <a href="#/orders" class="nav-link" data-nav="orders">Đơn hàng</a>
+          </nav>
+        </div>
+
+        <div class="header-right">
+          <form id="header-search-form" class="header-search" role="search">
+            <span class="header-search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.6-3.6" stroke-linecap="round" />
+              </svg>
+            </span>
+            <input
+              id="header-search-input"
+              type="search"
+              placeholder="Tìm áo, quần, váy..."
+              aria-label="Tìm kiếm sản phẩm"
+            />
+            <button
+              type="button"
+              id="header-visual-btn"
+              class="icon-btn"
+              title="Tìm kiếm bằng hình ảnh"
+              aria-label="Tìm kiếm bằng hình ảnh"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M4 8a2 2 0 0 1 2-2h2.2l1.2-1.8A1.5 1.5 0 0 1 10.6 3.5h2.8a1.5 1.5 0 0 1 1.2.7L15.8 6H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+            </button>
+          </form>
+
+          <a href="#/cart" class="header-action" id="nav-cart" data-nav="cart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M6 8h12l1 12H5L6 8Z" />
+              <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+            </svg>
+            <span>Giỏ hàng</span>
+            <span id="cart-badge" class="cart-count hidden">0</span>
+          </a>
+
+          <div class="header-user">
+            <span id="header-username" class="header-username"></span>
+            <button type="button" id="logout-btn" class="text-btn">Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== VIEW: HOME ==================== -->
+      <section id="view-home" class="view">
+        <!-- Personalized Recommendations Section -->
+        <div class="section-block" id="for-you-section">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">CHỌN LỌC CHO BẠN</p>
+              <h2 class="section-title">Dành riêng cho bạn</h2>
+            </div>
+            <a href="#/for-you" class="btn btn--ghost btn--sm" id="home-see-all-for-you">
+              Xem tất cả gợi ý
+            </a>
+          </div>
+          <div id="for-you-grid" class="product-grid"></div>
+        </div>
+
+        <hr class="hairline-divider" />
+
+        <!-- Storefront Catalog Section -->
+        <div class="section-block" id="catalog-section">
+          <div class="section-head section-head--catalog">
+            <div>
+              <p class="eyebrow">CỬA HÀNG</p>
+              <h2 class="section-title">Bộ sưu tập</h2>
+            </div>
+            <span id="catalog-count" class="muted-meta"></span>
+          </div>
+
+          <div class="catalog-toolbar">
+            <div class="dept-tabs" id="dept-tabs" role="tablist" aria-label="Phân khúc">
+              <button type="button" class="dept-tab is-active" data-dept="">Tất cả</button>
+              <button type="button" class="dept-tab" data-dept="Ladieswear">Nữ</button>
+              <button type="button" class="dept-tab" data-dept="Menswear">Nam</button>
+              <button type="button" class="dept-tab" data-dept="Divided">Divided</button>
+              <button type="button" class="dept-tab" data-dept="Sport">Thể thao</button>
+              <button type="button" class="dept-tab" data-dept="Baby/Children">Trẻ em</button>
+            </div>
+
+            <div class="catalog-filters">
+              <select id="filter-category" class="select-input" aria-label="Lọc theo danh mục">
+                <option value="">Tất cả danh mục</option>
+              </select>
+              <select id="filter-sort" class="select-input" aria-label="Sắp xếp">
+                <option value="popular">Phổ biến nhất</option>
+                <option value="trending">Đang thịnh hành</option>
+                <option value="price_asc">Giá: Thấp đến cao</option>
+                <option value="price_desc">Giá: Cao đến thấp</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="active-search-bar" class="active-search-bar hidden">
+            <span id="active-search-label"></span>
+            <button type="button" id="clear-search-btn" class="text-btn">Xóa tìm kiếm</button>
+          </div>
+
+          <div id="catalog-grid" class="product-grid"></div>
+
+          <div id="catalog-pagination" class="pagination hidden">
+            <button type="button" id="page-prev-btn" class="btn btn--ghost btn--sm">Trang trước</button>
+            <span id="page-indicator" class="pagination-label"></span>
+            <button type="button" id="page-next-btn" class="btn btn--ghost btn--sm">Trang sau</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: FOR YOU (DEDICATED) ==================== -->
+      <section id="view-for-you" class="view hidden">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">CHỌN LỌC THEO PHONG CÁCH CỦA BẠN</p>
+            <h1 class="section-title">Dành riêng cho bạn</h1>
+          </div>
+          <div class="catalog-filters">
+            <span id="for-you-page-count" class="muted-meta"></span>
+            <button type="button" class="btn btn--ghost btn--sm" id="for-you-refresh-btn">
+              Làm mới gợi ý
+            </button>
+          </div>
+        </div>
+
+        <div id="for-you-page-grid" class="product-grid"></div>
+
+        <div id="for-you-load-more-wrap" class="load-more-wrap hidden">
+          <button type="button" id="for-you-load-more-btn" class="btn btn--ghost">
+            Xem thêm sản phẩm
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: VISUAL SEARCH ==================== -->
+      <section id="view-visual-search" class="view hidden">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">TÌM KIẾM TRỰC QUAN</p>
+            <h1 class="section-title">Tìm sản phẩm bằng hình ảnh</h1>
+          </div>
+        </div>
+
+        <div class="visual-layout">
+          <aside class="visual-stage-col">
+            <div class="visual-upload-card">
+              <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả ảnh trang phục">
+                <input id="visual-file-input" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                <div id="drop-zone-empty" class="drop-zone-empty">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <path d="M4 8a2 2 0 0 1 2-2h2.2l1.2-1.8A1.5 1.5 0 0 1 10.6 3.5h2.8a1.5 1.5 0 0 1 1.2.7L15.8 6H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" />
+                    <circle cx="12" cy="13" r="3.5" />
+                  </svg>
+                  <p class="drop-zone-title">Chọn ảnh hoặc kéo thả vào đây</p>
+                  <p class="drop-zone-sub">Hỗ trợ JPG, PNG, WebP. Chạm trực tiếp vào từng món đồ trên ảnh để lọc kết quả.</p>
+                </div>
+
+                <div id="visual-preview-wrap" class="visual-preview-wrap hidden">
+                  <img id="visual-preview-img" alt="Ảnh tìm kiếm" />
+                  <svg id="visual-bbox-svg" class="visual-bbox-svg" aria-label="Các món đồ được nhận diện"></svg>
+                </div>
+              </div>
+
+              <div id="visual-preview-actions" class="visual-preview-actions hidden">
+                <button type="button" id="change-photo-btn" class="text-btn">Đổi ảnh khác</button>
+                <button type="button" id="clear-photo-btn" class="text-btn">Xóa ảnh</button>
+              </div>
+
+              <div id="detected-chips-wrap" class="detected-chips-wrap hidden">
+                <p class="micro-label">Chọn món đồ trên ảnh</p>
+                <div id="detected-chips" class="chip-row"></div>
+              </div>
+
+              <form id="visual-search-form" class="visual-form">
+                <div class="field">
+                  <label for="visual-text-input">Mô tả thêm (tùy chọn)</label>
+                  <input
+                    id="visual-text-input"
+                    type="text"
+                    placeholder="Ví dụ: màu đen, áo len cổ lọ, dáng rộng..."
+                  />
+                </div>
+                <button type="submit" id="visual-submit-btn" class="btn btn--primary btn--full">
+                  Tìm sản phẩm tương tự
+                </button>
+              </form>
+
+              <div id="sample-photos-wrap" class="sample-photos-wrap hidden">
+                <p class="micro-label">Hoặc thử với ảnh mẫu</p>
+                <div id="sample-photos-grid" class="sample-photos-grid"></div>
+              </div>
+            </div>
+          </aside>
+
+          <div class="visual-results-col">
+            <div class="visual-results-head">
+              <h2 class="subsection-title" id="visual-results-title">Kết quả tìm kiếm</h2>
+              <span id="visual-results-count" class="muted-meta"></span>
+            </div>
+            <div id="visual-results-empty" class="empty-state">
+              <p>Tải lên một bức ảnh trang phục hoặc nhập mô tả ở bên trái để tìm sản phẩm tương tự trong cửa hàng.</p>
+            </div>
+            <div id="visual-results-grid" class="product-grid product-grid--3"></div>
+            <div id="visual-load-more-wrap" class="load-more-wrap hidden">
+              <button type="button" id="visual-load-more-btn" class="btn btn--ghost">
+                Xem thêm kết quả
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: PRODUCT DETAIL ==================== -->
+      <section id="view-product" class="view hidden">
+        <div class="breadcrumb-bar">
+          <button type="button" id="pdp-back-btn" class="back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M19 12H5m0 0 6-6m-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Quay lại</span>
+          </button>
+        </div>
+
+        <div id="pdp-content" class="pdp-layout"></div>
+
+        <div id="pdp-outfit-section" class="section-block hidden">
+          <hr class="hairline-divider" />
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">HOÀN THIỆN TRANG PHỤC</p>
+              <h2 class="section-title">Gợi ý phối đồ</h2>
+            </div>
+          </div>
+          <div id="pdp-outfit-grid" class="product-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: CART ==================== -->
+      <section id="view-cart" class="view hidden">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">MUA SẮM</p>
+            <h1 class="section-title">Giỏ hàng của bạn</h1>
+          </div>
+        </div>
+        <div id="cart-content"></div>
+      </section>
+
+      <!-- ==================== VIEW: ORDERS ==================== -->
+      <section id="view-orders" class="view hidden">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">TÀI KHOẢN</p>
+            <h1 class="section-title">Đơn hàng đã mua</h1>
+          </div>
+        </div>
+        <div id="orders-banner" class="form-alert form-alert--success hidden" role="status"></div>
+        <div id="orders-content"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span class="brand-wordmark brand-wordmark--sm">ATELIER</span>
+        <span class="footer-copy">Cửa hàng thời trang trực tuyến</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Quiet Toast Notification -->
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

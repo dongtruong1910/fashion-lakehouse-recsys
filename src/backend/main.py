@@ -14,6 +14,7 @@ from typing import Any
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from src.backend.catalog_store import CatalogMemoryStore
 from src.backend.db_postgres import PostgresOLTPStore
@@ -382,8 +383,11 @@ async def visual_search_endpoint(
 def recommend_for_customer(
     customer_id: str,
     request: Request,
-    top_k: int = Query(default=12, ge=1, le=50),
+    top_k: int = Query(default=12, ge=1, le=100),
     age_bucket: str | None = Query(default=None),
+    exclude_purchased: bool = Query(default=False),
+    demote_purchased: bool = Query(default=False),
+    user_id: str | None = Query(default=None),
 ) -> RecommendationResponse:
     """Personalized Home Feed blending Redis Session, Two-Tower ONNX, Trending 15m, and LightGBM L4."""
     try:
@@ -391,7 +395,24 @@ def recommend_for_customer(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+    purchased_ids: set[str] | None = None
+    if (exclude_purchased or demote_purchased) and user_id and user_id.strip():
+        pg_db = get_pg_db(request)
+        if hasattr(pg_db, "get_purchased_article_ids"):
+            try:
+                purchased_ids = pg_db.get_purchased_article_ids(user_id.strip())
+            except Exception:
+                purchased_ids = None
+
     svc = get_recsys_service(request)
+    if purchased_ids:
+        return svc.recommend(
+            customer_id=clean_cid,
+            top_k=top_k,
+            age_bucket=age_bucket,
+            exclude_article_ids=purchased_ids if exclude_purchased else None,
+            demote_article_ids=purchased_ids if (demote_purchased and not exclude_purchased) else None,
+        )
     return svc.recommend(customer_id=clean_cid, top_k=top_k, age_bucket=age_bucket)
 
 
@@ -427,3 +448,63 @@ def get_streaming_metrics_endpoint(request: Request) -> dict[str, Any]:
     svc = get_event_service(request)
     catalog = get_catalog_store(request)
     return svc.get_streaming_metrics(catalog_store=catalog, top_k=15)
+
+
+_SAMPLE_PHOTOS_DIR = (PROJECT_ROOT / "data" / "splits" / "fashionpedia_yolo_val" / "images" / "val").resolve()
+_FRONTEND_WEB_DIR = (PROJECT_ROOT / "src" / "frontend_web").resolve()
+_ALLOWED_IMAGE_EXTS = frozenset({".jpg", ".jpeg", ".png", ".webp"})
+
+
+@app.get("/api/v1/sample-photos")
+def list_sample_photos(limit: int = Query(default=8, ge=1, le=24)) -> dict[str, Any]:
+    """Return curated local street-style sample photos for quick visual search demo."""
+    if not _SAMPLE_PHOTOS_DIR.exists():
+        return {"items": []}
+    files = sorted(
+        p for p in _SAMPLE_PHOTOS_DIR.iterdir()
+        if p.is_file() and p.suffix.lower() in _ALLOWED_IMAGE_EXTS
+    )[: int(limit)]
+    return {
+        "items": [
+            {
+                "filename": p.name,
+                "url": f"/api/v1/sample-photos/{p.name}",
+            }
+            for p in files
+        ]
+    }
+
+
+@app.get("/api/v1/sample-photos/{filename}")
+def serve_sample_photo(filename: str) -> FileResponse:
+    """Safely serve a street-style sample photo from Fashionpedia val directory."""
+    clean = Path(filename).name
+    if not clean or clean != filename or Path(clean).suffix.lower() not in _ALLOWED_IMAGE_EXTS:
+        raise HTTPException(status_code=400, detail="Invalid sample photo filename.")
+    target = (_SAMPLE_PHOTOS_DIR / clean).resolve()
+    try:
+        target.relative_to(_SAMPLE_PHOTOS_DIR)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Path traversal is not allowed.") from exc
+    if not target.exists() or not target.is_file():
+        raise HTTPException(status_code=404, detail=f"Sample photo '{clean}' not found.")
+    suffix = target.suffix.lower()
+    media_type = "image/png" if suffix == ".png" else ("image/webp" if suffix == ".webp" else "image/jpeg")
+    return FileResponse(path=str(target), media_type=media_type)
+
+
+if _FRONTEND_WEB_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(_FRONTEND_WEB_DIR)), name="frontend_web_static")
+
+
+@app.get("/", include_in_schema=False)
+def serve_web_storefront() -> FileResponse:
+    """Serve the minimalist HTML/CSS/JS Fashion Storefront SPA."""
+    index_path = _FRONTEND_WEB_DIR / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=404, detail="Web storefront is not installed.")
+    return FileResponse(
+        path=str(index_path),
+        media_type="text/html; charset=utf-8",
+        headers={"Cache-Control": "no-cache"},
+    )

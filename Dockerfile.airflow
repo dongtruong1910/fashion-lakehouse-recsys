@@ -1,0 +1,38 @@
+# Dockerfile.airflow — Lightweight Apache Airflow 2.10 + OpenJDK 17 + PySpark 3.5.3 + Delta Lake 3.2.1
+FROM apache/airflow:2.10.5-python3.11
+
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openjdk-17-jre-headless procps \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Ensure JAVA_HOME resolves cleanly on both amd64 and arm64 Linux containers
+RUN ln -s "$(dirname "$(dirname "$(readlink -f "$(which java)")")")" /usr/lib/jvm/default-java \
+    && mkdir -p /opt/airflow/db /home/airflow/.ivy2 \
+    && chown -R 50000:0 /opt/airflow/db /home/airflow/.ivy2
+ENV JAVA_HOME=/usr/lib/jvm/default-java
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+
+USER airflow
+RUN pip install --no-cache-dir \
+    pyspark==3.5.3 \
+    delta-spark==3.2.1 \
+    pyyaml==6.0.2 \
+    pyarrow==17.0.0 \
+    pandas==2.2.3 \
+    numpy==1.26.4 \
+    redis==5.2.1 \
+    "psycopg[binary]==3.2.3"
+
+# Pre-bundle Delta Lake 3.2.1 + PostgreSQL JDBC JARs into PySpark's jars/ directory
+# so Airflow Spark tasks start instantaneously without runtime Maven Central TLS hiccups
+RUN JARS_DIR="$(python3 -c 'import pyspark, pathlib; print(pathlib.Path(pyspark.__file__).parent / "jars")')" \
+    && curl -fsSL --retry 3 -o "${JARS_DIR}/delta-spark_2.12-3.2.1.jar" \
+       "https://repo1.maven.org/maven2/io/delta/delta-spark_2.12/3.2.1/delta-spark_2.12-3.2.1.jar" \
+    && curl -fsSL --retry 3 -o "${JARS_DIR}/delta-storage-3.2.1.jar" \
+       "https://repo1.maven.org/maven2/io/delta/delta-storage/3.2.1/delta-storage-3.2.1.jar" \
+    && curl -fsSL --retry 3 -o "${JARS_DIR}/antlr4-runtime-4.9.3.jar" \
+       "https://repo1.maven.org/maven2/org/antlr/antlr4-runtime/4.9.3/antlr4-runtime-4.9.3.jar" \
+    && curl -fsSL --retry 3 -o "${JARS_DIR}/postgresql-42.7.4.jar" \
+       "https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.4/postgresql-42.7.4.jar"

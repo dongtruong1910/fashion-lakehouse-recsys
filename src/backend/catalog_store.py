@@ -76,7 +76,11 @@ class CatalogMemoryStore:
 
         self._popular_ids: list[str] = []
         self._popular_by_class: dict[str, list[str]] = {}
-        self._filter_options: dict[str, list[str]] = {"detector_classes": [], "colours": []}
+        self._filter_options: dict[str, list[str]] = {
+            "detector_classes": [],
+            "colours": [],
+            "index_groups": [],
+        }
         self._loaded: bool = False
 
     @property
@@ -217,9 +221,11 @@ class CatalogMemoryStore:
         if "other" in df["detector_class"].values:
             det_classes.append("other")
         colours = sorted({c for c in df["colour_group_name"].unique().tolist() if c})
+        index_groups = sorted({g for g in df["index_group_name"].unique().tolist() if g})
         self._filter_options = {
             "detector_classes": det_classes,
             "colours": colours,
+            "index_groups": index_groups,
         }
 
         if tt_article_ids is not None and tt_matrix is not None and len(tt_article_ids) > 0:
@@ -341,10 +347,11 @@ class CatalogMemoryStore:
         return list(self._popular_ids[: int(top_k)])
 
     def get_filter_options(self) -> dict[str, list[str]]:
-        """Return distinct `detector_classes` and `colours` for storefront dropdown filters."""
+        """Return distinct `detector_classes`, `colours`, and `index_groups` for storefront filters."""
         return {
             "detector_classes": list(self._filter_options["detector_classes"]),
             "colours": list(self._filter_options["colours"]),
+            "index_groups": list(self._filter_options.get("index_groups", [])),
         }
 
     def search_products(
@@ -353,6 +360,7 @@ class CatalogMemoryStore:
         page_size: int = 24,
         detector_class: str | None = None,
         colour_group_name: str | None = None,
+        index_group_name: str | None = None,
         search: str | None = None,
         sort_by: str = "popular",
     ) -> dict[str, Any]:
@@ -374,6 +382,8 @@ class CatalogMemoryStore:
             mask &= (self._df["detector_class"].to_numpy() == detector_class.strip())
         if colour_group_name and colour_group_name.strip():
             mask &= (self._df["colour_group_name"].to_numpy() == colour_group_name.strip())
+        if index_group_name and index_group_name.strip():
+            mask &= (self._df["index_group_name"].to_numpy() == index_group_name.strip())
         if search and search.strip():
             q = search.strip().lower()
             name_m = self._df["prod_name"].str.lower().str.contains(q, regex=False).to_numpy()

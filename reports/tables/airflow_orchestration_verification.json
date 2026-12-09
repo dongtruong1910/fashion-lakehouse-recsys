@@ -1,0 +1,105 @@
+{
+  "task": "BIGDATA-PART4-AIRFLOW",
+  "seed": 42,
+  "timestamp_utc": "2026-12-08T15:33:46.616432+00:00",
+  "airflow_version": "2.10.5",
+  "dag_id": "fashion_lakehouse_medallion_pipeline",
+  "run_id": "manual__2026-12-08T15:27:23+00:00",
+  "mode": "smoke",
+  "overall_state": "success",
+  "total_tasks": 10,
+  "succeeded_tasks": 10,
+  "total_task_execution_sec": 160.582,
+  "tasks": [
+    {
+      "dag_id": "fashion_lakehouse_medallion_pipeline",
+      "execution_date": "2026-12-08T15:27:23+00:00",
+      "task_id": "validate_raw_sources",
+      "state": "success",
+      "start_date": "2026-12-08T15:30:18.061325+00:00",
+      "end_date": "2026-12-08T15:30:18.193050+00:00",
+      "duration_sec": 0.132
+    },
+    {
+      "dag_id": "fashion_lakehouse_medallion_pipeline",
+      "execution_date": "2026-12-08T15:27:23+00:00",
+      "task_id": "ingest_bronze_csv",
+      "state": "success",
+      "start_date": "2026-12-08T15:30:20.374879+00:00",
+      "end_date": "2026-12-08T15:30:35.644237+00:00",
+      "duration_sec": 15.269
+    },
+    {
+      "dag_id": "fashion_lakehouse_medallion_pipeline",
+      "execution_date": "2026-12-08T15:27:23+00:00",
+      "task_id": "ingest_oltp_jdbc",
+      "state": "success",
+      "start_date": "2026-12-08T15:30:37.953199+00:00",
+      "end_date": "2026-12-08T15:30:58.682388+00:00",
+      "duration_sec": 20.729
+    },
+    {
+      "dag_id": "fashion_lakehouse_medallion_pipeline",
+      "execution_date": "2026-12-08T15:27:23+00:00",
+      "task_id": "clean_silver_delta",
+      "state": "success",
+      "start_date": "2026-12-08T15:31:00.920304+00:00",
+      "end_date": "2026-12-08T15:31:25.417039+00:00",
+      "duration_sec": 24.497
+    },
+    {
+      "dag_id": "fashion_lakehouse_medallion_pipeline",
+      "execution_date": "2026-12-08T15:27:23+00:00",
+      "task_id": "spark_eda_stats",
+      "state": "success",
+      "start_date": "2026-12-08T15:31:27.974353+00:00",
+      "end_date": "2026-12-08T15:31:50.744958+00:00",
+      "duration_sec": 22.771
+    },
+    {
+      "dag_id": "fashion_lakehouse_medallion_pipeline",
+      "execution_date": "2026-12-08T15:27:23+00:00",
+      "task_id": "build_gold_popularity",
+      "state": "success",
+      "start_date": "2026-12-08T15:31:53.110995+00:00",
+      "end_date": "2026-12-08T15:32:13.577367+00:00",
+      "duration_sec": 20.466
+    },
+    {
+      "dag_id": "fashion_lakehouse_medallion_pipeline",
+      "execution_date": "2026-12-08T15:27:23+00:00",
+      "task_id": "build_gold_cooccurrence",
+      "state": "success",
+      "start_date": "2026-12-08T15:32:15.898311+00:00",
+      "end_date": "2026-12-08T15:32:37.956928+00:00",
+      "duration_sec": 22.059
+    },
+    {
+      "dag_id": "fashion_lakehouse_medallion_pipeline",
+      "execution_date": "2026-12-08T15:27:23+00:00",
+      "task_id": "train_spark_als",
+      "state": "success",
+      "start_date": "2026-12-08T15:32:40.135494+00:00",
+      "end_date": "2026-12-08T15:33:09.442784+00:00",
+      "duration_sec": 29.307
+    },
+    {
+      "dag_id": "fashion_lakehouse_medallion_pipeline",
+      "execution_date": "2026-12-08T15:27:23+00:00",
+      "task_id": "sync_gold_to_redis",
+      "state": "success",
+      "start_date": "2026-12-08T15:33:11.915048+00:00",
+      "end_date": "2026-12-08T15:33:17.010719+00:00",
+      "duration_sec": 5.096
+    },
+    {
+      "dag_id": "fashion_lakehouse_medallion_pipeline",
+      "execution_date": "2026-12-08T15:27:23+00:00",
+      "task_id": "verify_lakehouse_outputs",
+      "state": "success",
+      "start_date": "2026-12-08T15:33:19.461920+00:00",
+      "end_date": "2026-12-08T15:33:19.717671+00:00",
+      "duration_sec": 0.256
+    }
+  ]
+}

@@ -25,6 +25,7 @@ from src.backend.oltp_schemas import (
     OrderResponse,
     OrdersListResponse,
     RegisterRequest,
+    UpdateCartItemRequest,
 )
 from src.utils.id_utils import normalize_article_id
 
@@ -114,6 +115,7 @@ def list_products_endpoint(
     page_size: int = Query(default=24, ge=1, le=100),
     detector_class: str | None = Query(default=None),
     colour_group_name: str | None = Query(default=None),
+    index_group_name: str | None = Query(default=None),
     search: str | None = Query(default=None),
     sort_by: str = Query(default="popular"),
 ) -> dict[str, Any]:
@@ -123,6 +125,7 @@ def list_products_endpoint(
         page_size=page_size,
         detector_class=detector_class,
         colour_group_name=colour_group_name,
+        index_group_name=index_group_name,
         search=search,
         sort_by=sort_by,
     )
@@ -201,6 +204,29 @@ def add_cart_item_endpoint(payload: AddCartItemRequest, request: Request) -> Car
             pass
 
     return CartResponse(**cart)
+
+
+@router.patch("/cart/items/{article_id}", response_model=CartResponse)
+def update_cart_item_endpoint(
+    article_id: str,
+    payload: UpdateCartItemRequest,
+    request: Request,
+) -> CartResponse:
+    db = _get_pg_db(request)
+    catalog = _get_catalog(request)
+    try:
+        norm_aid = normalize_article_id(article_id)
+        cart = db.set_cart_item_quantity(
+            user_id=payload.user_id,
+            article_id=norm_aid,
+            quantity=payload.quantity,
+            catalog_store=catalog,
+        )
+        return CartResponse(**cart)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"PostgreSQL error updating cart item: {exc}") from exc
 
 
 @router.delete("/cart/items/{article_id}", response_model=CartResponse)

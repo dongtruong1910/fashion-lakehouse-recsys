@@ -1,0 +1,66 @@
+# docker-compose.airflow.yml — Optional Apache Airflow Orchestration Stack (Big Data Part 4)
+# Usage (starts Postgres + Redis + Airflow on the shared project network):
+#   docker compose -f docker-compose.yml -f docker-compose.airflow.yml up -d --build postgres redis airflow
+# Web UI: http://localhost:8088 (user: admin / pass: admin)
+# Stop cleanly without deleting volumes:
+#   docker compose -f docker-compose.yml -f docker-compose.airflow.yml stop airflow postgres redis
+
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    image: fashion-lakehouse-airflow:2.10.5
+    container_name: fashion-airflow
+    ports:
+      - "8088:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/db/airflow.db
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "True"
+      AIRFLOW__WEBSERVER__SECRET_KEY: fashion-lakehouse-airflow-local-key
+      PROJECT_ROOT: /opt/project
+      PYTHONPATH: /opt/project
+      SPARK_DRIVER_MEMORY: "2g"
+      SPARK_USE_PREBUNDLED_JARS: "1"
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-fashion_app}
+      POSTGRES_USER: ${POSTGRES_USER:-fashion_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fashion_pass}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    volumes:
+      - .:/opt/project
+      - ./dags:/opt/airflow/dags
+      - airflow_db:/opt/airflow/db
+      - airflow_ivy_cache:/home/airflow/.ivy2
+    command:
+      - bash
+      - -c
+      - |
+        set -e
+        mkdir -p /opt/airflow/db /home/airflow/.ivy2
+        airflow db migrate
+        airflow users create \
+          --username admin \
+          --password admin \
+          --firstname BigData \
+          --lastname Team \
+          --role Admin \
+          --email admin@fashion.local || true
+        airflow scheduler &
+        exec airflow webserver --port 8080
+    mem_limit: 4g
+    restart: unless-stopped
+
+volumes:
+  airflow_db:
+  airflow_ivy_cache:

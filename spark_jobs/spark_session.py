@@ -96,6 +96,8 @@ def resolve_spark_session_options(
         jdbc_pkg = str(spark_cfg.get("jdbc_package", DEFAULT_POSTGRES_JDBC_PACKAGE)).strip()
         if jdbc_pkg and jdbc_pkg not in packages:
             packages.append(jdbc_pkg)
+    if os.environ.get("SPARK_USE_PREBUNDLED_JARS", "").strip() == "1":
+        packages = []
 
     merged_conf: dict[str, str] = {
         str(k): str(v) for k, v in spark_cfg.get("spark_conf", {}).items()

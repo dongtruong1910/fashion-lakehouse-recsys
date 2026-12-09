@@ -6,20 +6,21 @@
 
 ---
 
-## 1. Tiến Độ & Kết Quả Thực Nghiệm Hiện Tại (Verified Metrics)
+## 1. Tiến Độ & Kết Quả Thực Nghiệm (Verified Metrics)
 
-Toàn bộ phần nền tảng dữ liệu (`WP-0` $\rightarrow$ `WP-1`), nhánh nghiên cứu **Computer Vision (`WP-1` & `WP-2` — 100% DONE)** và nhánh **Offline RecSys (`WP-3` & `WP-4` — 100% DONE)** đã hoàn tất và qua nghiệm thu độc lập (**`82/82` unit tests PASS**).
+Toàn bộ hệ thống kỹ thuật từ **`WP-0` $\rightarrow$ `WP-6`** (Data Lakehouse Medallion, 4 thí nghiệm tối ưu Spark, Kafka + Spark Structured Streaming + JDBC, **Apache Airflow Orchestration**, Computer Vision 3 tầng Coarse-to-Fine, Hybrid RecSys `L0 -> L4`, FastAPI Full Serving & PostgreSQL 16 ACID OLTP, và Streamlit 4 Tabs UI) đã **hoàn tất 100%** và qua kiểm chứng độc lập (**`115/115` unit tests PASS**, **Airflow `10/10` tasks `success`**, **Live Full-Stack E2E `8/8` PASS** trên Docker + Laptop **RTX 4060 8GB VRAM / 24GB RAM**).
 
 | Phân hệ / Work Package | Trạng thái | Chỉ số thực nghiệm đã kiểm chứng (`reports/tables/`) |
 | :--- | :---: | :--- |
-| **Lakehouse Bronze/Silver (`WP-1`)** | ✅ **DONE** | Ingest `31,79M` giao dịch CSV (`3,48 GB`) $\rightarrow$ Delta Silver (`444,50 MB`, **nén `8,01×`**; bảng `transactions` nén **`12,57×`**). |
-| **CV Detector `YOLO11m` (`WP-2`)** | ✅ **DONE** | `GATE-CV-2` PASSED: ONNX FP16 **`mAP@50 = 0.8481`** (**`+36.30 pp`** vs Zero-shot `YOLO-World` `0.4852`), `p50 = 21.91 ms`, `44.04 FPS` (RTX 4060). |
-| **CV Embedding + Stage 3.5 (`WP-2`)** | ✅ **DONE** | `GATE-CV-1` chốt `Marqo/marqo-fashionSigLIP` (`T2I R@10 = 0.8752`); `GATE-CV-3` Stage 3.5 tăng `I2I P@10(type+colour)` **`+22.57 pp`** (`0.2285 -> 0.4542` Val), ONNX CPU `p95 = 0.75 ms`. |
-| **CV Đánh giá 3 Tầng (`TASK-CV-06`)** | ✅ **DONE** *(A+B)* | Full `1.158` ảnh Fashionpedia Val: `YOLO11m ONNX` giảm Miss Rate `57.88% -> 9.38%`, nâng Production **E2E `CatConsistency@10` = `0.8682`** (**`+54.22 pp`** vs `YOLO-World` `0.3259`). Tầng C VN Streetwear sẵn sàng CLI. |
-| **Qdrant Vector DB (`TASK-CV-03/REC-06`)** | ✅ **DONE** | `105.099` sản phẩm (`visual_emb 768d` + `two_tower_emb 64d`), HNSW INT8 Rescore 2× đạt **`Recall@10 = 1.0000`**, **`p95 = 2.89 ms`** (RAM `~401 MiB`). |
-| **Hybrid RecSys `L0 -> L4` (`WP-3/WP-4`)** | ✅ **DONE** | `L0_age_pop` (`0.008968`) $\rightarrow$ `L1_hybrid` (`0.026948`) $\rightarrow$ `L2_ALS` (`0.017633`) $\rightarrow$ `L3_LightGBM` (`0.032746`) $\rightarrow$ **`L4_expanded_120` Final Test 104 `MAP@12 = 0.033052`** (`+22.65%` vs L1). Two-Tower `id_meta_visual` tăng Unseen Cold-Item `Recall@100` lên **`0.2209`** (`5.69×` Random); $\beta^* = 0.01$. |
-| **Big Data Spark Opts & Streaming (`WP-5`)** | 🚧 **IN PROGRESS** | `Batch 5A` (`TASK-BD-04`: 4 thí nghiệm tối ưu Spark) & `Batch 5B` (`TASK-BD-03`: Kafka + Spark Structured Streaming + Redis + Spark JDBC). |
-| **Serving FastAPI & Streamlit UI (`WP-6`)** | 🚧 **IN PROGRESS** | `Batch 6A` (`TASK-SRV-01`: FastAPI Full Serving & OLTP PostgreSQL) & `Batch 6B` (`TASK-SRV-02`: Streamlit 4 Tabs & Live Demo). |
+| **Lakehouse Bronze/Silver & EDA (`WP-1`)** | ✅ **DONE** | Ingest `31,79M` giao dịch CSV (`3.558,41 MB`) $\rightarrow$ Delta Bronze (`910,62 MB`, `3,91×`) $\rightarrow$ Delta Silver (`444,50 MB`, **nén `8,01×`**; bảng `transactions` nén **`12,57×`** còn `264,63 MB`). EDA: Gini `0.7586`, Top 20% = `79.11%` tx, Online `70.40%`. |
+| **CV Detector `YOLO11m` (`WP-2`)** | ✅ **DONE** | `GATE-CV-2` APPROVED: ONNX FP16 **`mAP@50 = 0.8481`** (**`+36.30 pp`** vs Zero-shot `YOLO-World` `0.4852`), `mAP@50:95 = 0.7076`, `p50 = 21.91 ms`, `44.04 FPS` (RTX 4060). |
+| **CV Embedding + Stage 3.5 (`WP-2`)** | ✅ **DONE** | `GATE-CV-1` chốt `Marqo/marqo-fashionSigLIP` (`T2I R@10 = 0.8752` Val / `0.8731` Test, skip LoRA); `GATE-CV-3` Stage 2.5/3.5 (`α = 0.7`) tăng `I2I P@10(type+colour)` **`+22.57 pp`** (`0.2285 -> 0.4542` Val, `+22.30 pp` Test), `product_type` Top-1 `86.18%`, ONNX CPU `p95 = 0.75 ms`. |
+| **CV Đánh giá 3 Tầng (`TASK-CV-06`)** | ✅ **DONE** *(A+B)* | Full `1.158` ảnh Fashionpedia Val (`3.967` GT boxes $\ge 32\text{ px}$): `YOLO11m ONNX` giảm Miss Rate **`57.88% -> 9.38%`**, nâng Production **E2E `CatConsistency@10` = `0.8682`** (**`+54.22 pp`** vs `YOLO-World` `0.3259`). Tầng C VN Streetwear sẵn sàng CLI & Tab 4 UI. |
+| **Qdrant Vector DB (`TASK-CV-03/REC-06`)** | ✅ **DONE** | `105.099` sản phẩm (`visual_emb 768d` + `two_tower_emb 64d`), HNSW INT8 Rescore 2× đạt **`Recall@10 = 1.0000`**, **`p95 = 2.89 ms`** (`visual_emb`) / `3.11 ms` (`two_tower_emb`), RAM `401.4 MiB`. |
+| **Hybrid RecSys `L0 -> L4` (`WP-3/WP-4`)** | ✅ **DONE** | Final Test Week `104` `MAP@12`: `L0_age_pop` (`0.008968`) $\rightarrow$ `L1_hybrid` (`0.026948`) $\rightarrow$ `L2_ALS` (`0.017633`) $\rightarrow$ `L3_LightGBM` (`0.032746`) $\rightarrow$ **`L4_expanded_120 = 0.033052`** (`+22.65%` vs L1). Two-Tower `id_meta_visual` tăng Unseen Cold-Item `Recall@100` lên **`0.2209`** (`5.69×` Random); $\beta^* = 0.01$ (`MRR@12 +10.62%`). |
+| **Spark Opts & Streaming (`WP-5`)** | ✅ **DONE** | 4 Spark Opts (`31,79M` tx): AQE **`1.28×`** (`200->1` part), Broadcast Join **`3.77×`**, Skew Cap $\le 30$ **`1.08×`** (`-3.13%` pairs), Delta Z-Order **`1.48×`**. Streaming (`2.250` events, `0` mất mát): **`45.68 eps`**, `p50 = 5.37s`, `p95 = 10.11s`, `trend:15m = 1.244` items; Gold $\rightarrow$ Redis `33.555` keys (`15.75 MB`); Spark JDBC `4/4` bảng PostgreSQL. |
+| **FastAPI Serving & Streamlit UI (`WP-6`)** | ✅ **DONE** | Official RTX 4060 (`17` REST APIs, `4/4` infra `"ok"`): **`visual-search p95 = 90.33 ms`** (`< 150 ms`), `recommend p95 = 17.44 ms`, `outfit p95 = 8.54 ms`, `events p95 = 4.72 ms`, **`VRAM = 839 MB`** (`<= 1.5 GB`). Streamlit 4 Tabs (Live + Mock Mode) `0` exceptions. |
+| **Apache Airflow Orchestration (Big Data)** | ✅ **DONE** | Airflow `2.10.5` (`dags/fashion_lakehouse_dag.py`, `docker-compose.airflow.yml`): **2/2 runs `success`**, **`10/10` tasks xanh lá** (`validate -> [CSV, JDBC] -> Silver -> [EDA, Pop, Cooc, ALS] -> Redis -> Verify`, tổng `160.60s`). |
 
 ---
 
@@ -49,6 +50,8 @@ fashion-lakehouse-recsys/
 ├── AGENTS.md                        # Quy chuẩn điều phối Multi-Agent & 8 quy tắc vàng (Đọc đầu tiên)
 ├── README.md                        # Tổng quan dự án, kết quả kiểm chứng & hướng dẫn thiết lập
 ├── docker-compose.yml               # Hạ tầng Docker (PostgreSQL 16, Qdrant, Redis, Kafka KRaft, Kafka-UI, MinIO opt)
+├── docker-compose.airflow.yml       # Stack Apache Airflow 2.10.5 độc lập (cổng 8088, kèm Dockerfile.airflow)
+├── dags/                            # APACHE AIRFLOW DAG ĐIỀU PHỐI PIPELINE LAKEHOUSE (10 tasks)
 ├── pyproject.toml                   # Quản lý package, dependencies & cấu hình pytest/ruff
 ├── requirements.txt                 # Thư viện Python cho máy local (Windows / Linux / macOS)
 ├── requirements-colab.txt           # Thư viện tinh gọn cho job huấn luyện trên Colab Pro+
@@ -75,26 +78,26 @@ fashion-lakehouse-recsys/
 │
 ├── spark_jobs/                      # PIPELINE BIG DATA (PYSPARK 3.5.3 + DELTA LAKE 3.2.1)
 │   ├── spark_session.py             # Khởi tạo SparkSession chuẩn với Delta Lake, AQE & Kafka/JDBC
-│   ├── batch/                       # Batch Jobs (b0_ingest -> b5_als_model)
+│   ├── batch/                       # Batch Jobs (b0_ingest -> b5_als_model, b6_jdbc, b7_sync_gold_to_redis)
 │   ├── streaming/                   # Spark Structured Streaming (s1_stream_processor)
 │   └── experiments/                 # 4 thí nghiệm tối ưu hóa Apache Spark (WP-5)
 │
 ├── scripts/                         # SCRIPTS TIỆN ÍCH, BENCHMARK & KIỂM ĐỊNH HẠ TẦNG
-├── colab/                           # NOTEBOOK HUẤN LUYỆN COLAB PRO+ (YOLO11m 60 epochs)
-├── tests/                           # 82+ UNIT TESTS, REGRESSION TESTS & MARKDOWN LINK CHECKS
+├── colab/                           # NOTEBOOK HUẤN LUYỆN COLAB PRO+ (YOLO11m 60 epochs & Zero-shot)
+├── tests/                           # 115 UNIT TESTS, REGRESSION TESTS & MARKDOWN LINK CHECKS
 ├── reports/                         # BẢNG SỐ LIỆU JSON & BIỂU ĐỒ CÔNG BỐ (Đã commit lên GitHub)
 │   ├── figures/
 │   └── tables/
 │
-├── docs/                            # [Gitignored] Tài liệu nội bộ & kế hoạch bàn giao (tải từ Google Drive)
-├── data/                            # [Gitignored] Raw CSV/Images & Delta Lakehouse (tải phần cần thiết từ Drive)
+├── docs/                            # [Gitignored] Tài liệu nội bộ & nhật ký bàn giao (quản lý bằng kho local)
+├── data/                            # [Gitignored] Raw CSV/Images & Delta Lakehouse
 ├── models/                          # [Gitignored] Trọng số .onnx/.pt/.txt (2 file .meta.json đã commit sẵn)
 └── volumes/                         # [Gitignored] Dữ liệu persistent của PostgreSQL, Redis, Kafka
 ```
 
 ---
 
-## 4. Hướng Dẫn Cài Đặt & Khởi Động Nhanh (Cho Thành Viên Nhóm)
+## 4. Hướng Dẫn Cài Đặt & Khởi Động Nhanh
 
 > **Mẹo chống lỗi trên Windows:** Khi clone repository, hãy đặt trong đường dẫn **KHÔNG có khoảng trắng và KHÔNG có dấu phẩy** (ví dụ `C:\dev\fashion-lakehouse\`) để tránh lỗi script shell của PySpark trên Windows.
 
@@ -110,39 +113,37 @@ python -m venv .venv
 # Kích hoạt trên Windows PowerShell: .\.venv\Scripts\Activate.ps1
 # Kích hoạt trên Linux / macOS / WSL2: source .venv/bin/activate
 
-# (Tùy chọn nếu máy đã cài sẵn PyTorch CUDA global và muốn kế thừa: dùng cờ --system-site-packages)
-
 # 3. Cài đặt dependencies
 pip install -r requirements.txt
-# Lưu ý: Nếu máy có GPU NVIDIA CUDA 12.1 (cho phần Backend AI / CV), cài PyTorch CUDA & onnxruntime-gpu trước khi cài requirements.
+# Lưu ý: Nếu máy có GPU NVIDIA CUDA 12.1 (cho Backend AI / CV), cài PyTorch CUDA & onnxruntime-gpu trước khi cài requirements.
 ```
 
-### Bước 2: Giải nén tài liệu & dữ liệu từ Google Drive
-Đặt các gói tải từ Google Drive do nhóm trưởng gửi vào đúng vị trí tương đối từ thư mục gốc repo:
-* `docs/` (tài liệu đặc tả và kế hoạch giao việc chi tiết của từng thành viên).
-* `data/lakehouse/...` và/hoặc `models/...` (chỉ cần tải đúng gói dành cho phần việc của bạn — xem hướng dẫn phân gói của nhóm trưởng).
+### Bước 2: Đặt gói dữ liệu & trọng số mô hình
+Đặt các gói dữ liệu và trọng số đã tải về đúng vị trí tương đối từ thư mục gốc repo:
+* `data/lakehouse/` (Delta Bronze/Silver/Gold + `gold/item_features_latest.parquet`, `gold/twotower_item_embeddings.parquet`) và `data/raw/hm/images/`.
+* `models/` (`yolo11m_fashion_fp16.onnx`, `yolo11m_fashion_best.pt`, `fashion_attr_metric_head.onnx`, `two_tower_user.onnx`, `lgbm_ranker.txt` — 2 file `.meta.json` đã có sẵn trong repo).
 
-### Bước 3: Chạy bộ Unit Tests xác minh nền tảng
+### Bước 3: Chạy bộ Unit Tests xác minh toàn hệ thống
 ```bash
-# Chạy toàn bộ unit tests & kiểm tra link Markdown (chạy offline, không cần Docker hay GPU)
+# Chạy toàn bộ 115 unit tests & kiểm tra liên kết Markdown (chạy offline, không cần Docker hay GPU)
 python -m unittest discover -s tests -v
 ```
-*(Kết quả chuẩn trước khi bắt đầu code `WP-5`/`WP-6`: toàn bộ test hiện có phải **PASS 100%**).*
+*(Kết quả chuẩn: **`115/115` tests PASS**, `0` failures, `0` skipped).*
 
 ### Bước 4: Khởi động Hạ tầng Docker (Chính sách On-Demand tiết kiệm RAM)
-Không cần bật Docker 24/7 khi chỉ đang viết code hoặc chạy unit tests. Chỉ bật đúng các service cần cho phần việc của bạn:
+Chỉ bật các dịch vụ cần thiết khi chạy Streaming hoặc Demo Full-Stack, và dừng lại khi không dùng để giữ nguyên 100% dữ liệu trong `volumes/`:
 
 ```bash
-# Chỉ bật nhóm Big Data Streaming (cho WP-5 Batch 5B):
+# Chỉ bật nhóm Big Data Streaming (Kafka + Redis + PostgreSQL):
 docker compose up -d kafka kafka-ui redis postgres
 
-# Chỉ bật Qdrant (cho test Visual Search / Vector DB):
+# Chỉ bật Qdrant (cho Visual Search / Vector DB):
 docker compose up -d qdrant
 
-# Bật đầy đủ 5 dịch vụ khi chạy Demo Full-Stack (WP-6):
+# Bật đầy đủ 5 dịch vụ khi chạy Demo Full-Stack:
 docker compose up -d
 
-# Tắt tạm thời khi không dùng (giữ nguyên 100% dữ liệu trong volumes/):
+# Tắt tạm thời khi không dùng (giữ nguyên dữ liệu trong volumes/):
 docker compose stop
 ```
 
@@ -152,15 +153,27 @@ docker compose stop
 * **Kafka KRaft:** `localhost:9092` (host) / `kafka:29092` (container) — **Kafka UI:** `http://localhost:8080`
 * *(Tùy chọn)* **MinIO S3:** `docker compose --profile s3 up -d` (`http://localhost:9001`)
 
+### Bước 5: Chạy Demo Full-Stack (FastAPI + Streamlit + Streaming)
+```bash
+# 1. (Lần đầu) Đồng bộ Batch Gold -> Redis (33.555 keys, ~13s):
+python spark_jobs/batch/b7_sync_gold_to_redis.py
+
+# 2. Khởi chạy FastAPI Serving Engine (chạy 1 worker để giữ VRAM <= 1.5 GB):
+uvicorn src.backend.main:app --host 0.0.0.0 --port 8000 --workers 1
+
+# 3. Khởi chạy giao diện Web Streamlit 4 Tabs (Live Mode kết nối FastAPI hoặc Mock Mode offline):
+streamlit run src/frontend/app.py
+
+# 4. (Tùy chọn cho Tab 3 Streaming Monitor) Chạy Spark Structured Streaming & Event Simulator:
+python spark_jobs/streaming/s1_stream_processor.py
+python src/streaming/event_simulator.py --rate 50 --duration 45
+```
+
 ---
 
-## 5. Quy Ước Làm Việc Nhóm Trên GitHub (Team Workflow)
+## 5. Quy Chuẩn Kỹ Thuật & Tái Lập Thực Nghiệm (Engineering Standards)
 
-1. **Mỗi thành viên tạo nhánh riêng từ `main`** theo đúng phần việc được giao:
-   * `feat/wp5-bigdata-streaming` (Thành viên 1 — `WP-5`: Spark Experiments + Kafka/Spark Streaming + JDBC)
-   * `feat/wp6-backend-serving` (Thành viên 2 — `WP-6`: FastAPI Full Serving & E-Commerce OLTP API)
-   * `feat/wp6-frontend-streamlit` (Thành viên 3 — `WP-6`: Streamlit 4 Tabs & Live Demo UI)
-2. **Không sửa chéo phạm vi thư mục** của thành viên khác và không sửa các module `WP-0` $\rightarrow$ `WP-4` đã nghiệm thu (trừ khi đã thống nhất với Lead).
-3. **Không commit file nặng** (`data/`, `models/*.pt|*.onnx|*.txt`, `volumes/`, `.env`) và luôn kiểm tra `git status` trước khi push.
-4. **Không bịa số liệu (`Zero Hallucinated Metrics`):** Mọi kết quả benchmark phải xuất từ code chạy thực tế kèm `seed`, `timestamp_utc`, và cấu hình phần cứng thực thi.
-5. **Chạy `python -m unittest discover -s tests -v` PASS 100%** trước khi mở Pull Request về `main`.
+1. **Không bịa số liệu (`Zero Hallucinated Metrics`):** Mọi kết quả trong báo cáo và bảng trên đều được xuất tự động từ mã nguồn chạy thực tế vào `reports/tables/*.json` kèm `seed=42`, `timestamp_utc` và cấu hình phần cứng.
+2. **Chống rò rỉ dữ liệu nghiêm ngặt (`Zero Leakage`):** RecSys phân tách cứng theo lịch tuần neo `2018-09-19` (`Train 100..102` / `Dev 103` / `Final Test 104`, kiểm tra bằng `validate_no_temporal_leakage()`), Two-Tower stacking dùng checkpoint out-of-time `pre100`; CV phân tách theo `product_code` (`0` overlap).
+3. **Cô lập kiểm thử (`--smoke-test`):** Mọi pipeline Batch/Streaming/Benchmark đều hỗ trợ cờ `--smoke-test` ghi tách biệt sang `data/lakehouse_smoke/`, không ghi đè dữ liệu chính.
+4. **An toàn kho lưu trữ:** Không commit dữ liệu/trọng số nặng (`data/`, `models/*.pt|*.onnx|*.txt`, `volumes/`, `.env`). Mọi thay đổi đều phải vượt qua `python -m unittest discover -s tests -v`.

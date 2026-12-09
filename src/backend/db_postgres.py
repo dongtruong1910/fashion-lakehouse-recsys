@@ -388,6 +388,43 @@ class PostgresOLTPStore:
         finally:
             conn.close()
 
+    def set_cart_item_quantity(
+        self,
+        user_id: str,
+        article_id: str | int,
+        quantity: int,
+        catalog_store: Any | None = None,
+    ) -> dict[str, Any]:
+        """Set exact quantity for a cart item (or delete it if `quantity <= 0`)."""
+        uid = _validate_uuid(user_id, "user_id")
+        norm_aid = normalize_article_id(article_id)
+        qty = int(quantity)
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                if qty <= 0:
+                    cur.execute(
+                        "DELETE FROM app_cart_items WHERE user_id = %s AND article_id = %s",
+                        (uid, norm_aid),
+                    )
+                else:
+                    cur.execute(
+                        """
+                        UPDATE app_cart_items
+                        SET quantity = %s, added_at = NOW()
+                        WHERE user_id = %s AND article_id = %s
+                        """,
+                        (qty, uid, norm_aid),
+                    )
+                cart = self._fetch_cart_on_cursor(cur, uid, catalog_store)
+            conn.commit()
+            return cart
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
     def create_order_from_cart(
         self,
         user_id: str,
@@ -523,3 +560,30 @@ class PostgresOLTPStore:
             conn.close()
 
         return {"user_id": uid, "orders": orders}
+
+    def get_purchased_article_ids(self, user_id: str) -> set[str]:
+        """Return distinct normalized `article_id`s previously purchased by `user_id`."""
+        uid = _validate_uuid(user_id, "user_id")
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT DISTINCT oi.article_id
+                    FROM app_order_items oi
+                    JOIN app_orders o ON o.order_id = oi.order_id
+                    WHERE o.user_id = %s
+                    """,
+                    (uid,),
+                )
+                rows = cur.fetchall() or []
+        finally:
+            conn.close()
+
+        purchased: set[str] = set()
+        for r in rows:
+            try:
+                purchased.add(normalize_article_id(str(r[0]).strip()))
+            except ValueError:
+                continue
+        return purchased

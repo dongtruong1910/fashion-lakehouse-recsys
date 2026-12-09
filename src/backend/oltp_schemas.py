@@ -37,6 +37,11 @@ class AddCartItemRequest(BaseModel):
     quantity: int = Field(default=1, ge=1, le=99)
 
 
+class UpdateCartItemRequest(BaseModel):
+    user_id: str = Field(..., min_length=1)
+    quantity: int = Field(..., ge=0, le=99)
+
+
 class CartItemResponse(BaseModel):
     article_id: str
     prod_name: str

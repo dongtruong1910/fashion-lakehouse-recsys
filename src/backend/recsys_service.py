@@ -350,11 +350,29 @@ class HybridRecSysService:
         customer_id: str,
         top_k: int = 12,
         age_bucket: str | None = None,
+        exclude_article_ids: set[str] | None = None,
+        demote_article_ids: set[str] | None = None,
+        demote_after_k: int = 6,
     ) -> RecommendationResponse:
         """Run full hybrid real-time retrieval (<= 120 candidates) + LightGBM L4 ranking."""
         t0 = time.perf_counter()
         clean_cid = validate_customer_id(customer_id, allow_demo_id=True)
-        top_k = max(1, min(50, int(top_k)))
+        top_k = max(1, min(100, int(top_k)))
+        excluded: set[str] = set()
+        if exclude_article_ids:
+            for raw_aid in exclude_article_ids:
+                try:
+                    excluded.add(normalize_article_id(raw_aid))
+                except ValueError:
+                    continue
+        demoted: set[str] = set()
+        if demote_article_ids:
+            for raw_aid in demote_article_ids:
+                try:
+                    demoted.add(normalize_article_id(raw_aid))
+                except ValueError:
+                    continue
+        demote_slots = max(0, int(demote_after_k))
 
         ctx = self._fetch_redis_context(clean_cid, age_bucket_override=age_bucket)
         recent_items: list[str] = ctx["recent"]
@@ -437,8 +455,9 @@ class HybridRecSysService:
             _add_candidate(aid, "age_popularity", "age_pop", idx)
 
         # Source F: Cold-Start / Catalog Popularity Fallback
-        if len(ordered_candidates) < max(top_k, 50):
-            for idx, aid in enumerate(self.catalog_store.get_top_popular(50), start=1):
+        target_pool = max(top_k + len(excluded), 50)
+        if len(ordered_candidates) < target_pool:
+            for idx, aid in enumerate(self.catalog_store.get_top_popular(min(self.candidate_pool_size, target_pool)), start=1):
                 _add_candidate(aid, "catalog_popular", "age_pop", idx)
 
         if not ordered_candidates:
@@ -492,9 +511,26 @@ class HybridRecSysService:
                     candidate_sources_map[aid].append("trending_15m")
                 final_scores[i] = float(final_scores[i]) + 0.02
 
-        order = np.argsort(-final_scores, kind="mergesort")[:top_k]
+        full_order = np.argsort(-final_scores, kind="mergesort").tolist()
+        if excluded:
+            full_order = [idx for idx in full_order if ordered_candidates[idx] not in excluded]
+
+        if demoted and demote_slots > 0:
+            lead_fresh: list[int] = []
+            lead_set: set[int] = set()
+            for idx in full_order:
+                if ordered_candidates[idx] not in demoted:
+                    lead_fresh.append(idx)
+                    lead_set.add(idx)
+                    if len(lead_fresh) >= demote_slots:
+                        break
+            remainder = [idx for idx in full_order if idx not in lead_set]
+            ordered_indices = (lead_fresh + remainder)[:top_k]
+        else:
+            ordered_indices = full_order[:top_k]
+
         recommendations: list[ScoredProductItem] = []
-        for idx in order.tolist():
+        for idx in ordered_indices:
             aid = ordered_candidates[idx]
             srcs = candidate_sources_map.get(aid, [])
             tt_val = tt_scores_map.get(aid)
