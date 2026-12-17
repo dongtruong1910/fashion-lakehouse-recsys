@@ -1,179 +1,268 @@
-# End-to-End Multimodal Visual Search & Real-Time Personalized Fashion Recommendation System on Lakehouse Architecture
+# Multimodal Fashion Visual Search & Real-Time Personalized Recommendation Engine on a Modern Data Lakehouse
 
-> **Đồ án Liên môn:** Computer Vision $\times$ Big Data $\times$ Recommendation Systems  
-> **Dataset cốt lõi:** H&M Personalized Fashion Recommendations (`105.542` sản phẩm, `1,37` triệu khách hàng, `31,79` triệu giao dịch) + Fashionpedia (`46.781` ảnh thời trang đường phố) + Tập ảnh thực tế Việt Nam (VN Streetwear Evaluation Set).  
-> **Triết lý thiết kế:** *Baseline-first $\rightarrow$ Đo lường nghiêm ngặt (Zero Temporal Leakage) $\rightarrow$ Nâng cấp qua các cổng quyết định (Decision Gates).*
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![PySpark](https://img.shields.io/badge/PySpark-3.5.3%20%2B%20Delta%203.2.1-E25A1C?logo=apachespark&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-ONNX%20FP16-EE4C2C?logo=pytorch&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Serving%20%2B%20ACID%20OLTP-009688?logo=fastapi&logoColor=white)
+![Airflow](https://img.shields.io/badge/Airflow-2.10.5%20DAG-017CEE?logo=apacheairflow&logoColor=white)
+![Tests](https://img.shields.io/badge/Unit%20Tests-120%2F120%20Passing-2EA44F)
 
----
+An end-to-end production-style fashion e-commerce AI platform uniting a **Modern Data Lakehouse & Real-Time Streaming Engine (31.79M transactions)**, a **3-Stage Coarse-to-Fine Street-to-Shop Visual Search Pipeline (105K catalog items)**, and a **Two-Stage Hybrid Recommender (`L0 → L4` with Two-Tower Neural Retrieval & LightGBM)** — engineered to serve live traffic at **`90.33 ms p95`** within **`839 MB` GPU VRAM** on a single RTX 4060 workstation.
 
-## 1. Tiến Độ & Kết Quả Thực Nghiệm (Verified Metrics)
-
-Toàn bộ hệ thống kỹ thuật từ **`WP-0` $\rightarrow$ `WP-6`** (Data Lakehouse Medallion, 4 thí nghiệm tối ưu Spark, Kafka + Spark Structured Streaming + JDBC, **Apache Airflow Orchestration**, Computer Vision 3 tầng Coarse-to-Fine, Hybrid RecSys `L0 -> L4`, FastAPI Full Serving & PostgreSQL 16 ACID OLTP, và Streamlit 4 Tabs UI) đã **hoàn tất 100%** và qua kiểm chứng độc lập (**`115/115` unit tests PASS**, **Airflow `10/10` tasks `success`**, **Live Full-Stack E2E `8/8` PASS** trên Docker + Laptop **RTX 4060 8GB VRAM / 24GB RAM**).
-
-| Phân hệ / Work Package | Trạng thái | Chỉ số thực nghiệm đã kiểm chứng (`reports/tables/`) |
-| :--- | :---: | :--- |
-| **Lakehouse Bronze/Silver & EDA (`WP-1`)** | ✅ **DONE** | Ingest `31,79M` giao dịch CSV (`3.558,41 MB`) $\rightarrow$ Delta Bronze (`910,62 MB`, `3,91×`) $\rightarrow$ Delta Silver (`444,50 MB`, **nén `8,01×`**; bảng `transactions` nén **`12,57×`** còn `264,63 MB`). EDA: Gini `0.7586`, Top 20% = `79.11%` tx, Online `70.40%`. |
-| **CV Detector `YOLO11m` (`WP-2`)** | ✅ **DONE** | `GATE-CV-2` APPROVED: ONNX FP16 **`mAP@50 = 0.8481`** (**`+36.30 pp`** vs Zero-shot `YOLO-World` `0.4852`), `mAP@50:95 = 0.7076`, `p50 = 21.91 ms`, `44.04 FPS` (RTX 4060). |
-| **CV Embedding + Stage 3.5 (`WP-2`)** | ✅ **DONE** | `GATE-CV-1` chốt `Marqo/marqo-fashionSigLIP` (`T2I R@10 = 0.8752` Val / `0.8731` Test, skip LoRA); `GATE-CV-3` Stage 2.5/3.5 (`α = 0.7`) tăng `I2I P@10(type+colour)` **`+22.57 pp`** (`0.2285 -> 0.4542` Val, `+22.30 pp` Test), `product_type` Top-1 `86.18%`, ONNX CPU `p95 = 0.75 ms`. |
-| **CV Đánh giá 3 Tầng (`TASK-CV-06`)** | ✅ **DONE** *(A+B)* | Full `1.158` ảnh Fashionpedia Val (`3.967` GT boxes $\ge 32\text{ px}$): `YOLO11m ONNX` giảm Miss Rate **`57.88% -> 9.38%`**, nâng Production **E2E `CatConsistency@10` = `0.8682`** (**`+54.22 pp`** vs `YOLO-World` `0.3259`). Tầng C VN Streetwear sẵn sàng CLI & Tab 4 UI. |
-| **Qdrant Vector DB (`TASK-CV-03/REC-06`)** | ✅ **DONE** | `105.099` sản phẩm (`visual_emb 768d` + `two_tower_emb 64d`), HNSW INT8 Rescore 2× đạt **`Recall@10 = 1.0000`**, **`p95 = 2.89 ms`** (`visual_emb`) / `3.11 ms` (`two_tower_emb`), RAM `401.4 MiB`. |
-| **Hybrid RecSys `L0 -> L4` (`WP-3/WP-4`)** | ✅ **DONE** | Final Test Week `104` `MAP@12`: `L0_age_pop` (`0.008968`) $\rightarrow$ `L1_hybrid` (`0.026948`) $\rightarrow$ `L2_ALS` (`0.017633`) $\rightarrow$ `L3_LightGBM` (`0.032746`) $\rightarrow$ **`L4_expanded_120 = 0.033052`** (`+22.65%` vs L1). Two-Tower `id_meta_visual` tăng Unseen Cold-Item `Recall@100` lên **`0.2209`** (`5.69×` Random); $\beta^* = 0.01$ (`MRR@12 +10.62%`). |
-| **Spark Opts & Streaming (`WP-5`)** | ✅ **DONE** | 4 Spark Opts (`31,79M` tx): AQE **`1.28×`** (`200->1` part), Broadcast Join **`3.77×`**, Skew Cap $\le 30$ **`1.08×`** (`-3.13%` pairs), Delta Z-Order **`1.48×`**. Streaming (`2.250` events, `0` mất mát): **`45.68 eps`**, `p50 = 5.37s`, `p95 = 10.11s`, `trend:15m = 1.244` items; Gold $\rightarrow$ Redis `33.555` keys (`15.75 MB`); Spark JDBC `4/4` bảng PostgreSQL. |
-| **FastAPI Serving & Streamlit UI (`WP-6`)** | ✅ **DONE** | Official RTX 4060 (`17` REST APIs, `4/4` infra `"ok"`): **`visual-search p95 = 90.33 ms`** (`< 150 ms`), `recommend p95 = 17.44 ms`, `outfit p95 = 8.54 ms`, `events p95 = 4.72 ms`, **`VRAM = 839 MB`** (`<= 1.5 GB`). Streamlit 4 Tabs (Live + Mock Mode) `0` exceptions. |
-| **Apache Airflow Orchestration (Big Data)** | ✅ **DONE** | Airflow `2.10.5` (`dags/fashion_lakehouse_dag.py`, `docker-compose.airflow.yml`): **2/2 runs `success`**, **`10/10` tasks xanh lá** (`validate -> [CSV, JDBC] -> Silver -> [EDA, Pop, Cooc, ALS] -> Redis -> Verify`, tổng `160.60s`). |
+> **Engineering Philosophy:** *Baseline-first → Strict Zero-Leakage Chronological & Group Evaluation → Evidence-gated upgrades through 5 quantitative Decision Gates.* Every reported number is reproducible and traceable to verified JSON outputs under [`reports/tables/`](reports/tables/).
 
 ---
 
-## 2. Bản Đồ Tài Liệu Dự Án (Documentation Map)
+## Key Results at a Glance
 
-> **Lưu ý quan trọng cho cộng sự khi clone từ GitHub:**  
-> Các thư mục `docs/`, `data/`, `models/` và `volumes/` nằm trong [`.gitignore`](.gitignore) để giữ repository nhẹ và tách biệt tài liệu nội bộ / trọng số lớn. Sau khi `git clone`, hãy **tải gói tài liệu (`docs/`) và gói dữ liệu/mô hình cần cho phần việc của bạn từ Google Drive** do nhóm trưởng chia sẻ rồi đặt vào đúng thư mục gốc repo. Khi đã đặt `docs/` vào repo, mọi liên kết tương đối dưới đây sẽ hoạt động trực tiếp trên máy cục bộ.
-
-Nếu bạn là **Thành viên mới** hoặc **AI Agent** tham gia dự án, hãy đọc theo thứ tự bắt buộc:
-
-| Tài liệu | Mục đích | Đối tượng đọc |
-| :--- | :--- | :--- |
-| **[`AGENTS.md`](AGENTS.md)** | Quy tắc điều phối Multi-Agent, phân quyền thư mục và 8 quy tắc kỹ thuật bất khả xâm phạm. | **Bắt buộc cho mọi người & AI Agent** |
-| **[`docs/STATE.md`](docs/STATE.md)** | Trạng thái tiến độ thời gian thực, trạng thái 5 Decision Gates và bảng số liệu đã kiểm chứng. | Tất cả |
-| **[`docs/MASTER_PLAN.md`](docs/MASTER_PLAN.md)** | Kế hoạch thực thi 6 Work Packages (`WP-0` $\rightarrow$ `WP-6`), tiêu chí nghiệm thu & Decision Gates. | Tất cả |
-| **[`docs/DATA_CONTRACTS.md`](docs/DATA_CONTRACTS.md)** | Đặc tả Schema các bảng Delta/Parquet, Qdrant Payload, Redis Keys, Kafka Event, PostgreSQL và REST API. | **Bắt buộc trước khi viết code** |
-| **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** | Kiến trúc chi tiết 4 phân hệ: Lakehouse, Computer Vision 3 tầng, Hybrid RecSys, và Real-time Serving. | Tất cả |
-| **[`docs/INFRA_AND_COLAB_GUIDE.md`](docs/INFRA_AND_COLAB_GUIDE.md)** | Chiến lược tài nguyên phần cứng (GPU/RAM/Colab) và chính sách bật/tắt Docker On-Demand. | Backend & Big Data |
-| **[`docs/HANDOFF.md`](docs/HANDOFF.md)** | Nhật ký bàn giao công việc giữa các phiên làm việc. | Tất cả |
+| Domain | Metric / Experiment | Verified Result | Artifact |
+| :--- | :--- | :--- | :--- |
+| **Lakehouse Storage** | Raw CSV (`3.48 GB`) → Delta Silver (`31.79M` tx) | **`8.01×` overall compression** (`12.57×` on `transactions`: `264.63 MB`) | [`storage_benchmark.json`](reports/tables/storage_benchmark.json) |
+| **Apache Spark Opts** | Broadcast Join / Z-Order / AQE / Skew Cap (`31.79M` tx) | **`3.77×`** Join · **`1.48×`** Z-Order · **`1.28×`** AQE · **`1.08×`** Skew Cap | [`spark_optimization_experiments.json`](reports/tables/spark_optimization_experiments.json) |
+| **Real-Time & Airflow** | Kafka KRaft + Spark Streaming → Redis + Airflow DAG | **`45.68 eps`** (`0` loss, `1,244` trending items) · **`10/10`** Airflow tasks green | [`streaming_benchmark.json`](reports/tables/streaming_benchmark.json), [`airflow_orchestration_verification.json`](reports/tables/airflow_orchestration_verification.json) |
+| **Garment Detection** | Fine-tuned `YOLO11m` ONNX FP16 vs. `YOLO-World` (12 classes) | **`mAP@50 = 84.81%`** (**`+36.30 pp`**), Miss Rate `57.88% → 9.38%`, `44.04 FPS` | [`detector_comparison.json`](reports/tables/detector_comparison.json) |
+| **Fine-Grained CV** | Custom 2.22M-param `Multi-Task Attr & Metric Head` (Stage 3.5) | `I2I P@10(type+colour)` **`+22.30 pp`** Test (`21.82% → 44.12%`), **`0.65 ms` CPU** | [`cv_attr_metric_eval.json`](reports/tables/cv_attr_metric_eval.json) |
+| **Street-to-Shop E2E** | Full 3-Stage Pipeline on `1,158` Fashionpedia Street Photos | **`CatConsistency@10 = 86.82%`** (**`+54.22 pp`** vs. Zero-shot `32.59%`) | [`cv_3tier_evaluation.json`](reports/tables/cv_3tier_evaluation.json) |
+| **Hybrid RecSys (`L0→L4`)** | Final Test Week `104` `MAP@12` (`68,984` active users) | **`0.033052`** (**`+22.65%`** vs. Heuristic L1 `0.026948`) · Cold-Item **`5.69×`** Random | [`recsys_final_comparison.json`](reports/tables/recsys_final_comparison.json), [`two_tower_ablation.json`](reports/tables/two_tower_ablation.json) |
+| **Live Serving (RTX 4060)** | FastAPI + Qdrant INT8 + Redis + PostgreSQL 16 ACID | `visual-search` **`90.33 ms p95`** · `recommend` **`17.44 ms p95`** · **`839 MB` VRAM** | [`serving_latency.json`](reports/tables/serving_latency.json) |
 
 ---
 
-## 3. Cấu Trúc Thư Mục Codebase (Repository Structure)
+## System Architecture
+
+```mermaid
+flowchart TB
+    subgraph BD["1. Big Data Lakehouse, Streaming & Orchestration"]
+        AF["Apache Airflow 2.10.5\n10-Task Medallion DAG"]
+        CSV["H&M Raw CSVs\n31.79M tx · 1.37M users · 105.5K items"] --> BR["Delta Bronze\nExplicit Schema · 10-char article_id"]
+        PG[("PostgreSQL 16 ACID OLTP\nUsers · Cart · Orders")] -- "Spark JDBC" --> BR
+        BR --> SV["Delta Silver\ncustomer_idx int32 · partition week_num\n(8.01x compression)"]
+        SV --> GD["Delta Gold\nPopularity · Co-occurrence · Spark ALS\nActive-User Features (36.91M rows)"]
+        AF -. "Schedule & Verify" .-> BR
+        AF -. "Schedule & Verify" .-> GD
+        KAFKA["Apache Kafka 3.9.0 KRaft\nTopic: fashion-events"] --> SS["Spark Structured Streaming\n10m Watermark · 15m/1m Window\nIdempotent Sink"]
+        SS --> BR
+    end
+
+    subgraph CV["2. 3-Stage Coarse-to-Fine Street-to-Shop Visual Search"]
+        IMG["Street Photo Query"] --> S1["Stage 1: YOLO11m ONNX FP16 (CUDA)\n12 Garment Classes · mAP@50 = 84.81%"]
+        S1 --> S2["Stage 2: Marqo-FashionSigLIP (CUDA)\nFrozen ViT-B/16 · 768d Embedding"]
+        S2 --> S25["Stage 2.5: Multi-Task Attr & Metric Head\nONNX CPU · 2.22M params · 0 MB VRAM"]
+        S2 --> QD[("Qdrant v1.13.4 Vector DB\n105,099 items · HNSW INT8 Rescore 2x\nvisual_emb 768d + two_tower_emb 64d")]
+        S25 --> S35["Stage 3.5: Hierarchical Re-ranker\nTop-50 -> Top-K (alpha=0.7, beta=0.01)"]
+        QD --> S35
+    end
+
+    subgraph SERVE["3. Hybrid RecSys (L0-L4) & Real-Time Serving"]
+        RD[("Redis 7.4 Feature & Session Store\nuser:recent · trend:15m · profiles · cooc")]
+        TT["Two-Tower User Encoder\nBranchless ONNX CPU · 0.19 ms p95"]
+        LGBM["LightGBM L4 Ranker\nbinary logloss · <=120 cands · 1.82 ms p95"]
+        API["FastAPI Backend Engine (:8000)\n17+ REST APIs (AI + Streaming + ACID OLTP)\nvisual-search 90.33 ms p95 · 839 MB VRAM"]
+        WEB["Minimalist Web Storefront SPA (HTML/CSS/JS at /)\nAuth · Personalized Feed · Interactive SVG BBox Search\nProduct Detail + Outfit · ACID Cart & Orders"]
+        ST["Streamlit 4-Tab Operations Console\nVisual Search · Storefront · Streaming Monitor · Pooled Labeling"]
+    end
+
+    GD --> RD
+    GD --> QD
+    SS --> RD
+    API <--> PG
+    API <--> QD
+    API <--> RD
+    API --> TT --> QD
+    API --> LGBM
+    API <--> S35
+    WEB <--> API
+    ST <--> API
+    API -- "view / click / dwell / cart / purchase" --> KAFKA
+```
+
+### Datasets
+
+1. **H&M Personalized Fashion Recommendations (`3,558.41 MB` raw CSV):** `31,788,324` transactions (`2018-09-20` to `2020-09-22`, 105 weekly partitions), `1,371,980` customers, and `105,542` articles (`105,099` with `256×256` images).
+2. **Fashionpedia (`3.24 GB`):** `46,781` unconstrained street-style fashion photos (`45,623` train / `1,158` val) mapped from 46 fine-grained categories to 12 standardized garment classes (`4,345` validation bounding boxes).
+
+---
+
+## Subsystems & Verified Benchmarks
+
+### 1. Big Data Lakehouse, Spark Optimizations, Streaming & Airflow
+
+* **Medallion Architecture (`PySpark 3.5.3` + `Delta Lake 3.2.1`):** Explicit `StructType` ingestion preserves 10-character zero-padded `article_id` strings; Silver compresses 64-char hex `customer_id` into `int32` `customer_idx`, partitions by chronological `week_num`, and shrinks storage **8.01× overall** (**12.57×** on `transactions`).
+* **Full-Scale Spark Optimization Benchmarks (`31.79M` rows):** Verified Adaptive Query Execution (**`1.28×`**, coalescing `200 → 1` partitions), Broadcast Hash Join vs. Sort-Merge Join (**`3.77×`**), Skew Basket Cap ≤ 30 (**`1.08×`**, cutting `3.13%` combinatorial pair explosion across `1.54M` daily baskets), and Delta `OPTIMIZE ZORDER BY` (**`1.48×`** vs. plain Parquet).
+* **Real-Time Speed Layer & Orchestration:** Kafka 3.9.0 KRaft + Spark Structured Streaming (`10m` watermark, `15m/1m` sliding window, poison-pill filtering, idempotent Redis sink via `SET ... NX`) sustains **`45.68 eps`** with `0` dropped events and **`1,244`** live trending items in `trend:15m`. A containerized **Apache Airflow 2.10.5** stack ([`dags/fashion_lakehouse_dag.py`](dags/fashion_lakehouse_dag.py)) orchestrates all **10 batch, JDBC, ALS, and Redis sync tasks** with `10/10` task success.
+
+<p align="center">
+  <img src="reports/figures/bigdata_spark_optimizations.png" alt="Apache Spark and Delta Lake Optimization Benchmarks" width="90%">
+</p>
+
+---
+
+### 2. 3-Stage Coarse-to-Fine Street-to-Shop Visual Search
+
+* **Stage 1 — Garment Detector (`YOLO11m` ONNX FP16):** Fine-tuned on 45.6K Fashionpedia images across 12 standardized classes ([`configs/class_mapping.yaml`](configs/class_mapping.yaml)). Achieves **`mAP@50 = 84.81%`** (**`+36.30 pp`** over open-vocabulary `YOLO-World` `48.52%`), improves all 12/12 classes (`top`: `19.41% → 85.42%`), drops empty-detection images to **`0.0%`**, and runs at **`44.04 FPS`** (`mean 22.71 ms`, `p50 21.91 ms`) on RTX 4060 CUDA.
+* **Stage 2 — Frozen Multimodal Backbone + Qdrant INT8:** Benchmarked 4 zero-shot VLMs (`CLIP ViT-B/32`, `SigLIP-2 Base`, `FashionCLIP`, `Marqo-FashionSigLIP`) on a leak-free `product_code` split (`0` overlap). Selected **`Marqo/marqo-fashionSigLIP`** (`T2I R@10 = 87.52%` Val / `87.31%` Test). Indexed all `105,099` catalog vectors in **Qdrant v1.13.4** using **HNSW + INT8 Scalar Quantization + 2× Rescore**, cutting vector RAM 4× while keeping **`Recall@10 = 1.0000`** at **`2.89 ms p95`**.
+* **Stage 2.5 & 3.5 — Custom Multi-Task Fashion Attribute & Metric Learning Head ([`src/cv/attribute_metric_head.py`](src/cv/attribute_metric_head.py)):** A lightweight `2.22M`-parameter Residual Adapter trained in `118.86s` on frozen `768d` embeddings with two parallel heads: (1) hierarchical multi-task attribute classification across 4 attributes (`product_type` 131 classes: **`84.41%` Top-1 / `96.99%` Top-3** Test, `colour`: `74.38%`, `pattern`: `79.76%`, `index_group`: `88.07%`), and (2) `SupCon` + PK-sampled residual metric learning ($\alpha = 0.7$). Running on CPU ONNX in **`0.65 ms`** (`0 MB` VRAM), Stage 3.5 more than doubles fine-grained retrieval accuracy (`I2I P@10(type+colour)`: **`21.82% → 44.12%`**, **`+22.30 pp`** Test) while simultaneously lifting cross-domain Fashionpedia `CatConsistency@10` by **`+13.18 pp`**.
+* **End-to-End 3-Tier Street-to-Shop Evaluation:** Across all `1,158` Fashionpedia street photos (`3,967` valid GT boxes $\ge 32\text{ px}$), the production 3-stage pipeline cuts miss rate from `57.88%` to **`9.38%`** and achieves **`CatConsistency@10 = 86.82%`** (**`+54.22 pp`** over zero-shot `YOLO-World` `32.59%`).
+
+<p align="center">
+  <img src="reports/figures/cv_3tier_evaluation.png" alt="3-Tier Street-to-Shop Visual Search Evaluation" width="90%">
+</p>
+<p align="center">
+  <img src="reports/figures/cv_attr_metric_tradeoff.png" alt="Multi-Task Attribute and Residual Metric Learning Trade-off" width="85%">
+</p>
+
+---
+
+### 3. Hybrid Recommendation Engine (`L0 → L4`) & Cold-Start Neural Retrieval
+
+Strict chronological evaluation anchored on the H&M weekly calendar prevents temporal leakage (`Train: weeks 100–102`, `Dev / Model Selection: week 103`, `Locked Final Holdout: week 104`, out-of-time Two-Tower `pre100` checkpoint for stacking). Active-user filtering constructs `36.91M` candidate-feature rows (`28` cols, `0` NaNs) cleanly within 24 GB RAM.
+
+| Stage | Method | Dev Week `103` `MAP@12` | Final Test Week `104` `MAP@12` | Key Gain |
+| :---: | :--- | :---: | :---: | :--- |
+| **L0** | Age-Group Time-Decayed Popularity | `0.008153` | `0.008968` | Pure Cold-Start User fallback |
+| **L1** | Hybrid Heuristic (Repurchase + Daily Basket Co-occurrence) | `0.026612` | `0.026948` | Strong domain baseline (`GATE-REC-1` bar) |
+| **L2** | Spark MLlib Implicit ALS (+ Age-Pop Fallback) | `0.017005` | `0.017633` | Distributed latent candidate source |
+| **L3** | LightGBM Ranker (`binary` logloss, 100 cands + Visual Affinity) | `0.031892` | `0.032746` | **`+21.52%`** vs. L1 · Visual Ablation `+0.000321` (TreeSHAP `#8/24`) |
+| **L4** | **Two-Tower (`id_meta_visual`) + LightGBM (`L4_expanded_120`)** | **`0.032331`** | **`0.033052`** | **`+22.65%`** vs. L1 · `CandRecall@120 = 0.1626` · `tt_score` TreeSHAP **`#3/24`** |
+
+* **Cold-Start Item Ablation (Two-Tower):** On `2,575` unseen cold-start items (`0` interactions in `weeks ≤ 102`), adding metadata and frozen visual embeddings lifts `Recall@100` from `0.0459` (`id_only`) → `0.1041` (`id_plus_meta`) → **`0.2209` (`id_meta_visual`, `5.69×` random)** using only `487.64 MB` peak training VRAM; the exported branchless User Tower ONNX runs on CPU at **`0.19 ms p95`** with `0 NaN` on empty histories.
+* **Personalized Visual Search ($\beta$-Sweep):** Blending Two-Tower affinity at $\beta^* = 0.01$ lifts `MRR@12` by **`+10.62%`** (`0.6336 → 0.7009`) and `HitRate@12` (`93.60% → 95.25%`) without degrading visual similarity (`Cosine@12 = 0.9336`).
+* **Full-Catalog Inference Verification:** Verified end-to-end Week `105` prediction generation for all **`1,371,980` H&M customers** in `641.87s` (`0` NaNs, `exact_customer_id_match = true`, `610,150` unique prediction lists).
+
+<p align="center">
+  <img src="reports/figures/recsys_progression_l0_to_l4.png" alt="RecSys Progression L0 to L4 and Beta Personalization Sweep" width="90%">
+</p>
+<p align="center">
+  <img src="reports/figures/two_tower_cold_start_ablation.png" alt="Two-Tower Cold-Start Item Ablation" width="85%">
+</p>
+
+---
+
+### 4. Real-Time Serving, ACID OLTP & Dual Web Interfaces
+
+* **FastAPI Serving Engine ([`src/backend/main.py`](src/backend/main.py)):** Exposes 17+ REST endpoints separating `/health` (liveness) and `/ready` (real connectivity checks across PostgreSQL, Qdrant, Redis, Kafka, and all 5 AI models). Supports full ACID e-commerce transactions (`/auth`, `/products`, `/cart`, `PATCH /cart/items/{article_id}`, atomic `/orders` checkout that simultaneously emits Kafka `purchase` events) alongside real-time AI endpoints (`/visual-search`, `/recommend/{customer_id}` with Shopee-style `demote_purchased=true`, `/outfit/{article_id}`, `/events`).
+* **Hardware Efficiency (RTX 4060 Official Benchmark, 30 reqs/endpoint, 4/4 infra live):**
+  * `POST /api/v1/visual-search`: **`90.33 ms p95`** (`mean 61.44 ms`, `p50 52.81 ms`, target `< 150 ms`)
+  * `GET /api/v1/recommend/{customer_id}`: **`17.44 ms p95`**
+  * `GET /api/v1/outfit/{article_id}`: **`8.54 ms p95`**
+  * `POST /api/v1/events`: **`4.72 ms p95`**
+  * **Live Memory Footprint:** **`839.0 MB` GPU VRAM** (budget `≤ 1.5 GB`), `2.91 GB` process RSS.
+* **Dual Web Frontends:**
+  1. **Minimalist Editorial Web Storefront SPA ([`src/frontend_web/`](src/frontend_web/), served at `GET /`):** Pure HTML/CSS/JS storefront featuring dedicated Sign-in/Register, personalized `For You` feed, **Image-Only Visual Search with interactive SVG bounding boxes** rendered directly from YOLO11m detections, product detail pages with live `click`/`dwell_time_ms` telemetry and complementary outfit matching, ACID cart management, and order history.
+  2. **Streamlit 4-Tab Operations Console ([`src/frontend/app.py`](src/frontend/app.py)):** Visual Search & Smart Outfit, Real-Time Storefront, Live Lakehouse & Kafka Streaming Monitor, and Blind Pooled Labeling UI (`nDCG@10` + Cohen's Kappa).
+
+---
+
+## Engineering Rigor: 5 Evidence-Based Decision Gates
+
+Rather than blindly training complex models, every major architectural upgrade was gated on held-out Dev metrics:
+
+| Gate | Engineering Question | Dev Evidence | Final Decision |
+| :---: | :--- | :--- | :--- |
+| **`GATE-CV-1`** | Fine-tune VLM backbone with LoRA? | Zero-shot `Marqo-FashionSigLIP` achieved `T2I R@10 = 87.52%` (`>> 35%` trigger) | **SKIPPED** — Preserved zero-shot generalization & avoided studio overfitting |
+| **`GATE-CV-2`** | Fine-tune `YOLO11m` on Fashionpedia? | `YOLO-World` `mAP@50 = 48.52%` (`top = 19.41%`) → `YOLO11m ONNX FP16` **`84.81%`**, `p50 = 21.91 ms` | **APPROVED** — Deployed `ONNX FP16` to production |
+| **`GATE-CV-3`** | Deploy custom Stage 3.5 Attribute & Metric Head? | Val `I2I P@10(tc)` **`+22.57 pp`**, Fashionpedia OOD **`+13.18 pp`**, CPU `0.65 ms` | **INTEGRATED** ($\alpha = 0.7$) |
+| **`GATE-REC-1`** | Does LightGBM beat Heuristic L1? | `L3_binary_logloss` Dev `MAP@12 = 0.031892` (**`+19.84%`** vs. L1, outperforming `lambdarank`) | **LOCKED** as Core Ranker |
+| **`GATE-REC-2`** | Keep Two-Tower in production retrieval? | Cold-Item `R@100 = 22.09%` (`5.69×` Random); Merged Cold `+5.81 pp`; Final `MAP@12 = 0.033052` | **INTEGRATED** (`id_meta_visual` in Qdrant + L4 Ranker) |
+
+---
+
+## Repository Structure
 
 ```text
-fashion-lakehouse-recsys/
-├── AGENTS.md                        # Quy chuẩn điều phối Multi-Agent & 8 quy tắc vàng (Đọc đầu tiên)
-├── README.md                        # Tổng quan dự án, kết quả kiểm chứng & hướng dẫn thiết lập
-├── docker-compose.yml               # Hạ tầng Docker (PostgreSQL 16, Qdrant, Redis, Kafka KRaft, Kafka-UI, MinIO opt)
-├── docker-compose.airflow.yml       # Stack Apache Airflow 2.10.5 độc lập (cổng 8088, kèm Dockerfile.airflow)
-├── dags/                            # APACHE AIRFLOW DAG ĐIỀU PHỐI PIPELINE LAKEHOUSE (10 tasks)
-├── pyproject.toml                   # Quản lý package, dependencies & cấu hình pytest/ruff
-├── requirements.txt                 # Thư viện Python cho máy local (Windows / Linux / macOS)
-├── requirements-colab.txt           # Thư viện tinh gọn cho job huấn luyện trên Colab Pro+
-├── .env.example                     # Biến môi trường mẫu (copy thành .env khi chạy local)
-│
-├── configs/                         # CẤU HÌNH HỆ THỐNG TẬP TRUNG
-│   ├── paths.yaml                   # Đường dẫn dữ liệu, lakehouse, models, reports
-│   ├── class_mapping.yaml           # Ánh xạ 46 lớp Fashionpedia -> 12 lớp YOLO -> H&M + luật phối đồ
-│   ├── spark_config.yaml            # Cấu hình PySpark + Delta Lake + Kafka Streaming
-│   └── model_config.yaml            # Siêu tham số CV, ALS, LightGBM L4, Two-Tower & beta=0.01
-│
-├── sql/                             # SCHEMA CƠ SỞ DỮ LIỆU OLTP
-│   └── init_postgres.sql            # Khởi tạo 4 bảng ACID PostgreSQL (app_users, app_cart_items, app_orders, app_order_items)
-│
-├── src/                             # MÃ NGUỒN PYTHON CỐT LÕI
-│   ├── utils/                       # Config loader, normalize article_id (10-char), week_num, seed
-│   ├── contracts/                   # Dataclass/Pydantic schemas cho Kafka, Qdrant, FastAPI
-│   ├── metrics/                     # Hàm đo lường chuẩn (MAP@12, Recall@K, nDCG@10, CatConsistency, Kappa)
-│   ├── cv/                          # Detector YOLO11m, FashionSigLIP Embedder, Stage 2.5/3.5 Head, Qdrant, Eval 3 tầng
-│   ├── recsys/                      # Baselines L0/L1, Candidate Features GPU, LightGBM L3/L4, Two-Tower ONNX
-│   ├── streaming/                   # Kafka Event Simulator & Producer (WP-5)
-│   ├── backend/                     # FastAPI Serving Engine & E-Commerce OLTP API (WP-6)
-│   └── frontend/                    # Giao diện Streamlit 4 Tabs + Sidebar Auth/Cart/Orders (WP-6)
-│
-├── spark_jobs/                      # PIPELINE BIG DATA (PYSPARK 3.5.3 + DELTA LAKE 3.2.1)
-│   ├── spark_session.py             # Khởi tạo SparkSession chuẩn với Delta Lake, AQE & Kafka/JDBC
-│   ├── batch/                       # Batch Jobs (b0_ingest -> b5_als_model, b6_jdbc, b7_sync_gold_to_redis)
-│   ├── streaming/                   # Spark Structured Streaming (s1_stream_processor)
-│   └── experiments/                 # 4 thí nghiệm tối ưu hóa Apache Spark (WP-5)
-│
-├── scripts/                         # SCRIPTS TIỆN ÍCH, BENCHMARK & KIỂM ĐỊNH HẠ TẦNG
-├── colab/                           # NOTEBOOK HUẤN LUYỆN COLAB PRO+ (YOLO11m 60 epochs & Zero-shot)
-├── tests/                           # 115 UNIT TESTS, REGRESSION TESTS & MARKDOWN LINK CHECKS
-├── reports/                         # BẢNG SỐ LIỆU JSON & BIỂU ĐỒ CÔNG BỐ (Đã commit lên GitHub)
-│   ├── figures/
-│   └── tables/
-│
-├── docs/                            # [Gitignored] Tài liệu nội bộ & nhật ký bàn giao (quản lý bằng kho local)
-├── data/                            # [Gitignored] Raw CSV/Images & Delta Lakehouse
-├── models/                          # [Gitignored] Trọng số .onnx/.pt/.txt (2 file .meta.json đã commit sẵn)
-└── volumes/                         # [Gitignored] Dữ liệu persistent của PostgreSQL, Redis, Kafka
+.
+├── docker-compose.yml              # Core infra: PostgreSQL 16, Qdrant, Redis, Kafka KRaft, Kafka-UI, MinIO (opt)
+├── docker-compose.airflow.yml      # Standalone Apache Airflow 2.10.5 stack (port 8088) + Dockerfile.airflow
+├── dags/                           # Apache Airflow 10-task Medallion Lakehouse DAG
+├── configs/                        # Centralized YAML configs (paths, 12-class mapping, Spark, models)
+├── sql/                            # PostgreSQL 16 ACID OLTP schema (users, cart, orders, order_items)
+├── spark_jobs/
+│   ├── spark_session.py            # Delta Lake 3.2.1 + AQE + Kafka/JDBC SparkSession factory
+│   ├── batch/                      # Medallion ETL (Bronze -> Silver -> Gold, ALS, Spark JDBC, Redis sync)
+│   ├── streaming/                  # Spark Structured Streaming Kafka -> Delta Bronze + Idempotent Redis Sink
+│   └── experiments/                # 4 quantitative Apache Spark & Delta optimization benchmarks
+├── src/
+│   ├── contracts/                  # Strict Pydantic / Dataclass schemas (Kafka, Qdrant, REST API)
+│   ├── cv/                         # YOLO11m ONNX, FashionSigLIP, Stage 2.5/3.5 Head, Qdrant indexer, 3-Tier Eval
+│   ├── recsys/                     # L0/L1 Baselines, GPU visual features, LightGBM L3/L4, Two-Tower ONNX
+│   ├── streaming/                  # Kafka KRaft event replay simulator & producer
+│   ├── backend/                    # FastAPI real-time serving engine & ACID OLTP API
+│   ├── frontend_web/               # Minimalist HTML/CSS/JS Web Storefront SPA (mounted at GET /)
+│   ├── frontend/                   # Streamlit 4-tab operations & demo console
+│   ├── metrics/                    # Standardized MAP@12, Recall@K, nDCG@10, CatConsistency, Cohen's Kappa
+│   └── utils/                      # 10-char article_id normalization, anchored week_num, leakage guards
+├── scripts/                        # Infra verification, serving benchmarks, ONNX sidecars, Kaggle submission
+├── colab/                          # Reproducible Colab GPU training notebooks (YOLO11m & VLM benchmark)
+├── tests/                          # 120 offline unit, contract, regression & Markdown link tests
+└── reports/                        # Committed JSON benchmark logs & publication-grade figures
+    ├── figures/
+    └── tables/
 ```
 
 ---
 
-## 4. Hướng Dẫn Cài Đặt & Khởi Động Nhanh
+## Quickstart & Reproducibility
 
-> **Mẹo chống lỗi trên Windows:** Khi clone repository, hãy đặt trong đường dẫn **KHÔNG có khoảng trắng và KHÔNG có dấu phẩy** (ví dụ `C:\dev\fashion-lakehouse\`) để tránh lỗi script shell của PySpark trên Windows.
-
-### Bước 1: Clone repo, tạo môi trường ảo & cài thư viện
+### 1. Environment Setup
 ```bash
-# 1. Clone dự án và tạo biến môi trường cục bộ
-git clone <URL_REPO_GITHUB>
+git clone https://github.com/dongtruong1910/fashion-lakehouse-recsys.git
 cd fashion-lakehouse-recsys
-cp .env.example .env      # Trên Windows PowerShell: Copy-Item .env.example .env
+cp .env.example .env            # PowerShell: Copy-Item .env.example .env
 
-# 2. Tạo môi trường ảo Python (khuyến nghị Python 3.11 hoặc 3.12)
 python -m venv .venv
-# Kích hoạt trên Windows PowerShell: .\.venv\Scripts\Activate.ps1
-# Kích hoạt trên Linux / macOS / WSL2: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# Linux / macOS:      source .venv/bin/activate
 
-# 3. Cài đặt dependencies
 pip install -r requirements.txt
-# Lưu ý: Nếu máy có GPU NVIDIA CUDA 12.1 (cho Backend AI / CV), cài PyTorch CUDA & onnxruntime-gpu trước khi cài requirements.
+# Optional GPU acceleration: install PyTorch CUDA 12.1 & onnxruntime-gpu matching your CUDA runtime
 ```
 
-### Bước 2: Đặt gói dữ liệu & trọng số mô hình
-Đặt các gói dữ liệu và trọng số đã tải về đúng vị trí tương đối từ thư mục gốc repo:
-* `data/lakehouse/` (Delta Bronze/Silver/Gold + `gold/item_features_latest.parquet`, `gold/twotower_item_embeddings.parquet`) và `data/raw/hm/images/`.
-* `models/` (`yolo11m_fashion_fp16.onnx`, `yolo11m_fashion_best.pt`, `fashion_attr_metric_head.onnx`, `two_tower_user.onnx`, `lgbm_ranker.txt` — 2 file `.meta.json` đã có sẵn trong repo).
-
-### Bước 3: Chạy bộ Unit Tests xác minh toàn hệ thống
+### 2. Verify Codebase Offline (120 Unit Tests)
+No Docker containers, GPU, or external datasets are required to run the full offline verification suite:
 ```bash
-# Chạy toàn bộ 115 unit tests & kiểm tra liên kết Markdown (chạy offline, không cần Docker hay GPU)
-python -m unittest discover -s tests -v
+SKIP_MODEL_LOAD=1 python -m unittest discover -s tests -v
+# Expected: Ran 120 tests — OK (0 failures, 0 skipped)
 ```
-*(Kết quả chuẩn: **`115/115` tests PASS**, `0` failures, `0` skipped).*
 
-### Bước 4: Khởi động Hạ tầng Docker (Chính sách On-Demand tiết kiệm RAM)
-Chỉ bật các dịch vụ cần thiết khi chạy Streaming hoặc Demo Full-Stack, và dừng lại khi không dùng để giữ nguyên 100% dữ liệu trong `volumes/`:
-
+### 3. Launch Containerized Infrastructure (On-Demand)
 ```bash
-# Chỉ bật nhóm Big Data Streaming (Kafka + Redis + PostgreSQL):
-docker compose up -d kafka kafka-ui redis postgres
-
-# Chỉ bật Qdrant (cho Visual Search / Vector DB):
-docker compose up -d qdrant
-
-# Bật đầy đủ 5 dịch vụ khi chạy Demo Full-Stack:
+# Start full serving + streaming stack (PostgreSQL 16, Qdrant, Redis, Kafka KRaft, Kafka-UI)
 docker compose up -d
 
-# Tắt tạm thời khi không dùng (giữ nguyên dữ liệu trong volumes/):
+# Optional: start Apache Airflow 2.10.5 UI on http://localhost:8088 (admin / admin)
+docker compose -f docker-compose.yml -f docker-compose.airflow.yml up -d airflow postgres redis
+
+# Stop services cleanly while preserving persistent volumes
 docker compose stop
 ```
 
-* **PostgreSQL 16 (ACID OLTP):** `localhost:5432` (DB: `fashion_app`, user: `fashion_user`)
-* **Qdrant Dashboard:** `http://localhost:6333/dashboard` (gRPC: `6334`)
-* **Redis:** `localhost:6379`
-* **Kafka KRaft:** `localhost:9092` (host) / `kafka:29092` (container) — **Kafka UI:** `http://localhost:8080`
-* *(Tùy chọn)* **MinIO S3:** `docker compose --profile s3 up -d` (`http://localhost:9001`)
+* **Web Storefront SPA & FastAPI Docs:** `http://localhost:8000/` & `http://localhost:8000/docs`
+* **Qdrant Dashboard:** `http://localhost:6333/dashboard`
+* **Kafka UI:** `http://localhost:8080`
+* **Apache Airflow UI:** `http://localhost:8088`
 
-### Bước 5: Chạy Demo Full-Stack (FastAPI + Streamlit + Streaming)
+### 4. Run Live Serving & Streaming Demo
+*(Requires prepared Lakehouse Delta tables under `data/lakehouse/` and trained weights under `models/`; `.meta.json` ONNX sidecars are already tracked in the repo.)*
+
 ```bash
-# 1. (Lần đầu) Đồng bộ Batch Gold -> Redis (33.555 keys, ~13s):
+# 1. Sync Gold batch features & co-occurrence tables to Redis (33,555 keys, ~13s)
 python spark_jobs/batch/b7_sync_gold_to_redis.py
 
-# 2. Khởi chạy FastAPI Serving Engine (chạy 1 worker để giữ VRAM <= 1.5 GB):
+# 2. Launch FastAPI Serving Engine + Web Storefront SPA (single worker keeps VRAM <= 1.5 GB)
 uvicorn src.backend.main:app --host 0.0.0.0 --port 8000 --workers 1
 
-# 3. Khởi chạy giao diện Web Streamlit 4 Tabs (Live Mode kết nối FastAPI hoặc Mock Mode offline):
+# 3. Optional: Launch Streamlit 4-tab operations & monitoring console
 streamlit run src/frontend/app.py
 
-# 4. (Tùy chọn cho Tab 3 Streaming Monitor) Chạy Spark Structured Streaming & Event Simulator:
+# 4. Optional: Run live Kafka replay simulator & Spark Structured Streaming
 python spark_jobs/streaming/s1_stream_processor.py
 python src/streaming/event_simulator.py --rate 50 --duration 45
 ```
 
 ---
 
-## 5. Quy Chuẩn Kỹ Thuật & Tái Lập Thực Nghiệm (Engineering Standards)
+## Honest Scope & Future Work
 
-1. **Không bịa số liệu (`Zero Hallucinated Metrics`):** Mọi kết quả trong báo cáo và bảng trên đều được xuất tự động từ mã nguồn chạy thực tế vào `reports/tables/*.json` kèm `seed=42`, `timestamp_utc` và cấu hình phần cứng.
-2. **Chống rò rỉ dữ liệu nghiêm ngặt (`Zero Leakage`):** RecSys phân tách cứng theo lịch tuần neo `2018-09-19` (`Train 100..102` / `Dev 103` / `Final Test 104`, kiểm tra bằng `validate_no_temporal_leakage()`), Two-Tower stacking dùng checkpoint out-of-time `pre100`; CV phân tách theo `product_code` (`0` overlap).
-3. **Cô lập kiểm thử (`--smoke-test`):** Mọi pipeline Batch/Streaming/Benchmark đều hỗ trợ cờ `--smoke-test` ghi tách biệt sang `data/lakehouse_smoke/`, không ghi đè dữ liệu chính.
-4. **An toàn kho lưu trữ:** Không commit dữ liệu/trọng số nặng (`data/`, `models/*.pt|*.onnx|*.txt`, `volumes/`, `.env`). Mọi thay đổi đều phải vượt qua `python -m unittest discover -s tests -v`.
+* **Single-Node Spark Execution:** All 31.79M-row Spark and Delta Lake benchmarks ran in local multi-threaded mode (20 CPU threads, 24 GB RAM). Storage paths and Spark sessions are decoupled via [`configs/paths.yaml`](configs/paths.yaml) and [`configs/spark_config.yaml`](configs/spark_config.yaml) for seamless migration to multi-node YARN/Kubernetes clusters and S3/HDFS (`s3a://`).
+* **Field Streetwear Human Evaluation (Tier C):** Both the blind pooled evaluation CLI ([`src/cv/vn_pooled_eval.py`](src/cv/vn_pooled_eval.py)) and Streamlit Tab 4 labeling interface (`nDCG@10` with Shared Pool IDCG + Cohen's Kappa) are implemented and tested; collecting and human-annotating an in-the-wild Vietnam streetwear photo set remains open future work.
+* **Kaggle Late Submission:** Week `105` predictions for all `1,371,980` users are generated and schema-verified ([`scripts/generate_kaggle_submission.py`](scripts/generate_kaggle_submission.py)); live Kaggle leaderboard scoring is left optional outside the locked local holdout evaluation.

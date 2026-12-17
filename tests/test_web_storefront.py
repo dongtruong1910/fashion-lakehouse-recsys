@@ -145,6 +145,9 @@ class TestWebStorefrontAndAdditiveAPI(unittest.TestCase):
             # Ensure excluded admin/labeling tabs are not present
             self.assertNotIn("VN Streetwear Labeling", body)
             self.assertNotIn("Lakehouse & Streaming", body)
+            # Visual search UI is image-only (no text description field)
+            self.assertNotIn('id="visual-text-input"', body)
+            self.assertNotIn("Mô tả thêm", body)
 
             r_css = client.get("/static/styles.css")
             self.assertEqual(r_css.status_code, 200)
@@ -153,6 +156,8 @@ class TestWebStorefrontAndAdditiveAPI(unittest.TestCase):
             r_js = client.get("/static/app.js")
             self.assertEqual(r_js.status_code, 200)
             self.assertIn("/api/v1/visual-search", r_js.text)
+            self.assertNotIn("visual-text-input", r_js.text)
+            self.assertNotIn("text_query", r_js.text)
 
     def test_products_index_group_filter(self) -> None:
         with TestClient(app) as client:

@@ -46,6 +46,8 @@ models/*.onnx
 models/*.txt
 models/*.bin
 !models/.gitkeep
+reports/submissions/*.csv
+reports/submissions/*.zip
 
 # Spark & Java
 hadoop/

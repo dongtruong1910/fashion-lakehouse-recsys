@@ -457,6 +457,7 @@ def run_streaming_pipeline(
         parsed_bronze = build_parsed_events_df(_make_kafka_source())
         q_bronze = (
             parsed_bronze.writeStream.format("delta")
+            .queryName("q1_bronze_delta_sink")
             .outputMode("append")
             .option("checkpointLocation", str(io_paths["checkpoint_bronze"]))
             .trigger(processingTime=trigger_interval)
@@ -518,7 +519,8 @@ def run_streaming_pipeline(
             )
 
         q_trending = (
-            windowed_trend.writeStream.outputMode("complete")
+            windowed_trend.writeStream.queryName("q2_redis_trending_15m")
+            .outputMode("complete")
             .option("checkpointLocation", str(io_paths["checkpoint_trending"]))
             .trigger(processingTime=trigger_interval)
             .foreachBatch(_foreach_trending_batch)
@@ -630,7 +632,8 @@ def run_streaming_pipeline(
             )
 
         q_session = (
-            parsed_session.writeStream.outputMode("append")
+            parsed_session.writeStream.queryName("q3_redis_session_kpi")
+            .outputMode("append")
             .option("checkpointLocation", str(io_paths["checkpoint_session"]))
             .trigger(processingTime=trigger_interval)
             .foreachBatch(_foreach_session_kpi_batch)

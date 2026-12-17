@@ -127,8 +127,6 @@ def render_tab1(client, user: dict | None) -> None:
                 image_bytes = sample_path.read_bytes()
                 filename = sample_path.name
     with right:
-        text_query = st.text_input("Mô tả trang phục", placeholder="black oversized hoodie", key="wp6_text_query")
-        alpha = st.slider("Tỷ trọng ảnh ↔ chữ (alpha)", 0.0, 1.0, 0.75, 0.05, key="wp6_alpha")
         detector_choice = st.selectbox("Nhóm trang phục", ["Tự động theo YOLO11m"] + DETECTOR_CLASSES, key="wp6_detector_filter")
         colour = st.text_input("Lọc màu (tùy chọn)", key="wp6_colour_filter")
         stage35 = st.checkbox("Bật Stage 3.5 Re-ranker (α=0.7)", value=True, key="wp6_stage35")
@@ -136,15 +134,13 @@ def render_tab1(client, user: dict | None) -> None:
         search_clicked = st.button("Tìm kiếm bằng Thị giác", type="primary", key="wp6_search", use_container_width=True)
 
     if search_clicked:
-        if not image_bytes and not text_query.strip():
-            st.warning("Hãy tải ảnh hoặc nhập mô tả để tìm kiếm.")
+        if not image_bytes:
+            st.warning("Hãy tải ảnh hoặc chọn ảnh mẫu để tìm kiếm.")
         else:
             st.session_state.pop("wp6_selected_box", None)
             _search(client, {
                 "image_bytes": image_bytes,
                 "filename": filename,
-                "text_query": text_query.strip() or None,
-                "alpha": alpha,
                 "detector_class": None if detector_choice.startswith("Tự động") else detector_choice,
                 "colour_group_name": colour.strip() or None,
                 "customer_id": (user or {}).get("customer_id"),

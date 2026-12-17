@@ -337,14 +337,6 @@
               </div>
 
               <form id="visual-search-form" class="visual-form">
-                <div class="field">
-                  <label for="visual-text-input">Mô tả thêm (tùy chọn)</label>
-                  <input
-                    id="visual-text-input"
-                    type="text"
-                    placeholder="Ví dụ: màu đen, áo len cổ lọ, dáng rộng..."
-                  />
-                </div>
                 <button type="submit" id="visual-submit-btn" class="btn btn--primary btn--full">
                   Tìm sản phẩm tương tự
                 </button>
@@ -363,7 +355,7 @@
               <span id="visual-results-count" class="muted-meta"></span>
             </div>
             <div id="visual-results-empty" class="empty-state">
-              <p>Tải lên một bức ảnh trang phục hoặc nhập mô tả ở bên trái để tìm sản phẩm tương tự trong cửa hàng.</p>
+              <p>Tải lên một bức ảnh trang phục hoặc chọn ảnh mẫu ở bên trái để tìm sản phẩm tương tự trong cửa hàng.</p>
             </div>
             <div id="visual-results-grid" class="product-grid product-grid--3"></div>
             <div id="visual-load-more-wrap" class="load-more-wrap hidden">
@@ -435,6 +427,6 @@
   <!-- Quiet Toast Notification -->
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
 
-  <script src="/static/app.js" defer></script>
+  <script src="/static/app.js?v=2" defer></script>
 </body>
 </html>

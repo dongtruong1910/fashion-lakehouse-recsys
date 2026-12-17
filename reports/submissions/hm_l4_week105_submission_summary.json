@@ -1,0 +1,34 @@
+{
+  "timestamp_utc": "2026-12-10T01:34:42.268449+00:00",
+  "model": "L4_expanded_120 (models/lgbm_ranker.txt + models/two_tower_best.pt)",
+  "target_week": 105,
+  "history_max_date": "2020-09-22",
+  "total_users": 1371980,
+  "warm_or_als_users": 613677,
+  "pure_cold_users": 758303,
+  "csv_path": "reports/submissions/hm_l4_week105_submission.csv",
+  "csv_size_mb": 259.07,
+  "zip_path": "reports/submissions/hm_l4_week105_submission.csv.zip",
+  "zip_size_mb": 73.84,
+  "write_and_zip_sec": 10.1,
+  "total_runtime_sec": 641.87,
+  "verification": {
+    "verified": true,
+    "num_rows": 1371980,
+    "exact_customer_id_match": true,
+    "nan_count": 0,
+    "invalid_length_count": 0,
+    "unique_prediction_lists": 610150,
+    "verify_sec": 3.4,
+    "sample_head_2": [
+      {
+        "customer_id": "00000dbacae5abe5e23885899a1fa44253a17956c6d1c3d25f88aa139fdfc657",
+        "prediction": "0568601043 0568601007 0762846031 0568601044 0568601023 0568601006 0858856005 0762846026 0728156025 0762846027 0889661001 0568597007"
+      },
+      {
+        "customer_id": "0000423b00ade91418cceaf3b26c6af3dd342b51fd051eec9c12fb36984420fa",
+        "prediction": "0706016001 0714790020 0866731001 0873217004 0874113005 0760084003 0915529003 0673677002 0448509014 0706016015 0918292001 0372860001"
+      }
+    ]
+  }
+}

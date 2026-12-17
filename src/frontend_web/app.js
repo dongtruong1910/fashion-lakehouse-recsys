@@ -788,6 +788,8 @@
     state.visual.previewUrl = null;
     state.visual.detections = [];
     state.visual.selectedBoxId = null;
+    state.visual.results = [];
+    state.visual.shownCount = 24;
 
     $("visual-file-input").value = "";
     $("visual-preview-img").removeAttribute("src");
@@ -797,6 +799,11 @@
     $("visual-preview-wrap").classList.add("hidden");
     $("visual-preview-actions").classList.add("hidden");
     $("detected-chips-wrap").classList.add("hidden");
+    $("visual-results-title").textContent = "Kết quả tìm kiếm";
+    $("visual-results-count").textContent = "";
+    $("visual-results-grid").innerHTML = "";
+    $("visual-results-empty").classList.remove("hidden");
+    $("visual-load-more-wrap").classList.add("hidden");
   }
 
   function renderDetectionOverlays() {
@@ -904,9 +911,8 @@
   }
 
   async function runVisualSearch({ boxId = null } = {}) {
-    const textQuery = $("visual-text-input").value.trim();
-    if (!state.visual.file && !textQuery) {
-      showToast("Vui lòng chọn một bức ảnh hoặc nhập mô tả sản phẩm.");
+    if (!state.visual.file) {
+      showToast("Vui lòng chọn một bức ảnh trang phục để tìm kiếm.");
       return;
     }
 
@@ -918,12 +924,7 @@
     renderSkeletonCards($("visual-results-grid"), 9);
 
     const form = new FormData();
-    if (state.visual.file) {
-      form.append("image", state.visual.file, state.visual.file.name || "query.jpg");
-    }
-    if (textQuery) {
-      form.append("text_query", textQuery);
-    }
+    form.append("image", state.visual.file, state.visual.file.name || "query.jpg");
     if (state.user && state.user.customer_id) {
       form.append("customer_id", state.user.customer_id);
     }
